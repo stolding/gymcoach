@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.47.11 — 28 november 2026
+- Op de trainingskaart staan iconen van de hulpmiddelen die de oefeningen gebruiken, naast het lichaamsschema.
+
 ## 2.47.10 — 28 november 2026
 - De minuten op Deze week zijn de gymsessies, dezelfde als de teller Trainingen. Een wandeling of andere buitensessie telt daar niet bij; die houdt een eigen doel. Gedaan blijft de kloktijd van de gekoppelde training.
 

@@ -652,6 +652,7 @@ export default {
   'app.controleer': 'Controleer',
   'app.zetOpGymMonster': 'Zet op Gym Monster',
   'app.minOefeningen': '~{estMinutes} min · {n} oefeningen{a} {b}',
+  'app.accessories': 'Hulpmiddelen',
   'app.exList': 'Oefeningen',
   'app.gedaanOp': 'Gedaan op {a}',
   'app.resterend': 'Resterend',

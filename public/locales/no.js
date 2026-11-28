@@ -667,6 +667,7 @@ export default {
   "app.controleer": "Sjekk",
   "app.zetOpGymMonster": "Legg på Gym Monster",
   "app.minOefeningen": "~{estMinutes} min · {n} øvelser{a} {b}",
+  "app.accessories": "Tilbehør",
   "app.exList": "Øvelser",
   "app.gedaanOp": "Gjort {a}",
   "app.resterend": "Gjenstår",

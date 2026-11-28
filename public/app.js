@@ -11,6 +11,7 @@ import { askConfirm, askText } from './dialogs.js';
 import { langPicker, storedLang, storeLang } from './langpick.js';
 import { weekRingCircles } from './weekring.js';
 import { rememberPeriod, rememberedPeriod, keepOnLogout } from './periodpref.js';
+import { ACCESSORY_ICON, sessionAccessoryKeys } from './accessories.js';
 
 // taal vóór het inloggen: de keuze op het inlogscherm, anders die van de browser; na het laden die van de gebruiker (zie load)
 setLang(resolveLang(storedLang(), navigator.languages || [navigator.language]));
@@ -541,7 +542,7 @@ function renderPlan() {
     </article>` : `
     <article class="card session${doneOf(s) ? ' done' : ''}${exOpen.has(s.key) ? '' : ' ex-shut'}" data-key="${esc(s.key)}">
       <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${weekdayBadge(s)}${esc(s.name)}${s.locked ? ` <span class="badge lock-on" title="${t('ed.locked')}">🔒 ${t('ed.badgeLocked')}</span>` : ''}${s.edited ? ` <span class="badge">${t('ed.badgeEdited')}</span>` : ''}${s.custom ? ` <span class="badge custom">${t('ed.badgeCustom')}</span>` : ''}${s.short ? ` <span class="badge">${t('app.shortBadge')}</span>` : ''}${s.lightened ? ` <span class="badge" title="${t('sig.lightenedHint')}">${t('sig.lightened')}</span>` : ''}</h3><div class="muted small">${t('app.minOefeningen', { estMinutes: s.estMinutes, n: s.exercises.length, a: s.type && s.type !== 'eigen' && plan.goal === 'gemengd' ? ` · <span class="badge">${esc(DAY_SHORT[s.type] || s.type)}</span>` : s.type === 'circuit' ? ' · <span class="badge">' + t('app.cardioCircuit') + '</span>' : '', b: doneOf(s) ? '' : s.pushedAt ? '· <span class="badge ok">' + t('app.opToestel') + '</span>' : s.changedAfterPush ? '· <span class="badge warn">' + t('app.gewijzigdOpnieuwOpToestel') + '</span>' : '' })}</div></div>
-        <div class="mini-map">${bodyMap(s.muscles || {}, { height: 92, labels: false, title: s.name })}</div>${exerciseRows(s) ? `<div class="ex-pop">${exerciseRows(s)}</div>` : ''}</header>
+        <div class="head-side">${accessoryIcons(s)}<div class="mini-map">${bodyMap(s.muscles || {}, { height: 92, labels: false, title: s.name })}</div></div>${exerciseRows(s) ? `<div class="ex-pop">${exerciseRows(s)}</div>` : ''}</header>
       ${whenPick(s)}
       ${(s.shifts || []).map((sh) => `<p class="small shift">${esc(t('plan.shift', { title: sh.title, from: sh.from, muscle: t('bm.' + sh.muscle), pct: sh.pct }))}</p>`).join('')}
       ${exerciseRows(s) ? `<button type="button" class="ex-fold-btn" data-act="fold" aria-expanded="${exOpen.has(s.key) ? 'true' : 'false'}">${t('app.exList')}<span class="ri-chev" aria-hidden="true">›</span></button><div class="ex-fold">${exerciseRows(s)}</div>` : ''}
@@ -811,6 +812,13 @@ function whenPick(s) {
     <span class="muted small">${t('app.placeHint')}</span>
   </div>`;
 }
+function accessoryIcons(s) {
+  const keys = sessionAccessoryKeys(s);
+  if (!keys.length) return '';
+  const names = keys.map((k) => t('acc.' + k));
+  return `<div class="acc-icos" title="${esc(names.join(', '))}" aria-label="${esc(t('app.accessories') + ': ' + names.join(', '))}">${keys.map((k) => `<span class="acc-ico">${ACCESSORY_ICON[k] || ''}</span>`).join('')}</div>`;
+}
+
 function weekdayBadge(s) {
   if (s?.outdoor || s?.type === 'buiten') return `<span class="badge">${esc(t('ui.stats.dezeWeek'))}</span> `;
   const name = weekdayName(s?.weekday);

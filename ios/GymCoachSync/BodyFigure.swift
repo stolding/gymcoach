@@ -2,11 +2,11 @@ import SwiftUI
 
 /// Voor- en achteraanzicht uit public/bodymap.js.
 /// Standaard gekleurd naar de geplande sets van het weekplan (oranje niveaus).
-/// Met fatigue kleurt alleen het herstelfiguur: onder 50% hersteld het oude oranje verloop, daarboven naar groen.
+/// Met fatigue kleurt het figuur op vermoeidheid: scores zijn % vermoeid; kleur via recoveryFill (groen → oranje → rood).
 struct BodyFigure: View {
     var scores: [PhoneScore]
     var figure: String
-    /// Herstelkaart. Het weekplan laat dit uit en kleurt naar geplande sets.
+    /// Vermoeidheidskaart. Het weekplan laat dit uit en kleurt naar geplande sets.
     var fatigue: Bool = false
     var accessLabel: String = "Getrainde spiergroepen"
     /// Tik op een spierpad. nil is leeg weefsel of een spier zonder score.
@@ -109,7 +109,7 @@ enum BodyShapes {
         return 3
     }
 
-    /// Onder 50% hersteld het oude oranje verloop (fill van fatigueLevel). Vanaf 50% loopt alleen die helft naar groen.
+    /// Input is herstel-% (100 = uitgerust). Onder 50% herstel: oranje verloop; daarboven naar groen.
     static func recoveryFill(_ pct: Double) -> Color {
         let raw = pct.isFinite ? pct : 0
         let n = min(100.0, max(0.0, raw.rounded()))

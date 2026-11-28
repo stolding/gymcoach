@@ -544,7 +544,7 @@ function renderPlan() {
       <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${weekdayBadge(s)}${esc(s.name)}${s.locked ? ` <span class="badge lock-on" title="${t('ed.locked')}">🔒 ${t('ed.badgeLocked')}</span>` : ''}${s.edited ? ` <span class="badge">${t('ed.badgeEdited')}</span>` : ''}${s.custom ? ` <span class="badge custom">${t('ed.badgeCustom')}</span>` : ''}${s.short ? ` <span class="badge">${t('app.shortBadge')}</span>` : ''}${s.lightened ? ` <span class="badge" title="${t('sig.lightenedHint')}">${t('sig.lightened')}</span>` : ''}</h3><div class="muted small">${t('app.minOefeningen', { estMinutes: s.estMinutes, n: s.exercises.length, a: s.type && s.type !== 'eigen' && plan.goal === 'gemengd' ? ` · <span class="badge">${esc(DAY_SHORT[s.type] || s.type)}</span>` : s.type === 'circuit' ? ' · <span class="badge">' + t('app.cardioCircuit') + '</span>' : '', b: doneOf(s) ? '' : s.pushedAt ? '· <span class="badge ok">' + t('app.opToestel') + '</span>' : s.changedAfterPush ? '· <span class="badge warn">' + t('app.gewijzigdOpnieuwOpToestel') + '</span>' : '' })}</div></div>
         <div class="head-side">${accessoryIcons(s)}<div class="mini-map">${bodyMap(s.muscles || {}, { height: 92, labels: false, title: s.name })}</div></div>${exerciseRows(s) ? `<div class="ex-pop">${exerciseRows(s)}</div>` : ''}</header>
       ${whenPick(s)}
-      ${(s.shifts || []).map((sh) => `<p class="small shift">${esc(t('plan.shift', { title: sh.title, from: sh.from, muscle: t('bm.' + sh.muscle), pct: sh.pct }))}</p>`).join('')}
+      ${(s.shifts || []).map((sh) => `<p class="small shift">${esc(t('plan.shift', { title: sh.title, from: sh.from, muscle: t('bm.' + sh.muscle), pct: fatiguePoints(sh.pct) }))}</p>`).join('')}
       ${exerciseRows(s) ? `<button type="button" class="ex-fold-btn" data-act="fold" aria-expanded="${exOpen.has(s.key) ? 'true' : 'false'}">${t('app.exList')}<span class="ri-chev" aria-hidden="true">›</span></button><div class="ex-fold">${exerciseRows(s)}</div>` : ''}
       ${doneBanner(s)}
       <footer>${doneOf(s) ? `
@@ -1166,7 +1166,7 @@ function openSession(session) {
     const fatigue = fatiguePoints(fresh);
     const barFresh = Math.max(0, Math.min(100, fresh));
     const barTired = 100 - barFresh;
-    const num = fatigue > 100 ? t('rec.fatiguePct', { n: fatigue }) : t('rec.pct', { n: fatigue });
+    const num = t('rec.fatiguePct', { n: fatigue });
     return `<div class="cell"><div class="ht split"><div class="hf tired" style="width:${barTired}%;background:${recoveryFill(fresh)}"></div><div class="hf fresh" style="width:${barFresh}%"></div></div><b>${esc(num)}</b></div>`;
   };
   const figs = muscles.length ? `<div class="plan-board">
@@ -2276,7 +2276,8 @@ function renderMuscleRecovery() {
     const ser = (rec.series || []).find((s) => s.key === m.key);
     if (!ser?.points?.length) return null;
     const one = list.length === 1;
-    return { label: nameOf(m), unit: '%', cls: 'la', color: one ? '' : (REC_COLOR[m.key] || '#ff7a2e'), noDots: !one, points: ser.points.map((p) => ({ x: p.d, y: p.y })) };
+    // Serie is herstel%; toon percentage vermoeid (100 − herstel).
+    return { label: nameOf(m), unit: '%', cls: 'la', color: one ? '' : (REC_COLOR[m.key] || '#ff7a2e'), noDots: !one, points: ser.points.map((p) => ({ x: p.d, y: fatiguePoints(p.y) })) };
   }).filter(Boolean);
   const drawn = seriesOf(recKey === 'all' ? muscles : muscles.filter((m) => m.key === recKey));
   if (host && drawn.length) lineChart(host, drawn, { yLabel: t('rec.chart'), yUnit: '%' });
@@ -2293,12 +2294,11 @@ function renderMuscleRecovery() {
     if (!m || !tip) return;
     const pct = recoveryReading(m.pct);
     const fatigue = fatiguePoints(pct);
-    const over = fatigue > 100;
     const mix = recoveryFill(pct);
-    const bar = over ? 100 : Math.max(0, Math.min(100, pct));
-    tip.setAttribute('aria-label', over ? t('rec.tipFatigue', { name: nameOf(m), n: fatigue }) : t('rec.tip', { name: nameOf(m), n: pct }));
-    const num = over ? t('rec.fatiguePct', { n: fatigue }) : t('rec.pct', { n: pct });
-    tip.innerHTML = `<div class="rec-tip-name">${esc(nameOf(m))}</div><div class="rec-tip-label">${esc(t(over ? 'ui.plan.fatigue' : 'rec.chart'))}</div><div class="rec-tip-row"><div class="ht"><div class="hf" style="width:${bar}%;background:${mix}"></div></div><b>${esc(num)}</b></div>`;
+    const bar = Math.max(0, Math.min(100, fatigue));
+    tip.setAttribute('aria-label', t('rec.tipFatigue', { name: nameOf(m), n: fatigue }));
+    const num = t('rec.fatiguePct', { n: fatigue });
+    tip.innerHTML = `<div class="rec-tip-name">${esc(nameOf(m))}</div><div class="rec-tip-label">${esc(t('ui.plan.fatigue'))}</div><div class="rec-tip-row"><div class="ht"><div class="hf" style="width:${bar}%;background:${mix}"></div></div><b style="color:${mix}">${esc(num)}</b></div>`;
     tip.classList.remove('hidden');
     const card = el.getBoundingClientRect();
     const fig = el.querySelector('.rec-fig')?.getBoundingClientRect();

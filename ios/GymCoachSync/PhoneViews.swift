@@ -456,11 +456,6 @@ struct DashboardView: View {
         }
     }
 
-    private func recoveryPct(_ n: Double) -> Int {
-        guard n.isFinite else { return 0 }
-        return Int(min(100.0, max(0.0, n)).rounded())
-    }
-
     private func chosenRecKey(_ rec: PhoneMuscleRecovery) -> String {
         if rec.muscles.contains(where: { $0.key == recKey }) { return recKey }
         return rec.muscles.first?.key ?? ""
@@ -469,7 +464,7 @@ struct DashboardView: View {
     @ViewBuilder private func muscleRecoveryCard(_ snap: PhoneSnapshot) -> some View {
         if let rec = snap.muscleRecovery {
             PhoneCard {
-                Text("Spierherstel").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Spiervermoeidheid").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 if !rec.note.isEmpty { Text(rec.note).font(.footnote).foregroundStyle(.secondary) }
                 if rec.muscles.isEmpty {
                     Text(rec.empty ?? "Nog geen afgeronde training met sets.").font(.subheadline).foregroundStyle(.secondary)
@@ -489,7 +484,7 @@ struct DashboardView: View {
                 Text(rec.legend).font(.caption2).foregroundStyle(.secondary)
                     .onTapGesture { recTip = nil }
             }
-            BodyFigure(scores: rec.scores, figure: rec.figure, fatigue: true, accessLabel: "Spierherstel", onSelect: { hit in
+            BodyFigure(scores: rec.scores, figure: rec.figure, fatigue: true, accessLabel: "Spiervermoeidheid", onSelect: { hit in
                 guard let hit, rec.muscles.contains(where: { $0.key == hit }) else {
                     recTip = nil
                     return
@@ -506,10 +501,12 @@ struct DashboardView: View {
                 }
             }
             .pickerStyle(.menu)
-            Text("percentage hersteld").font(.caption2).foregroundStyle(.secondary)
+            Text("percentage vermoeid").font(.caption2).foregroundStyle(.secondary)
                 .onTapGesture { recTip = nil }
             if let line = series, !line.points.isEmpty {
-                CompChart(points: line.points, trend: [], marks: [], legend: [], bands: [], unit: "%", range: "28d")
+                // Serie is herstel%; toon percentage vermoeid.
+                let fatiguePoints = line.points.map { PhonePoint(d: $0.d, y: 100 - $0.y) }
+                CompChart(points: fatiguePoints, trend: [], marks: [], legend: [], bands: [], unit: "%", range: "28d")
                     .frame(height: 180)
                     .contentShape(Rectangle())
                     .onTapGesture { recTip = nil }
@@ -521,14 +518,18 @@ struct DashboardView: View {
     }
 
     private func recoveryCallout(_ m: PhoneMuscleNow) -> some View {
-        let pct = min(100.0, max(0.0, m.pct.isFinite ? m.pct : 0))
+        let fresh = m.pct.isFinite ? m.pct : 100
+        let fatigue = 100 - fresh
+        let bar = min(100.0, max(0.0, fatigue))
+        let tint = BodyShapes.recoveryFill(fresh)
         return VStack(alignment: .leading, spacing: 3) {
             Text(m.name).font(.subheadline.weight(.semibold))
-            Text("percentage hersteld").font(.caption2).foregroundStyle(.secondary)
-            ProgressView(value: pct, total: 100.0)
-                .tint(BodyShapes.recoveryFill(pct))
-            Text("\(recoveryPct(pct))%")
+            Text("percentage vermoeid").font(.caption2).foregroundStyle(.secondary)
+            ProgressView(value: bar, total: 100.0)
+                .tint(tint)
+            Text("\(fatigue.isFinite ? Int(fatigue.rounded()) : 0)% vermoeid")
                 .font(.caption.monospacedDigit())
+                .foregroundStyle(tint)
         }
         .padding(8)
         .frame(maxWidth: 180, alignment: .leading)
@@ -860,13 +861,13 @@ struct WeekBalanceStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(usesBlocks ? "Herstel door de week" : "Herstel aan het begin van elke training")
+            Text(usesBlocks ? "Vermoeidheid door de week" : "Vermoeidheid aan het begin van elke training")
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             if usesBlocks {
                 blockGrid
                 Text(stacked
-                     ? "Oranje onder is vermoeid, groen erboven is hersteld. Een stip is een training. De witte lijn is nu."
-                     : "De kleur loopt geleidelijk van oranje naar groen. Een stip is een training. De witte lijn is nu.")
+                     ? "Oranje onder is vermoeid, groen erboven is uitgerust. Een stip is een training. De witte lijn is nu."
+                     : "Het getal is percentage vermoeid. De kleur loopt van groen (uitgerust) naar oranje/rood. Een stip is een training. De witte lijn is nu.")
                     .font(.caption2).foregroundStyle(.secondary)
             } else {
                 legacyGrid

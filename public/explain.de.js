@@ -73,7 +73,7 @@ export default [
     <ol>
       <li><b>Begrüßung.</b> Datum, Name und ein Hinweis, zum Beispiel ein Rekord oder wie viele Trainings diese Woche noch offen sind.</li>
       <li><b>Erholung und Score.</b> Links, ob du erholt bist (Ruhepuls, HRV, geschaffte Wiederholungen). Rechts der Gesundheitsscore von 0 bis 10, höher ist besser, mit der Linie über die Wochen.</li>
-      <li><b>Muskelerholung.</b> Die Figur und eine Linie je Muskelgruppe. Die Farbe beginnt grün und läuft über Orange nach Rot. Über 100 % bleibt rot. Die Knöpfe schalten eine Muskelgruppe an oder aus.</li>
+      <li><b>Muskelermüdung.</b> Die Figur und eine Linie je Muskelgruppe zeigen Prozent ermüdet. Die Farbe beginnt grün (erholt) und läuft über Orange nach Rot. Über 100 % bleibt rot. Die Knöpfe schalten eine Muskelgruppe an oder aus.</li>
       <li><b>Nächstes Training.</b> Das nächste Training, das noch offen ist, mit der geschätzten Zeit.</li>
       <li><b>Wochenziel.</b> Der Ring zählt die Einheiten aus dem Plan, auch einen Spaziergang. Beim Wochenziel ist der Kreis voll. Jede weitere Runde ist ein eigener Ring, etwas heller als der vorige.</li>
       <li><b>Serie.</b> Wie viele Wochen hintereinander du das Wochenziel geschafft hast.</li>
@@ -89,8 +89,8 @@ export default [
     </ol>
     <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Erholung links und der Gesundheitsscore rechts">
     <p class="guide-cap muted small">Erholung und Score nebeneinander. Grün heißt, dass nichts dagegen spricht. Der Score nennt, was mitzählte, hier Fettanteil und BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskelerholung mit Figur und Linien">
-    <p class="guide-cap muted small">Muskelerholung. Die Figur ist der Stand jetzt. Die Linien sind die Erholung je Tag.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskelermüdung mit Figur und Linien">
+    <p class="guide-cap muted small">Muskelermüdung. Die Figur ist der Stand jetzt. Die Linien sind Prozent ermüdet je Tag.</p>
     <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Nächstes Training und der Wochenring">
     <p class="guide-cap muted small">Links das nächste Training, rechts der Ring des Wochenziels.</p>
     <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Kacheln, Gesundheitsstatus und Ziel">

@@ -73,7 +73,7 @@ export default [
     <ol>
       <li><b>Greeting.</b> The date, your name and a tip, such as a record or how many workouts are still open this week.</li>
       <li><b>Recovery and score.</b> On the left, whether you are rested (resting heart rate, HRV, reps you completed). On the right, the health score from 0 to 10, higher is better, with the line across the weeks.</li>
-      <li><b>Muscle recovery.</b> The body figure and a line per muscle group. The colour starts green and runs through orange to red. Above 100% it stays red. The buttons turn a muscle group on or off.</li>
+      <li><b>Muscle fatigue.</b> The body figure and a line per muscle group show percentage fatigued. The colour starts green (rested) and runs through orange to red. Above 100% it stays red. The buttons turn a muscle group on or off.</li>
       <li><b>Next workout.</b> The next workout that is still open, with the estimated time.</li>
       <li><b>Week goal.</b> The ring counts the sessions in the plan, including a walk. At the weekly goal the circle is full. Each further round is its own ring, a little brighter than the one before.</li>
       <li><b>Streak.</b> How many weeks in a row you hit the week goal.</li>
@@ -89,8 +89,8 @@ export default [
     </ol>
     <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Recovery on the left and the health score on the right">
     <p class="guide-cap muted small">Recovery and score side by side. Green means nothing is in the way. The score names what counted, here fat percentage and BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muscle recovery with the body figure and lines">
-    <p class="guide-cap muted small">Muscle recovery. The figure is the state now. The lines are recovery per day.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muscle fatigue with the body figure and lines">
+    <p class="guide-cap muted small">Muscle fatigue. The figure is the state now. The lines are percentage fatigued per day.</p>
     <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Next workout and the week ring">
     <p class="guide-cap muted small">The next workout on the left, the week-goal ring on the right.</p>
     <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Tiles, health status and goal">

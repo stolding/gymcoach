@@ -73,7 +73,7 @@ export default [
     <ol>
       <li><b>Begroeting.</b> Datum, je naam en een tip, bijvoorbeeld een record of hoeveel trainingen deze week nog openstaan.</li>
       <li><b>Herstel en score.</b> Links of je uitgerust bent (rusthartslag, HRV, gehaalde herhalingen). Rechts de gezondheidsscore van 0 tot 10, hoger is beter, met de lijn over de weken.</li>
-      <li><b>Spierherstel.</b> Het lichaamsschema en de lijnen per spiergroep. De kleur begint groen en loopt via oranje naar rood. Boven 100% blijft rood. De knoppen zetten een spiergroep aan of uit.</li>
+      <li><b>Spiervermoeidheid.</b> Het lichaamsschema en de lijnen per spiergroep tonen percentage vermoeid. De kleur begint groen (uitgerust) en loopt via oranje naar rood. Boven 100% blijft rood. De knoppen zetten een spiergroep aan of uit.</li>
       <li><b>Volgende training.</b> De eerstvolgende training die nog openstaat, met de geschatte tijd.</li>
       <li><b>Weekdoel.</b> De ring telt de trainingen uit het plan, ook een wandeling. Bij het weekdoel is de cirkel vol. Elke volgende ronde is een eigen ring, iets helderder dan de vorige.</li>
       <li><b>Reeks.</b> Hoeveel weken achter elkaar je het weekdoel haalde.</li>
@@ -89,8 +89,8 @@ export default [
     </ol>
     <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Herstel links en de gezondheidsscore rechts">
     <p class="guide-cap muted small">Herstel en score naast elkaar. Groen betekent dat er niets tegenzit. De score noemt wat meewoog, hier vetpercentage en BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Spierherstel met lichaamsschema en lijnen">
-    <p class="guide-cap muted small">Spierherstel. Het figuur is de stand nu. De lijnen zijn het herstel per dag.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Spiervermoeidheid met lichaamsschema en lijnen">
+    <p class="guide-cap muted small">Spiervermoeidheid. Het figuur is de stand nu. De lijnen zijn percentage vermoeid per dag.</p>
     <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Volgende training en de weekring">
     <p class="guide-cap muted small">Links de volgende training, rechts de ring van het weekdoel.</p>
     <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Tegels, gezondheidsstatus en doel">

@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.47.12 — 28 november 2026
+- Spiervermoeidheid toont overal percentage vermoeid (grid, figuur, grafiek en popup), niet percentage hersteld. De kleuren blijven groen (uitgerust) tot rood (vermoeid). GymCoach Sync 1.14.3 doet hetzelfde.
+
 ## 2.47.11 — 28 november 2026
 - Op de trainingskaart staan iconen van de hulpmiddelen die de oefeningen gebruiken, naast het lichaamsschema.
 

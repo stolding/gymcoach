@@ -485,7 +485,7 @@ struct WeekGoalWidget: Widget {
 }
 struct MuscleWidget: Widget {
     var body: some WidgetConfiguration {
-        widget("Spierherstel", "Het lichaamsschema, gekleurd naar herstel.", kind: "muscleFatigue") { MuscleView(snap: $0.snap) }
+        widget("Spiervermoeidheid", "Het lichaamsschema, gekleurd naar vermoeidheid.", kind: "muscleFatigue") { MuscleView(snap: $0.snap) }
     }
 }
 struct TodayWidget: Widget {

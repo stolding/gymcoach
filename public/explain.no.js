@@ -73,7 +73,7 @@ export default [
     <ol>
       <li><b>Hilsen.</b> Dato, navnet ditt og et tips, for eksempel en rekord eller hvor mange treninger som fortsatt er åpne denne uken.</li>
       <li><b>Restitusjon og poeng.</b> Til venstre om du er uthvilt (hvilepuls, HRV, fullførte repetisjoner). Til høyre helsepoengene fra 0 til 10, høyere er bedre, med linjen over ukene.</li>
-      <li><b>Muskelrestitusjon.</b> Figuren og en linje per muskelgruppe. Fargen starter grønn og går via oransje mot rødt. Over 100 % forblir rødt. Knappene slår en muskelgruppe av eller på.</li>
+      <li><b>Muskeltrøtthet.</b> Figuren og en linje per muskelgruppe viser prosent trett. Fargen starter grønn (uthvilt) og går via oransje mot rødt. Over 100 % forblir rødt. Knappene slår en muskelgruppe av eller på.</li>
       <li><b>Neste trening.</b> Den neste treningen som fortsatt er åpen, med beregnet tid.</li>
       <li><b>Ukemål.</b> Ringen teller øktene i planen, også en gåtur. Ved ukemålet er sirkelen full. Hver neste runde er en egen ring, litt lysere enn den forrige.</li>
       <li><b>Rekke.</b> Hvor mange uker på rad du nådde ukemålet.</li>
@@ -89,8 +89,8 @@ export default [
     </ol>
     <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Restitusjon til venstre og helsepoengene til høyre">
     <p class="guide-cap muted small">Restitusjon og poeng ved siden av hverandre. Grønt betyr at ingenting står imot. Poengene nevner hva som telte, her fettprosent og BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskelrestitusjon med figur og linjer">
-    <p class="guide-cap muted small">Muskelrestitusjon. Figuren er standen nå. Linjene er restitusjon per dag.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskeltrøtthet med figur og linjer">
+    <p class="guide-cap muted small">Muskeltrøtthet. Figuren er standen nå. Linjene er prosent trett per dag.</p>
     <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Neste trening og ukeringen">
     <p class="guide-cap muted small">Neste trening til venstre, ringen for ukemålet til høyre.</p>
     <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Fliser, helsestatus og mål">

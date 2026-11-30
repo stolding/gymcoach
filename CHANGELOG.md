@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.47.15 — 30 november 2026
+- Zenuwgezondheid is de score van 0 tot 100. Withings-type 196 (Nerve Response Score) gaat voor. Ontbreekt die, dan telt de hoogste van type 158 en 159 (linker- en rechtervoet). Type 167 blijft alleen de terugval. De huidgeleiding (type 229) wordt niet opgeslagen. De volgende Withings-sync haalt de historie opnieuw op.
+
 ## 2.47.14 — 30 november 2026
 - Bij de Withings-weegschaal staat naast Nu ophalen ook Historie opnieuw ophalen. Die haalt alle dagen opnieuw op, zodat bestaande metingen (ook de zenuwscore) worden ververst. Nu ophalen zelf blijft alleen de nieuwe metingen ophalen. Een handmatige meting blijft staan.
 

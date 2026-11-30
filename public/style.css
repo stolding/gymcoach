@@ -372,7 +372,11 @@ dialog:has(.act-goal) { width: min(760px, 96vw); }
 .plan-fig .muted.small { min-height: 2.7em; }
 .plan-fig .bodymap { margin: 0 auto; }
 .plan-row .cell { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem; gap: .35rem; align-items: center; min-width: 0; }
+.plan-row .cell.fat { grid-template-columns: minmax(0, 1fr) auto; }
 .plan-row b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+.plan-row b.fat-read { display: flex; flex-direction: column; align-items: flex-end; gap: 0; line-height: 1.05; font-weight: 650; }
+.plan-row b.fat-read .fat-pct { font-size: 12px; }
+.plan-row b.fat-read .fat-word { font-size: 10px; font-weight: 500; color: var(--muted); }
 .plan-row > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plan-row.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .plan-row.off { opacity: .38; }

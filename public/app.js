@@ -1166,8 +1166,11 @@ function openSession(session) {
     const fatigue = fatiguePoints(fresh);
     const barFresh = Math.max(0, Math.min(100, fresh));
     const barTired = 100 - barFresh;
-    const num = t('rec.fatiguePct', { n: fatigue });
-    return `<div class="cell"><div class="ht split"><div class="hf tired" style="width:${barTired}%;background:${recoveryFill(fresh)}"></div><div class="hf fresh" style="width:${barFresh}%"></div></div><b>${esc(num)}</b></div>`;
+    const full = t('rec.fatiguePct', { n: fatigue });
+    const cut = full.lastIndexOf(' ');
+    const pct = cut < 0 ? full : full.slice(0, cut);
+    const word = cut < 0 ? '' : full.slice(cut + 1);
+    return `<div class="cell fat"><div class="ht split"><div class="hf tired" style="width:${barTired}%;background:${recoveryFill(fresh)}"></div><div class="hf fresh" style="width:${barFresh}%"></div></div><b class="fat-read"><span class="fat-pct">${esc(pct)}</span>${word ? `<span class="fat-word">${esc(word)}</span>` : ''}</b></div>`;
   };
   const figs = muscles.length ? `<div class="plan-board">
     <div class="plan-row figs">

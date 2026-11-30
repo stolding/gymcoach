@@ -30,12 +30,15 @@ test('a short day between chest and back avoids both main muscles', () => {
   const before = JSON.stringify(sessions);
   const extra = fillShortDays(sessions, { settings: { goal: 'combinatie' }, library: lib, focus: [] });
   assert.equal(JSON.stringify(sessions), before);
-  assert.equal(extra.length, 1);
-  assert.equal(extra[0].weekday, 1);
-  assert.equal(extra[0].short, true);
-  assert.ok(!['pecs', 'lats'].includes(extra[0].shortMuscle));
-  assert.ok(extra[0].exercises.length >= 1 && extra[0].exercises.length <= 2);
-  assert.ok(extra[0].exercises.every((e) => e.sets.length === 2));
+  assert.equal(extra.length, 2);
+  assert.deepEqual(extra.map((s) => s.weekday), [1, 5]);
+  for (const s of extra) {
+    assert.equal(s.short, true);
+    assert.ok(s.estMinutes >= 25 && s.estMinutes <= 30, `expected 25-30, got ${s.estMinutes}`);
+    const primes = new Set();
+    for (const e of s.exercises) for (const [k, w] of Object.entries(e.muscles || {})) if (w >= 1) primes.add(k);
+    assert.ok(!primes.has('pecs') && !primes.has('lats'));
+  }
 });
 
 test('no short day when the sessions around it already train every candidate', () => {

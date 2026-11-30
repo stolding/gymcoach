@@ -5,6 +5,10 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.48.0 — 30 november 2026
+- Een gewone training op het toestel duurt minstens 60 minuten: kracht en het cardio-circuit. De schuif is het maximum als die hoger staat. Een dag zakt daar niet meer onder. Cardio buiten houdt de tijd van de schuif. Een deloadweek mag korter.
+- Korte trainingen op de vrije dagen tussen de gewone trainingen duren 25–30 minuten en staan in het weekplan, ook tussen de laatste en de eerste dag van de week. Ze pakken de spiergroepen die in de gewone dagen minder sets krijgen, en slaan de hoofdspier van de dag ervoor en erna over. Bij een nieuw plan staat het vakje aan.
+
 ## 2.47.16 — 30 november 2026
 - Zenuwgezondheid slaat een geleiding met een decimaal niet meer op (zoals 48,2). Dat is geen score van 0 tot 100. De tegel en de grafiek houden daardoor de laatste echte score. Een latere sync met alleen type 167 vervangt die score niet. Type 196 wordt apart opgevraagd, omdat een lange lijst hem niet altijd meestuurt. De volgende Withings-sync haalt de historie opnieuw op.
 

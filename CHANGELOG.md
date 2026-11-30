@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.47.17 — 30 november 2026
+- Zenuwgezondheid is de geleiding aan de voeten (Withings-type 167, in µS), niet de score van 0 tot 100. Onder 40 is ernstig, 40–60 matig, vanaf 60 geen stoornis. De tegel, de grafiek en de gezondheidsscore gebruiken die grenzen. De volgende Withings-sync haalt de historie opnieuw op.
+
 ## 2.47.16 — 30 november 2026
 - Zenuwgezondheid slaat een geleiding met een decimaal niet meer op (zoals 48,2). Dat is geen score van 0 tot 100. De tegel en de grafiek houden daardoor de laatste echte score. Een latere sync met alleen type 167 vervangt die score niet. Type 196 wordt apart opgevraagd, omdat een lange lijst hem niet altijd meestuurt. De volgende Withings-sync haalt de historie opnieuw op.
 

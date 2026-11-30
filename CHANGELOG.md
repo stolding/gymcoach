@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.48.1 — 30 november 2026
+- Het volume op het weekplan is hetzelfde getal als in de editor. Bij twee handgrepen tellen beide kanten mee.
+
 ## 2.48.0 — 30 november 2026
 - Een gewone training op het toestel duurt minstens 60 minuten: kracht en het cardio-circuit. De schuif is het maximum als die hoger staat. Een dag zakt daar niet meer onder. Cardio buiten houdt de tijd van de schuif. Een deloadweek mag korter.
 - Korte trainingen op de vrije dagen tussen de gewone trainingen duren 25–30 minuten en staan in het weekplan, ook tussen de laatste en de eerste dag van de week. Ze pakken de spiergroepen die in de gewone dagen minder sets krijgen, en slaan de hoofdspier van de dag ervoor en erna over. Bij een nieuw plan staat het vakje aan.

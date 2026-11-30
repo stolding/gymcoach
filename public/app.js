@@ -4,7 +4,7 @@
 import { bodyMap, MUSCLE_LABELS, figureFor, setDefaultFigure, recoveryFill, fatiguePoints } from './bodymap.js';
 import { TERMS_VERSION, termsHtml } from './terms.js';
 import { explain } from './explain.js';
-import { openEditor } from './editor.js';
+import { openEditor, plannedVolume } from './editor.js';
 import { t, t as tx, tmap, localeOf, has, setLang, resolveLang, applyI18n, LANGS, fmtNum, doseText, getLang } from './i18n.js';
 import { isTimedItem, warmRows } from './warmedit.js';
 import { askConfirm, askText } from './dialogs.js';
@@ -1089,9 +1089,9 @@ function savePlanSoon() {
   }, 300);
 }
 
-// Gepland volume van een training: herhalingen × gewicht van elke set.
+// Gepland volume van een training, dezelfde rekening als de editor: beide handgrepen tellen mee.
 function sessionVolume(s) {
-  return (s.exercises || []).reduce((n, e) => n + (e.sets || []).reduce((t, x) => t + (Number(x.reps) || 0) * (Number(x.weight) || 0), 0), 0);
+  return plannedVolume(s.exercises, state.volFactors);
 }
 const sessionSets = (s) => (s.exercises || []).reduce((n, e) => n + (e.sets?.length || 0), 0);
 // Vermoeidheid van de spieren in deze training. Alleen spieren met afgeronde sets hebben een percentage.
@@ -2534,7 +2534,7 @@ function renderHome() {
   else {
     const all = pl.sessions.flatMap((x) => x.exercises);
     const sets = all.reduce((n, e) => n + e.sets.length, 0);
-    const vol = all.reduce((n, e) => n + volFactor(e.id) * e.sets.reduce((m, st) => m + st.reps * st.weight, 0), 0);
+    const vol = plannedVolume(all, state.volFactors);
     const mins = pl.sessions.reduce((n, x) => n + (x.estMinutes || 0), 0);
     const ups = all.filter((e) => /^↑/.test(e.note || '')).length;
     const top = Object.entries(pl.muscles || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -3173,9 +3173,6 @@ const COMP = tmap([
 ]);
 
 // Kleur van de lijn boven een tegel: dezelfde kleuren als de achtergrondbanden in de grafieken.
-// Gepland gewicht → echt volume: bij twee handgrepen telt Speediance beide kanten (factor uit je eigen trainingen).
-function volFactor(id) { const vf = state.volFactors || {}; return (vf.byId || {})[id] || vf.def || 1; }
-
 const BAND_COLORS = {
   ok: '#4cc26a', warn: '#e5b84b', bad: '#ff6b6b',
   ffmi1: '#8aa0c8', ffmi2: '#e5b84b', ffmi3: '#7dcea0', ffmi4: '#2f9e55', ffmi5: '#c77dff',

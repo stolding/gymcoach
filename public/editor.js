@@ -14,6 +14,19 @@ const num = (v, d = 0) => { const n = Number(String(v).replace(',', '.')); retur
 const half = (x) => Math.max(0, Math.round(x * 2) / 2);
 const nlNum = (v) => Number(v).toLocaleString(localeOf(), { maximumFractionDigits: 2 });
 
+// Gepland volume: herhalingen × kilo per handgreep, maal de factor uit je eigen trainingen.
+// Twee handgrepen zijn 2, één handgreep of een stang is 1. Zelfde getal als het weekoverzicht.
+export function plannedVolume(exercises, factors) {
+  const vf = factors || {};
+  const def = Number(vf.def) > 0 ? Number(vf.def) : 1;
+  const byId = vf.byId || {};
+  return (exercises || []).reduce((v, e) => {
+    const f = (e?.id != null && byId[e.id]) || def;
+    const sets = (e?.sets || []).reduce((a, x) => a + (Number(x.reps) || 0) * (Number(x.weight) || 0), 0);
+    return v + f * sets;
+  }, 0);
+}
+
 // Sets per spiergroep in een training: hoofdspier telt 1, meewerkend 0,5 (zoals de engine).
 export function sessionMuscleSets(s) {
   const out = {};
@@ -109,8 +122,7 @@ export function openEditor(key, ctx) {
     const target = draft.short ? 30 : machine ? Math.max(60, slider) : slider;
     const kg = bodyKg(state), kcal = estKcal(min, kg);
     const sets = draft.exercises.reduce((n, e) => n + e.sets.length, 0);
-    const vf = state.volFactors || { byId: {}, def: 1 };
-    const vol = draft.exercises.reduce((v, e) => v + (vf.byId[e.id] || vf.def) * e.sets.reduce((a, x) => a + x.reps * x.weight, 0), 0);
+    const vol = plannedVolume(draft.exercises, state.volFactors);
     let push = 0, pull = 0;
     for (const e of draft.exercises) { if (PUSH.has(e.pattern)) push += e.sets.length; if (PULL.has(e.pattern)) pull += e.sets.length; }
     const ratio = push && pull ? `1 : ${nlNum((pull / push).toFixed(1))}` : push ? '1 : 0' : pull ? '0 : 1' : '—';

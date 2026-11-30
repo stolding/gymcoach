@@ -28,39 +28,40 @@ test('the first sync and a new fetch version fetch history', () => {
   assert.equal(incrementalOnly({ lastUpdate: 1, fetchVersion: FETCH_VERSION - 1 }), false);
 });
 
-test('a full refetch replaces a stored conductance value with the nerve score', () => {
+test('a full refetch replaces a stored score with the foot conductance', () => {
   const rec = { segments: {} };
   const saw = applyMeasures(rec, [
     { type: 1, value: 820, unit: -1 },
-    { type: 167, value: 70, unit: 0 },
+    { type: 167, value: 482, unit: -1 },
+    { type: 196, value: 78, unit: 0 },
     { type: 229, value: 459, unit: -1 },
   ], { positions: new Set() });
-  const entry = applyDay({ kg: 80, nerve: 45.9, fat: 21, source: 'withings' }, rec, { incremental: false, sawNerve: saw });
+  const entry = applyDay({ kg: 80, nerve: 78, fat: 21, source: 'withings' }, rec, { incremental: false, sawNerve: saw });
   assert.equal(saw, true);
-  assert.equal(entry.nerve, 70);
+  assert.equal(entry.nerve, 48.2);
   assert.equal(entry.kg, 82);
   assert.equal(entry.fat, 21);
 });
 
-test('a full refetch drops conductance when that day has no nerve score', () => {
+test('a full refetch drops a stored score when that day has no conductance', () => {
   const rec = { segments: {} };
   const saw = applyMeasures(rec, [
     { type: 1, value: 820, unit: -1 },
     { type: 229, value: 459, unit: -1 },
   ], { positions: new Set() });
-  const entry = applyDay({ kg: 82, nerve: 45.9, source: 'withings' }, rec, { incremental: false, sawNerve: saw });
+  const entry = applyDay({ kg: 82, nerve: 78, source: 'withings' }, rec, { incremental: false, sawNerve: saw });
   assert.equal(saw, false);
   assert.equal(entry.nerve, undefined);
   assert.equal(entry.kg, 82);
 });
 
-test('a normal sync leaves an older nerve value when the update has no score', () => {
+test('a normal sync leaves an older conductance when the update has none', () => {
   const entry = applyDay(
-    { kg: 82, nerve: 45.9, source: 'withings' },
+    { kg: 82, nerve: 48.2, source: 'withings' },
     { segments: {}, kg: 81 },
     { incremental: true, sawNerve: false },
   );
-  assert.equal(entry.nerve, 45.9);
+  assert.equal(entry.nerve, 48.2);
   assert.equal(entry.kg, 81);
 });
 

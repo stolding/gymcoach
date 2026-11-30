@@ -11,15 +11,18 @@ const REF = {
   metDelta: -1, ecwTbw: 20.6 / 48.8,
 };
 
-test('zenuwscore verschuift niet met de leeftijd', () => {
-  const young = scoreValues({ values: { nerve: 70 }, age: 25, sex: 'm' });
-  const older = scoreValues({ values: { nerve: 70 }, age: 65, sex: 'v' });
-  assert.equal(young.metrics.nerve.score, 9);
+test('zenuwgeleiding verschuift niet met de leeftijd', () => {
+  const young = scoreValues({ values: { nerve: 80 }, age: 25, sex: 'm' });
+  const older = scoreValues({ values: { nerve: 80 }, age: 65, sex: 'v' });
+  assert.equal(young.metrics.nerve.score, 10);
   assert.equal(older.metrics.nerve.score, young.metrics.nerve.score);
-  const low = scoreValues({ values: { nerve: 49 }, age: 65, sex: 'm' });
-  const line = scoreValues({ values: { nerve: 50 }, age: 65, sex: 'm' });
-  assert.equal(line.metrics.nerve.score, 5.5);
-  assert.ok(low.metrics.nerve.score < line.metrics.nerve.score);
+  const severe = scoreValues({ values: { nerve: 39 }, age: 65, sex: 'm' });
+  const moderate = scoreValues({ values: { nerve: 40 }, age: 65, sex: 'm' });
+  const clear = scoreValues({ values: { nerve: 60 }, age: 65, sex: 'm' });
+  assert.equal(moderate.metrics.nerve.score, 5.5);
+  assert.equal(clear.metrics.nerve.score, 7);
+  assert.ok(severe.metrics.nerve.score < 5.5);
+  assert.ok(moderate.metrics.nerve.score < clear.metrics.nerve.score);
 });
 
 test('interpolatie op, tussen en buiten de breekpunten', () => {
@@ -36,8 +39,8 @@ test('referentie man van 65', () => {
   near(s.categories.body, 8.1);
   near(s.categories.heart, 5.1);
   near(s.categories.fitness, 5.2);
-  near(s.categories.other, 6.0);
-  near(s.total, 6.1);
+  near(s.categories.other, 6.4);
+  near(s.total, 6.2);
   assert.equal(s.normsApproximated, false);
 });
 

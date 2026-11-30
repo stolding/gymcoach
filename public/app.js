@@ -1130,26 +1130,19 @@ function openSession(session) {
   const vol = sessionVolume(session);
   const sets = sessionSets(session);
   const done = session.outdoor ? null : doneOf(session);
-  const tile = (label, value, sub) => `<div><div class="eyebrow">${esc(label)}</div><div class="mid">${esc(String(value))}</div>${sub ? `<div class="muted small">${esc(sub)}</div>` : ''}</div>`;
+  const tile = (label, value, sub, actual) => `<div><div class="eyebrow">${esc(label)}</div><div class="mid">${esc(String(value))}</div>${sub ? `<div class="muted small">${esc(sub)}</div>` : ''}${actual != null && actual !== '' ? `<div class="real">${esc(String(actual))}</div><div class="muted small">${esc(t('app.werkelijk'))}</div>` : ''}</div>`;
   const outdoor = session.outdoor ? outdoorTotals(session) : null;
   const actGoal = session.outdoor ? (goalsForCard(session)[0] || null) : null;
   const tiles = outdoor ? [
-    tile(t('app.tijd'), session.estMinutes != null ? `${session.estMinutes} min` : '—', t('app.gepland')),
-    ...(actGoal?.km ? [tile(t('app.afstand'), `${Number(actGoal.km).toLocaleString(localeOf())} km`, t('app.gepland'))] : []),
+    tile(t('app.tijd'), session.estMinutes != null ? `${session.estMinutes} min` : '—', t('app.gepland'), outdoor.acts.length ? `${outdoor.min} min` : null),
+    ...(actGoal?.km ? [tile(t('app.afstand'), `${Number(actGoal.km).toLocaleString(localeOf())} km`, t('app.gepland'), outdoor.km ? `${outdoor.km.toLocaleString(localeOf())} km` : null)] : []),
     ...(actGoal ? [tile(t('goal.title'), actGoalText(actGoal), t('goal.form.perWeek'))] : []),
   ] : [
-    tile(t('app.tijd'), session.estMinutes != null ? `${session.estMinutes} min` : '—', t('app.gepland')),
-    tile(t('ed.volume'), vol ? `${Math.round(vol).toLocaleString(localeOf())} kg` : '—', t('app.gepland')),
-    tile(t('ed.sets'), sets || '—', ''),
-    tile(t('ed.exercises'), (session.exercises || []).length, ''),
+    tile(t('app.tijd'), session.estMinutes != null ? `${session.estMinutes} min` : '—', t('app.gepland'), done?.minutes ? `${done.minutes} min` : null),
+    tile(t('ed.volume'), vol ? `${Math.round(vol).toLocaleString(localeOf())} kg` : '—', t('app.gepland'), done?.volume ? `${Number(done.volume).toLocaleString(localeOf())} kg` : null),
+    tile(t('ed.sets'), sets || '—', done?.sets != null ? t('app.gepland') : '', done?.sets != null ? String(done.sets) : null),
+    tile(t('ed.exercises'), (session.exercises || []).length, Array.isArray(done?.exercises) ? t('app.gepland') : '', Array.isArray(done?.exercises) ? String(done.exercises.length) : null),
   ];
-  if (outdoor) {
-    if (outdoor.acts.length) tiles.push(tile(t('app.tijd'), `${outdoor.min} min`, t('app.gedaan2')));
-    if (outdoor.km) tiles.push(tile(t('app.afstand'), `${outdoor.km.toLocaleString(localeOf())} km`, t('app.gedaan2')));
-  } else {
-    if (done?.minutes) tiles.push(tile(t('app.tijd'), `${done.minutes} min`, t('app.gedaan2')));
-    if (done?.volume) tiles.push(tile(t('ed.volume'), `${Number(done.volume).toLocaleString(localeOf())} kg`, t('app.gedaan2')));
-  }
   const muscles = Object.entries(session.muscles || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const fat = sessionFatigue(session);
   const after = sessionAfter(session, done);

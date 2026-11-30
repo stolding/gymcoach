@@ -569,6 +569,7 @@ tr.click:hover td, tr.click:focus-visible td { background: rgba(255,122,46,.08);
 .wo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .5rem; }
 .wo-tiles > div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .75rem; }
 .wo-tiles .mid { font-size: 1.1rem; }
+.wo-tiles .real { font-size: .95rem; font-weight: 650; color: var(--ink); margin-top: .4rem; line-height: 1.1; }
 .wo-ex { border: 1px solid var(--line); border-radius: 12px; padding: .75rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
 .rate { display: flex; align-items: center; gap: .45rem .7rem; flex-wrap: wrap; }
 .rate-btns { display: flex; align-items: center; gap: .28rem; }

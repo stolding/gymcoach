@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.48.4 — 30 november 2026
+- Na een gedane training staat het werkelijke getal onder het geplande: tijd, volume, sets en oefeningen. De extra tegels ernaast zijn weg.
+
 ## 2.48.3 — 30 november 2026
 - De percentages vermoeid in het trainingsoverzicht staan kleiner: het getal op 12 px, het woord eronder lichter.
 

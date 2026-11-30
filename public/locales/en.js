@@ -639,6 +639,7 @@ export default {
   "app.oefening": "Exercise",
   "app.gepland": "Planned",
   "app.gedaan2": "Done",
+  "app.werkelijk": "Actual",
   "app.geenOefeningen": "No exercises.",
   "app.kopieerNaarDezeWeek": "Copy to this week",
   "app.van": "{done} of {planned}",

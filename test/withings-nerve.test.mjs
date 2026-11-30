@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyMeasures } from '../lib/withings.js';
+import { applyDay, applyMeasures } from '../lib/withings.js';
 
 const group = (measures) => {
   const rec = { segments: {} };
@@ -41,4 +41,44 @@ test('a later group can still set the score after a conductance-only group', () 
   assert.equal(applyMeasures(rec, [{ type: 229, value: 459, unit: -1 }], ctx), false);
   assert.equal(applyMeasures(rec, [{ type: 167, value: 70, unit: 0 }], ctx), true);
   assert.equal(rec.nerve, 70);
+});
+
+test('type 196 is the score even when 167 and 229 are in the same group', () => {
+  const { rec, saw } = group([
+    { type: 167, value: 471, unit: -1 },
+    { type: 229, value: 459, unit: -1 },
+    { type: 196, value: 78, unit: 0 },
+  ]);
+  assert.equal(saw, true);
+  assert.equal(rec.nerve, 78);
+});
+
+test('the higher foot score wins over type 167, and a later 167 does not replace it', () => {
+  const rec = { segments: {} };
+  const ctx = { positions: new Set() };
+  applyMeasures(rec, [
+    { type: 167, value: 471, unit: -1 },
+    { type: 158, value: 70, unit: 0 },
+    { type: 159, value: 78, unit: 0 },
+  ], ctx);
+  assert.equal(rec.nerve, 78);
+  applyMeasures(rec, [{ type: 167, value: 40, unit: 0 }], ctx);
+  assert.equal(rec.nerve, 78);
+});
+
+test('type 196 wins over a foot score', () => {
+  const { rec } = group([
+    { type: 158, value: 90, unit: 0 },
+    { type: 196, value: 78, unit: 0 },
+    { type: 159, value: 92, unit: 0 },
+  ]);
+  assert.equal(rec.nerve, 78);
+});
+
+test('the saved day does not keep the nerve rank', () => {
+  const { rec, saw } = group([{ type: 196, value: 78, unit: 0 }, { type: 1, value: 820, unit: -1 }]);
+  const entry = applyDay({ kg: 80, nerve: 47.1, source: 'withings' }, rec, { incremental: false, sawNerve: saw });
+  assert.equal(entry.nerve, 78);
+  assert.equal(entry._nerveRank, undefined);
+  assert.equal(entry.kg, 82);
 });

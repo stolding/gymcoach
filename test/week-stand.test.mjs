@@ -130,3 +130,62 @@ test('week minutes add the gym sessions and leave the walk out', () => {
 test('without a plan the card stays empty', () => {
   assert.equal(weekStand({ now: at(2026, 11, 25) }).state, 'empty');
 });
+
+test('monday of a new week starts at zero even when last week was complete', () => {
+  const now = at(2026, 11, 30, 8);
+  assert.equal(isoWeek(now), '2026-W49');
+  const prevLabel = isoWeek(at(2026, 11, 23, 8));
+  assert.equal(prevLabel, '2026-W48');
+  const names = ['Full Body A', 'Full Body B', 'Full Body C', 'Full Body D', 'Full Body E'];
+  const cur = plan(at(2026, 11, 23, 8), names.map((name, i) => ({
+    key: name,
+    name,
+    weekday: i,
+    slot: 2,
+    estMinutes: i === 0 ? 45 : 40,
+    exercises: [ex('Squat', 11)],
+  })));
+  const hits = names.map((name, i) => {
+    const hit = workout(`2026-11-${23 + i}`, name, prevLabel, 11);
+    hit.w.training_id = `last-${i}`;
+    return hit;
+  });
+  const stand = weekStand({
+    plan: cur,
+    workouts: hits.map((h) => h.w),
+    sessions: Object.fromEntries(hits.map((h) => [h.w.training_id, h.detail])),
+    now,
+  });
+  assert.equal(stand.state, 'wait');
+  assert.equal(stand.sets.done, 0);
+  assert.equal(stand.sets.planned, 55);
+  assert.equal(stand.sets.expected, 0);
+  assert.equal(stand.sessions.done, 0);
+  assert.equal(stand.sessions.planned, 5);
+  assert.equal(stand.minutes.done, 0);
+  assert.equal(stand.minutes.planned, 205);
+});
+
+test('a set logged this week counts on a plan that was made last week', () => {
+  const now = at(2026, 11, 30, 18);
+  const prevLabel = isoWeek(at(2026, 11, 23, 8));
+  const cur = plan(at(2026, 11, 23, 8), [
+    { key: 'A', name: 'Full Body A', weekday: 0, slot: 2, estMinutes: 45, exercises: [ex('Squat', 2)] },
+    { key: 'B', name: 'Full Body B', weekday: 4, slot: 2, estMinutes: 40, exercises: [ex('Row', 2)] },
+  ]);
+  const last = workout('2026-11-23', 'Full Body A', prevLabel, 2);
+  last.w.training_id = 'last';
+  const today = workout('2026-11-30', 'Full Body A', prevLabel, 2);
+  today.w.training_id = 'today';
+  const stand = weekStand({
+    plan: cur,
+    workouts: [last.w, today.w],
+    sessions: { last: last.detail, today: today.detail },
+    now,
+  });
+  assert.equal(stand.sets.done, 2);
+  assert.equal(stand.sets.planned, 4);
+  assert.equal(stand.sessions.done, 1);
+  assert.equal(stand.minutes.done, 40);
+  assert.equal(stand.state, 'on');
+});

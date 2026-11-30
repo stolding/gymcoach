@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.47.14 — 30 november 2026
+- Bij de Withings-weegschaal staat naast Nu ophalen ook Historie opnieuw ophalen. Die haalt alle dagen opnieuw op, zodat bestaande metingen (ook de zenuwscore) worden ververst. Nu ophalen zelf blijft alleen de nieuwe metingen ophalen. Een handmatige meting blijft staan.
+
 ## 2.47.13 — 30 november 2026
 - De kaart Deze week telt alleen wat er deze kalenderweek echt gedaan is. Maandagochtend begint die op 0 sets, 0 trainingen en 0 minuten, ook als het plan nog van vorige week is. De balk en de stand volgen die telling. Het weekdoel rechts bleef al op 0.
 - Zenuwgezondheid is de Withings Nerve Health Score van 0 tot 100. De huidgeleiding in µS overschrijft die score niet meer. De lichaamstegel en de gezondheidsscore gebruiken hetzelfde getal. Groen is vanaf 50; Withings noemt dat normaal. De score schuift niet nog eens voor leeftijd, want Withings heeft leeftijd en geslacht er al in verwerkt. De volgende Withings-sync haalt de historie opnieuw op.

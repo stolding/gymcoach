@@ -1231,7 +1231,7 @@ const routes = {
         <script>try{new BroadcastChannel('gymcoach').postMessage({type:'withings',ok:false,error:${JSON.stringify(String(e.message)).replace(/</g, '\\u003c')}})}catch(e){}</script>` };
     }
   },
-  'POST /api/withings/sync': async () => withings.syncWeight(await store.getSettings()),
+  'POST /api/withings/sync': async (req, url) => withings.syncWeight(await store.getSettings(), { full: url.searchParams.get('full') === '1' }),
   'PUT /api/withings/segments': async (req) => {
     const { names } = await body(req);
     const s = await store.getSettings();

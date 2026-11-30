@@ -3696,10 +3696,18 @@ function renderWithings() {
       <div>${w.connected ? `<span class="badge ok">${t('app.gekoppeld')}</span> <span class="muted">${t('app.laatstOpgehaald', { a: w.lastSync ? new Date(w.lastSync).toLocaleString(localeOf(), { dateStyle: 'short', timeStyle: 'short' }) : t('app.nogNiet') })}</span>` : '<span class="muted">' + t('app.nietGekoppeldKoppelenDoe') + '</span>'}
       ${w.lastError ? `<div class="down small">${esc(w.lastError)}</div>` : ''}</div></div>
     <div class="row gap wrap">
-      ${w.connected ? '<button class="btn" id="wSync">' + t('app.nuOphalen') + '</button>' : ''}
+      ${w.connected ? `<button class="btn" id="wSync">${t('app.nuOphalen')}</button><button class="btn ghost" id="wSyncFull" title="${esc(t('app.withingsHistorieOpnieuwTitle'))}">${t('app.withingsHistorieOpnieuw')}</button>` : ''}
       <button class="btn accent" id="bwAdd">${t('app.metingToevoegen')}</button>
     </div></div>`;
-  $('#wSync')?.addEventListener('click', (ev) => busy(ev.currentTarget, async () => { const r = await api('POST', '/api/withings/sync'); toast(t('app.dagEnBijgewerkt', { added: r.added })); await load(); renderBody(); }));
+  const pullWithings = (full) => async () => {
+    if (full) toast(t('app.withingsHistorieBezig'));
+    const r = await api('POST', '/api/withings/sync' + (full ? '?full=1' : ''));
+    toast(t('app.dagEnBijgewerkt', { added: r.added }));
+    await load();
+    renderBody();
+  };
+  $('#wSync')?.addEventListener('click', (ev) => busy(ev.currentTarget, pullWithings(false)));
+  $('#wSyncFull')?.addEventListener('click', (ev) => busy(ev.currentTarget, pullWithings(true)));
   $('#bwAdd').addEventListener('click', openAddMeasurement);
 }
 

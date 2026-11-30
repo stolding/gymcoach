@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.48.2 — 30 november 2026
+- De calorieschatting in de editor volgt de Gym Monster. Krachttraining is 3,5 MET over de hele duur, rust inbegrepen. 8 MET rekende de rust als hard werk en kwam ongeveer twee keer zo hoog uit (740 tegen 329 kcal).
+
 ## 2.48.1 — 30 november 2026
 - Het volume op het weekplan is hetzelfde getal als in de editor. Bij twee handgrepen tellen beide kanten mee.
 

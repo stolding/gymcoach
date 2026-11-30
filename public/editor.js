@@ -67,11 +67,13 @@ function bodyKg(state) {
   for (let i = log.length - 1; i >= 0; i--) if (log[i].kg > 0) return log[i].kg;
   return null;
 }
-// Geschat verbruik. Krachtcircuit is ongeveer 8 MET: kcal = 8 × kg × uren.
-// Bij ~75 kg is dat 10 kcal per minuut, in de buurt van de schatting op de Gym Monster.
-function estKcal(minutes, kg) {
+// Geschat verbruik over de hele kloktijd, rust inbegrepen.
+// Krachttraining met meerdere oefeningen is 3,5 MET (compendium): kcal = 3,5 × kg × uren.
+// 8 MET hoort bij een circuit zonder rust. Op deze minuten telt de rust dan als hard werk
+// en komt de schatting ongeveer twee keer zo hoog uit als de Gym Monster.
+export function estKcal(minutes, kg) {
   if (!(kg > 0) || !(minutes > 0)) return null;
-  return Math.round(8 * kg * (minutes / 60));
+  return Math.round(3.5 * kg * (minutes / 60));
 }
 let dlg = null;
 

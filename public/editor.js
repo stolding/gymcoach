@@ -103,7 +103,10 @@ export function openEditor(key, ctx) {
       for (const [k, v] of Object.entries(m)) week[k] = (week[k] || 0) + v;
     }
     if (tpl) for (const [k, v] of Object.entries(sc)) week[k] = (week[k] || 0) + v; // sjabloon: alsof hij erbij komt
-    const min = estMinutes(draft), target = Number(state.settings?.minutesPerSession) || 45;
+    const min = estMinutes(draft);
+    const slider = Number(state.settings?.minutesPerSession) || 45;
+    const machine = !draft.short && !draft.outdoor && draft.type !== 'buiten' && ['spieropbouw', 'combinatie', 'afvallen', 'circuit'].includes(draft.type);
+    const target = draft.short ? 30 : machine ? Math.max(60, slider) : slider;
     const kg = bodyKg(state), kcal = estKcal(min, kg);
     const sets = draft.exercises.reduce((n, e) => n + e.sets.length, 0);
     const vf = state.volFactors || { byId: {}, def: 1 };

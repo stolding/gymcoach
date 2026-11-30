@@ -1592,7 +1592,7 @@ function openGenerate() {
       <span class="muted small">${t('app.herkendeSpiergroepenWordenHierboven')}</span>
     </label>
     ${aiOn ? '<label class="chip-check wide"><input type="checkbox" name="coach" checked><span>' + t('app.laatDeAiCoach2') + '</span></label>' : ''}
-    <label class="chip-check wide"><input type="checkbox" name="shorts" ${state.plan?.shorts ? 'checked' : ''}><span>${t('app.shortsOpt')}</span></label>
+    <label class="chip-check wide"><input type="checkbox" name="shorts" checked><span>${t('app.shortsOpt')}</span></label>
     <p class="muted small" style="margin:.2rem 0 0">${t('app.shortsHint')}</p>
     <p class="muted small">${t('app.focusgebiedenKrijgenVoorrangEen')}</p>
     <div class="row gap end">

@@ -456,6 +456,7 @@ async function generatePlan(prefs) {
   engine.placeStrengthLift(plan, { settings: ctx.settings, library: ctx.library, history: ctx.history });
   if (ctx.settings.weekBalance === 'off') weekbalance.clearWeekBalance(plan);
   else weekbalance.applyWeekBalance(plan, { history: ctx.history });
+  engine.ensureMachineMinimum(plan);
   refreshMuscles(plan);
   await store.savePlan(plan);
   // advies van de AI-coach hoorde bij het vorige plan

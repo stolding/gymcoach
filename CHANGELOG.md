@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.47.16 — 30 november 2026
+- Zenuwgezondheid slaat een geleiding met een decimaal niet meer op (zoals 48,2). Dat is geen score van 0 tot 100. De tegel en de grafiek houden daardoor de laatste echte score. Een latere sync met alleen type 167 vervangt die score niet. Type 196 wordt apart opgevraagd, omdat een lange lijst hem niet altijd meestuurt. De volgende Withings-sync haalt de historie opnieuw op.
+
 ## 2.47.15 — 30 november 2026
 - Zenuwgezondheid is de score van 0 tot 100. Withings-type 196 (Nerve Response Score) gaat voor. Ontbreekt die, dan telt de hoogste van type 158 en 159 (linker- en rechtervoet). Type 167 blijft alleen de terugval. De huidgeleiding (type 229) wordt niet opgeslagen. De volgende Withings-sync haalt de historie opnieuw op.
 

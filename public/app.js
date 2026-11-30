@@ -2021,7 +2021,7 @@ const SCORE_ORDER = {
   fitness: ['vo2max', 'hrv'],
   other: ['nerve', 'metDelta', 'ecwTbw'],
 };
-const SCORE_UNIT = { fat: '%', visceral: '', ffmi: '', bmi: '', bonePct: '%', restHr: 'bpm', pwv: 'm/s', vascDelta: 'yr', vo2max: '', hrv: 'ms', nerve: 'µS', metDelta: 'yr', ecwTbw: '' };
+const SCORE_UNIT = { fat: '%', visceral: '', ffmi: '', bmi: '', bonePct: '%', restHr: 'bpm', pwv: 'm/s', vascDelta: 'yr', vo2max: '', hrv: 'ms', nerve: '', metDelta: 'yr', ecwTbw: '' };
 function scoreBand(n) {
   if (n == null || !Number.isFinite(Number(n))) return '';
   if (n >= 7) return 'good';
@@ -3168,7 +3168,7 @@ const COMP = tmap([
   ['visceral', '§app.comp.visceral', '', 'down'], ['bmr', '§app.comp.bmr', 'kcal', 'up'], ['metAge', '§app.comp.metAge', 'jr', 'down'],
   ['bmi', '§app.comp.bmi', '', null], ['ffmi', '§app.comp.ffmi', '', 'up'], ['musclePct', '§app.comp.musclePct', '%', 'up'],
   ['restHr', '§app.comp.restHr', 'bpm', 'down'], ['pwv', '§app.comp.pwv', 'm/s', 'down'], ['vascAge', '§app.comp.vascAge', 'jr', 'down'],
-  ['nerve', '§app.comp.nerve', 'µS', 'up'],
+  ['nerve', '§app.comp.nerve', '', 'up'],
   ['hrv', '§app.comp.hrv', 'ms', 'up'], ['vo2max', '§app.comp.vo2max', 'ml/kg/min', 'up'],
 ]);
 
@@ -3302,7 +3302,11 @@ function healthBands(metric) {
       return { bands, legend, lead: `${t(sex === 'm' ? 'ui.ffmi.men' : 'ui.ffmi.women')}, ${cut.label}`, note: t('sig.vo2Note') };
     }
     case 'ecwTbw': return { bands: B([-Infinity, 0.4, 'ok'], [0.4, 0.45, 'warn'], [0.45, Infinity, 'bad']), note: t('ui.ecw.note') };
-    case 'nerve': return { bands: B([-Infinity, 40, 'bad'], [40, 60, 'warn'], [60, Infinity, 'ok']), note: t('app.richtwaardeVanaf60S') };
+    case 'nerve': return {
+      bands: B([-Infinity, 50, 'bad'], [50, Infinity, 'ok']),
+      legend: [{ cls: 'bad', label: t('app.nerveLow') }, { cls: 'ok', label: t('app.nerveOk') }],
+      note: t('app.richtwaardeVanaf60S'),
+    };
     case 'metAge': case 'vascAge': return age ? { bands: ageBands(age), note: t('app.groenGelijkAanOf', { age }) } : { bands: null, note: t('app.vulJeGeboortejaarIn') };
     default: return null;
   }

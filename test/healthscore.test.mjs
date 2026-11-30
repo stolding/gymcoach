@@ -11,6 +11,17 @@ const REF = {
   metDelta: -1, ecwTbw: 20.6 / 48.8,
 };
 
+test('zenuwscore verschuift niet met de leeftijd', () => {
+  const young = scoreValues({ values: { nerve: 70 }, age: 25, sex: 'm' });
+  const older = scoreValues({ values: { nerve: 70 }, age: 65, sex: 'v' });
+  assert.equal(young.metrics.nerve.score, 9);
+  assert.equal(older.metrics.nerve.score, young.metrics.nerve.score);
+  const low = scoreValues({ values: { nerve: 49 }, age: 65, sex: 'm' });
+  const line = scoreValues({ values: { nerve: 50 }, age: 65, sex: 'm' });
+  assert.equal(line.metrics.nerve.score, 5.5);
+  assert.ok(low.metrics.nerve.score < line.metrics.nerve.score);
+});
+
 test('interpolatie op, tussen en buiten de breekpunten', () => {
   const pts = [[0, 1], [10, 5]];
   assert.equal(interpolate(pts, 0), 1);

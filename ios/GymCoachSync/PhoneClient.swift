@@ -42,6 +42,173 @@ struct PhoneSnapshot: Codable {
     var weekPlan: PhoneWeekPlan
     var health: PhoneHealth?
     var score: PhoneHealthScore?
+    // GymCoach 2.59 en nieuwer (apiLevel 2); een oudere server laat ze weg
+    var apiLevel: Int?
+    var todayKey: String?
+    var days: [PhoneDay]?
+    var workouts: [PhoneWorkoutRow]?
+    var latest: PhoneLatest?
+    var activities: [PhoneActivity]?
+    var suspects: [PhoneSuspect]?
+    var activityGoals: [PhoneActGoal]?
+    var stepsStand: PhoneStepsStand?
+    var foodAvg: PhoneFoodAvg?
+    var goalSince: String?
+    var deficits: [PhoneDeficit]?
+}
+
+struct PhoneDay: Codable, Identifiable {
+    var d: Int
+    var iso: String
+    var label: String
+    var day: Int
+    var today: Bool
+    var past: Bool
+    var sessions: [PhoneDaySession]
+    var canAdd: Bool
+    var id: Int { d }
+}
+
+struct PhoneDaySession: Codable {
+    var key: String
+    var name: String
+    var state: String
+    var short: Bool
+}
+
+struct PhoneWorkoutRow: Codable, Identifiable {
+    var id: String
+    var date: String
+    var day: String
+    var title: String
+    var minutes: Int?
+    var volume: Int
+    var kcal: Int?
+    var hrAvg: Int?
+    var exercises: Int?
+    var records: Int
+    var rated: Bool
+    var fresh: Bool
+}
+
+struct PhoneLatest: Codable {
+    var id: String
+    var date: String
+    var day: String
+    var title: String
+    var minutes: Int?
+    var volume: Int?
+    var volumePct: Int?
+    var kcal: Int?
+    var hrAvg: Int?
+    var rated: Bool
+}
+
+struct PhoneActivity: Codable, Identifiable {
+    var id: String
+    var date: String
+    var day: String
+    var name: String
+    var minutes: Int?
+    var km: Double?
+    var kcal: Int?
+    var hrAvg: Int?
+    var source: String
+}
+
+struct PhoneSuspect: Codable, Identifiable {
+    var date: String
+    var day: String
+    var kg: Double?
+    var ref: Double?
+    var line: String
+    var id: String { date }
+}
+
+struct PhoneActGoal: Codable, Identifiable {
+    var id: String
+    var name: String
+    var times: Int
+    var minutes: Int
+    var doneTimes: Int
+    var doneMinutes: Int
+    var left: Int
+    var leftMin: Int
+    var finished: Bool
+    var progress: Double
+}
+
+struct PhoneStepsStand: Codable {
+    var goal: Int
+    var avg: Int?
+    var days: Int
+    var hit: Int
+}
+
+struct PhoneFoodAvg: Codable {
+    var days: Int
+    var kcal: Int?
+    var protein: Int?
+}
+
+struct PhoneDeficit: Codable, Identifiable {
+    var key: String
+    var name: String
+    var sets: Double
+    var id: String { key }
+}
+
+/// Rapport van één training (GET /api/phone/workout).
+struct PhoneReport: Codable {
+    var id: String
+    var date: String
+    var day: String
+    var title: String
+    var minutes: Int?
+    var volume: Int?
+    var kcal: Int?
+    var hrAvg: Int?
+    var hrMax: Int?
+    var volumePct: Int?
+    var compareNote: String
+    var compare: [PhoneCompareRow]
+    var exercises: [PhoneReportExercise]
+    var scale: String
+}
+
+struct PhoneCompareRow: Codable {
+    var label: String
+    var unit: String
+    var cur: Double?
+    var ref: Double?
+    var pct: Int?
+    var tone: String
+}
+
+struct PhoneReportExercise: Codable, Identifiable {
+    var key: String
+    var name: String
+    var muscle: String
+    var summary: String
+    var top: Double?
+    var e1rm: Double?
+    var delta: Double?
+    var rating: Int?
+    var id: String { key }
+}
+
+struct ShortOptions: Codable {
+    var day: Int
+    var suggested: [String]
+    var options: [ShortOption]
+}
+
+struct ShortOption: Codable, Identifiable {
+    var muscle: String
+    var label: String
+    var sets: Double
+    var blocked: Bool?
+    var id: String { muscle }
 }
 
 struct GuideDoc: Codable {
@@ -189,10 +356,14 @@ struct PhoneSession: Codable, Identifiable {
     var superset: Bool
     var exercises: [PhoneExercise]
     var shifts: [String] = []
+    var weekday: Int?
+    var hour: Int?
+    var state: String?
+    var short: Bool = false
     var id: String { key }
 
     enum CodingKeys: String, CodingKey {
-        case key, name, minutes, when, outdoor, advice, done, doneDate, onDevice, superset, exercises, shifts
+        case key, name, minutes, when, outdoor, advice, done, doneDate, onDevice, superset, exercises, shifts, weekday, hour, state, short
     }
 
     init(from decoder: Decoder) throws {
@@ -209,6 +380,10 @@ struct PhoneSession: Codable, Identifiable {
         superset = try c.decode(Bool.self, forKey: .superset)
         exercises = try c.decode([PhoneExercise].self, forKey: .exercises)
         shifts = try c.decodeIfPresent([String].self, forKey: .shifts) ?? []
+        weekday = try c.decodeIfPresent(Int.self, forKey: .weekday)
+        hour = try c.decodeIfPresent(Int.self, forKey: .hour)
+        state = try c.decodeIfPresent(String.self, forKey: .state)
+        short = try c.decodeIfPresent(Bool.self, forKey: .short) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
@@ -225,6 +400,10 @@ struct PhoneSession: Codable, Identifiable {
         try c.encode(superset, forKey: .superset)
         try c.encode(exercises, forKey: .exercises)
         try c.encode(shifts, forKey: .shifts)
+        try c.encodeIfPresent(weekday, forKey: .weekday)
+        try c.encodeIfPresent(hour, forKey: .hour)
+        try c.encodeIfPresent(state, forKey: .state)
+        try c.encode(short, forKey: .short)
     }
 }
 
@@ -258,6 +437,8 @@ struct PhoneTrack: Codable {
     var state: String
     var pace: String
     var place: String
+    /// Dag van de laatste meting ("di 1 dec"), voor gewicht en spiermassa.
+    var when: String?
     var line: [PhonePoint]?
     var points: [PhonePoint]?
 }
@@ -468,19 +649,13 @@ enum PhoneClient {
     }
 
     static func fetchGuide() async throws -> [GuideSection] {
-        let (data, http) = try await send(try request("api/guide"))
-        if http.statusCode == 401 { throw PhoneError.unauthorized }
-        if http.statusCode == 404 { throw PhoneError.oldServer }
-        guard http.statusCode == 200 else { throw PhoneError.server(http.statusCode, message(data) ?? "HTTP \(http.statusCode)") }
+        let data = try await call("api/guide")
         do { return try JSONDecoder().decode(GuideDoc.self, from: data).sections }
         catch { throw PhoneError.decode }
     }
 
     static func fetchPhone() async throws -> PhoneSnapshot {
-        let (data, http) = try await send(try request("api/phone"))
-        if http.statusCode == 401 { throw PhoneError.unauthorized }
-        if http.statusCode == 404 { throw PhoneError.oldServer }
-        guard http.statusCode == 200 else { throw PhoneError.server(http.statusCode, message(data) ?? "HTTP \(http.statusCode)") }
+        let data = try await call("api/phone")
         do {
             let snap = try JSONDecoder().decode(PhoneSnapshot.self, from: data)
             WidgetBridge.save(data)
@@ -488,10 +663,83 @@ enum PhoneClient {
         } catch { throw PhoneError.decode }
     }
 
-    private static func request(_ path: String, method: String = "GET", body: Data? = nil) throws -> URLRequest {
-        var req = URLRequest(url: try GymServer.url(path))
+    /// Rapport van één training, met de beoordeling per oefening.
+    static func fetchReport(_ id: String) async throws -> PhoneReport {
+        let data = try await call("api/phone/workout", query: [URLQueryItem(name: "id", value: id)])
+        do { return try JSONDecoder().decode(PhoneReport.self, from: data) }
+        catch { throw PhoneError.decode }
+    }
+
+    /// Beoordeling 1 (eenvoudig) tot 5 (zwaar), zoals op de computer. Bepaalt het gewicht van de volgende keer.
+    static func rate(workout: String, exercise: String, rating: Int) async throws {
+        _ = try await call("api/workout/rating", method: "POST", json: ["id": workout, "exercise": exercise, "rating": rating])
+    }
+
+    /// Zet een training op de Gym Monster. Geeft de naam van het programma terug.
+    static func push(_ sessionKey: String) async throws -> String {
+        let data = try await call("api/plan/push", method: "POST", json: ["sessionKey": sessionKey, "dryRun": false], timeout: 60)
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        return ((root?["plan"] as? [String: Any])?["name"] as? String) ?? ""
+    }
+
+    static func shortOptions(day: Int) async throws -> ShortOptions {
+        let data = try await call("api/plan/short-options", query: [URLQueryItem(name: "day", value: String(day))])
+        do { return try JSONDecoder().decode(ShortOptions.self, from: data) }
+        catch { throw PhoneError.decode }
+    }
+
+    /// Voegt een korte training toe. Geeft de spiergroepen terug waarvoor geen oefening te vinden was.
+    static func addShort(day: Int, muscles: [String], minutes: Int) async throws -> [String] {
+        let data = try await call("api/plan/short", method: "POST", json: ["day": day, "muscles": muscles, "minutes": minutes], timeout: 30)
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        return (root?["missing"] as? [String]) ?? []
+    }
+
+    static func addWeight(date: String, kg: Double, fat: Double?) async throws {
+        var body: [String: Any] = ["date": date, "kg": kg]
+        if let fat { body["fat"] = fat }
+        _ = try await call("api/bodyweight", method: "POST", json: body)
+    }
+
+    static func deleteWeight(date: String) async throws {
+        _ = try await call("api/bodyweight", method: "DELETE", query: [URLQueryItem(name: "date", value: date)])
+    }
+
+    static func keepWeight(date: String) async throws {
+        _ = try await call("api/bodyweight/keep", method: "POST", json: ["date": date, "keep": true])
+    }
+
+    /// Koppelsleutel voor Apple Health van dit account, voor deze app (naast die van Health Auto Export).
+    static func createHealthLink() async throws -> (token: String, url: String) {
+        let data = try await call("api/phone/health-link", method: "POST", json: [:])
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        guard let token = root?["token"] as? String, !token.isEmpty else { throw PhoneError.decode }
+        return (token, root?["url"] as? String ?? "")
+    }
+
+    static func deleteHealthLink() async {
+        _ = try? await call("api/phone/health-link", method: "DELETE")
+    }
+
+    // MARK: verzoeken
+
+    private static func call(_ path: String, method: String = "GET", query: [URLQueryItem] = [], json: [String: Any]? = nil, timeout: TimeInterval = 10) async throws -> Data {
+        let body = try json.map { try JSONSerialization.data(withJSONObject: $0) }
+        var req = try request(path, method: method, body: body, query: query)
+        req.timeoutInterval = timeout
+        let (data, http) = try await send(req)
+        if http.statusCode == 401 { throw PhoneError.unauthorized }
+        if http.statusCode == 404 && message(data) == nil { throw PhoneError.oldServer }
+        guard http.statusCode == 200 else { throw PhoneError.server(http.statusCode, message(data) ?? "HTTP \(http.statusCode)") }
+        return data
+    }
+
+    private static func request(_ path: String, method: String = "GET", body: Data? = nil, query: [URLQueryItem] = []) throws -> URLRequest {
+        var url = try GymServer.url(path)
+        if !query.isEmpty { url = url.appending(queryItems: query) }
+        var req = URLRequest(url: url)
         req.httpMethod = method
-        req.timeoutInterval = 8
+        req.timeoutInterval = 10
         req.setValue(Locale.preferredLanguages.prefix(4).joined(separator: ","), forHTTPHeaderField: "Accept-Language")
         if let body {
             req.httpBody = body
@@ -522,6 +770,9 @@ final class PhoneModel: ObservableObject {
     @Published var stale = false
     @Published var busy = false
     @Published var error = ""
+    /// Korte melding onderaan het scherm na een actie (gezet op toestel, gewicht bewaard …).
+    @Published var toast = ""
+    @Published var lastRefresh: Date?
     @Published var username: String = UserDefaults.standard.string(forKey: "phoneUser") ?? "" {
         didSet { UserDefaults.standard.set(username, forKey: "phoneUser") }
     }
@@ -533,7 +784,7 @@ final class PhoneModel: ObservableObject {
     func loadCache() {
         if let data = try? Data(contentsOf: cacheURL), let snap = try? JSONDecoder().decode(PhoneSnapshot.self, from: data) {
             snapshot = snap
-            WidgetBridge.publish(snap)
+            WidgetBridge.publish(snap, live: LiveHealth.shared.values)
         }
     }
 
@@ -542,11 +793,15 @@ final class PhoneModel: ObservableObject {
         await refresh()
     }
 
-    func refresh() async {
+    /// Haalt het scherm opnieuw op. Bij openen alleen als het langer dan een halve minuut geleden is (quick = true).
+    func refresh(quick: Bool = false) async {
+        if quick, let last = lastRefresh, Date().timeIntervalSince(last) < 30 { return }
         do {
             let snap = try await PhoneClient.fetchPhone()
             snapshot = snap
-            WidgetBridge.publish(snap)
+            lastRefresh = Date()
+            WidgetBridge.publish(snap, live: LiveHealth.shared.values)
+            Notifier.check(snap, live: LiveHealth.shared.values)
             stale = false
             phase = .ready
             error = ""
@@ -579,12 +834,36 @@ final class PhoneModel: ObservableObject {
             if phase != .ready && error.isEmpty {
                 error = "Inloggen lukte, maar het scherm kon niet laden."
             }
+            if phase == .ready { await linkHealth() }
         } catch {
             self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
 
+    /// Na het inloggen: Apple Health koppelen aan dit account. Toegang vragen, sleutel maken, historie op de achtergrond.
+    func linkHealth(force: Bool = false) async {
+        let sync = SyncModel.shared
+        if sync.isConfigured && !force { return }
+        guard snapshot?.apiLevel ?? 0 >= 2 else { return }
+        do {
+            let link = try await PhoneClient.createHealthLink()
+            sync.token = link.token
+            sync.linkedToAccount = true
+            try? await sync.requestAccess()
+            await Notifier.requestAccess()
+            sync.startBackgroundDelivery()
+            Task { await sync.sync(full: sync.lastSync == nil, quiet: true) }
+        } catch {
+            sync.message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
     func logout() async {
+        if SyncModel.shared.linkedToAccount {
+            await PhoneClient.deleteHealthLink()
+            SyncModel.shared.token = ""
+            SyncModel.shared.linkedToAccount = false
+        }
         await PhoneClient.logout()
         snapshot = nil
         stale = false
@@ -593,46 +872,141 @@ final class PhoneModel: ObservableObject {
         try? FileManager.default.removeItem(at: cacheURL)
         WidgetBridge.clear()
     }
+
+    // MARK: acties vanaf de iPhone
+
+    /// Voert een actie uit, toont de melding en laadt daarna het scherm opnieuw.
+    func act(_ done: String, _ work: () async throws -> Void) async -> Bool {
+        do {
+            try await work()
+            toast = done
+            await refresh()
+            return true
+        } catch {
+            toast = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            return false
+        }
+    }
+
+    func push(_ key: String) async -> Bool {
+        var name = ""
+        let ok = await act("") { name = try await PhoneClient.push(key) }
+        if ok { toast = name.isEmpty ? "Staat op je Gym Monster" : "\(name) staat op je Gym Monster" }
+        return ok
+    }
+
+    func deleteWeight(_ date: String) async {
+        _ = await act("Meting verwijderd") { try await PhoneClient.deleteWeight(date: date) }
+    }
+
+    func keepWeight(_ date: String) async {
+        _ = await act("Meting telt weer mee") { try await PhoneClient.keepWeight(date: date) }
+    }
+
+    func addWeight(date: String, kg: Double, fat: Double?) async -> Bool {
+        await act("Gewicht bewaard") { try await PhoneClient.addWeight(date: date, kg: kg, fat: fat) }
+    }
+
+    func addShort(day: Int, muscles: [String], minutes: Int) async -> Bool {
+        var missing: [String] = []
+        let ok = await act("Korte training toegevoegd") { missing = try await PhoneClient.addShort(day: day, muscles: muscles, minutes: minutes) }
+        if ok && !missing.isEmpty { toast = "Toegevoegd. Geen oefening gevonden voor: \(missing.joined(separator: ", "))" }
+        return ok
+    }
+
+    /// Naar de server en de Gym Monster: ververs na een sync, zodat het rapport en de widgets meteen kloppen.
+    func syncAndRefresh() async {
+        await LiveHealth.shared.refresh()
+        await SyncModel.shared.sync(full: false, quiet: true)
+        await refresh()
+    }
 }
 
-/// Korte samenvatting van het scherm, in de App Group. Het ruwe antwoord is te groot en een enkel verkeerd getal maakte de hele widget leeg.
+/// Samenvatting voor de widgets, in de App Group. Combineert het laatste scherm met wat Apple Health nu zegt (eten en stappen).
 enum WidgetBridge {
     static let group = "group.com.stolding.gymcoachsync"
     static let filename = "widget.json"
     static let defaultsKey = "widget"
 
-    static func publish(_ snap: PhoneSnapshot) {
-        let sessions: [[String: Any]] = snap.sessions.map { s in
-            var row: [String: Any] = ["key": s.key, "name": s.name, "done": s.done]
-            if let minutes = s.minutes { row["minutes"] = minutes }
-            let titles = s.exercises.map(\.title).filter { !$0.isEmpty }
-            if !titles.isEmpty { row["titles"] = titles }
-            return row
+    static func publish(_ snap: PhoneSnapshot, live: LiveValues?) {
+        let iso = snap.iso
+        let fresh = live.flatMap { $0.day == LiveHealth.todayKey() ? $0 : nil }
+        var p: [String: Any] = ["v": 2, "iso": iso, "dateLabel": snap.today, "week": snap.weekPlan.week]
+        // eten en stappen: live uit Apple Health als die van vandaag zijn, anders wat de server weet
+        let kcal = fresh?.kcal ?? snap.food?.kcal
+        let protein = fresh?.protein ?? snap.food?.protein
+        let steps = fresh?.steps ?? snap.steps.today
+        if let kcal { p["kcal"] = kcal }
+        if let protein { p["protein"] = protein }
+        if let steps { p["steps"] = steps }
+        if let t = snap.food?.target { p["kcalTarget"] = t }
+        if let t = snap.food?.proteinTarget { p["proteinTarget"] = t }
+        p["stepGoal"] = snap.steps.goal
+        if let at = fresh?.at { p["liveAt"] = at.timeIntervalSince1970 }
+
+        // training van vandaag, anders de volgende
+        let todays = snap.todayKey.flatMap { k in snap.sessions.first { $0.key == k } }
+        if let s = todays ?? snap.nextKey.flatMap({ k in snap.sessions.first { $0.key == k } }) {
+            p["tName"] = s.name
+            p["tToday"] = todays != nil
+            if let m = s.minutes { p["tMinutes"] = m }
+            if let h = s.hour { p["tHour"] = h }
+            p["tState"] = s.state ?? (s.done ? "done" : s.onDevice ? "device" : "draft")
+            p["tExercises"] = s.exercises.count
+            if let d = s.weekday { p["tWeekday"] = d }
         }
-        let muscles: [[String: Any]] = (snap.muscleRecovery?.muscles ?? []).map {
-            ["key": $0.key, "name": $0.name, "pct": $0.pct]
+        if let r = snap.latest, r.date == iso {
+            p["rTitle"] = r.title
+            p["rRated"] = r.rated
+            if let pct = r.volumePct { p["rPct"] = pct }
         }
-        var payload: [String: Any] = [
-            "done": snap.week.done,
-            "target": snap.week.target,
-            "planned": snap.week.planned,
-            "sessions": sessions,
-            "figure": snap.muscleRecovery?.figure ?? "man",
-            "muscles": muscles,
-        ]
-        if let key = snap.nextKey { payload["nextKey"] = key }
+        p["done"] = snap.week.done
+        p["target"] = snap.week.target
+        p["planned"] = snap.week.planned
+        p["streak"] = snap.week.streak
+        if let days = snap.days {
+            p["days"] = days.map { d -> [String: Any] in
+                let first = d.sessions.first
+                let state: String
+                if first == nil { state = "rest" }
+                else if d.sessions.contains(where: { $0.state == "done" }) { state = "done" }
+                else { state = "plan" }
+                return ["l": String(d.label.prefix(2)), "s": state, "t": d.today, "n": first.map { shortName($0.name) } ?? ""]
+            }
+        }
+        if let deficits = snap.deficits, !deficits.isEmpty { p["deficit"] = deficits.map { $0.name.lowercased() }.joined(separator: ", ") }
+        if let tired = snap.muscleRecovery?.muscles.min(by: { $0.pct < $1.pct }) {
+            p["tiredName"] = tired.name
+            p["tiredPct"] = Int((100 - tired.pct).rounded())
+        }
+        if let rec = snap.recovery { p["recovery"] = rec.label }
+        if let rec = snap.muscleRecovery {
+            p["figure"] = rec.figure
+            p["muscles"] = rec.muscles.map { ["key": $0.key, "name": $0.name, "pct": $0.pct] as [String: Any] }
+        }
+        if let goals = snap.activityGoals, !goals.isEmpty {
+            p["outdoor"] = goals.map { "\($0.name.lowercased()) \($0.doneTimes) van \($0.times)" }.joined(separator: " · ")
+        }
         if let score = snap.score {
-            payload["score"] = score.total
-            if let delta = score.delta { payload["delta"] = delta }
+            p["score"] = score.total
+            if let d = score.delta { p["scoreDelta"] = d }
         }
-        if let food = snap.food {
-            if let kcal = food.kcal { payload["kcal"] = kcal }
-            if let target = food.target { payload["kcalTarget"] = target }
-            if let maintenance = food.maintenance { payload["maintenance"] = maintenance }
-            if let rmr = food.rmr { payload["rmr"] = rmr }
-            if let tone = food.tone { payload["tone"] = tone }
+        if let kg = snap.composition.metrics.first(where: { $0.key == "kg" }) {
+            p["kg"] = kg.value
+            if let d = kg.delta { p["kgDelta"] = d }
         }
-        guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return }
+        if let w = snap.tracks?.first(where: { $0.unit == "kg" && $0.target != nil }) {
+            if let t = w.target { p["kgTarget"] = t }
+            if let s0 = w.start { p["kgStart"] = s0 }
+        }
+        if let alert = TodayStatus.alert(snap, kcal: kcal, protein: protein) { p["alert"] = alert }
+        guard let data = try? JSONSerialization.data(withJSONObject: p, options: [.sortedKeys]) else { return }
+        // niets veranderd (los van het tijdstip): de widgets niet opnieuw laten tekenen, iOS geeft er maar een beperkt aantal per dag
+        var bare = p
+        bare.removeValue(forKey: "liveAt")
+        let stamp = (try? JSONSerialization.data(withJSONObject: bare, options: [.sortedKeys])) ?? data
+        if UserDefaults(suiteName: group)?.data(forKey: "widgetPrint") == stamp { return }
+        UserDefaults(suiteName: group)?.set(stamp, forKey: "widgetPrint")
         if let url = fileURL() {
             try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? data.write(to: url, options: .atomic)
@@ -641,8 +1015,15 @@ enum WidgetBridge {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// "Full Body A" → "A", "Cardio-circuit" → "Circ.", "Kort · borst" → "Kort".
+    static func shortName(_ name: String) -> String {
+        let words = name.split(separator: " ")
+        if let last = words.last, last.count == 1, words.count > 1 { return String(last) }
+        if name.lowercased().hasPrefix("kort") { return "Kort" }
+        return String(name.prefix(4)) + (name.count > 4 ? "." : "")
+    }
+
     static func save(_ data: Data) {
-        // Het ruwe scherm blijft als reserve. publish(_:) schrijft de samenvatting die de widget leest.
         guard let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
             .appendingPathComponent("phone-snapshot.json") else { return }
         try? data.write(to: url, options: .atomic)
@@ -651,11 +1032,38 @@ enum WidgetBridge {
     static func clear() {
         if let url = fileURL() { try? FileManager.default.removeItem(at: url) }
         UserDefaults(suiteName: group)?.removeObject(forKey: defaultsKey)
+        UserDefaults(suiteName: group)?.removeObject(forKey: "widgetPrint")
         WidgetCenter.shared.reloadAllTimelines()
     }
 
     private static func fileURL() -> URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
             .appendingPathComponent(filename)
+    }
+}
+
+/// Wat er nu achterloopt, in één korte regel (voor Vandaag, de widgets en de meldingen).
+enum TodayStatus {
+    static func alert(_ snap: PhoneSnapshot, kcal: Int?, protein: Int?) -> String? {
+        if !(snap.suspects ?? []).isEmpty { return "Afwijkende weging" }
+        if proteinBehind(snap, kcal: kcal, protein: protein) { return "Eiwit loopt achter" }
+        if weekBehind(snap) { return "Weekdoel loopt achter" }
+        return nil
+    }
+
+    /// Zelfde regel als op de computer: minder dan 90% eiwit terwijl je al de helft van je kcal op hebt.
+    static func proteinBehind(_ snap: PhoneSnapshot, kcal: Int?, protein: Int?) -> Bool {
+        guard let target = snap.food?.target, target > 0, let pt = snap.food?.proteinTarget, pt > 0,
+              let kcal, let protein else { return false }
+        return Double(protein) < Double(pt) * 0.9 && Double(kcal) >= Double(target) * 0.5
+    }
+
+    /// Minder dagen over dan trainingen die nog moeten.
+    static func weekBehind(_ snap: PhoneSnapshot) -> Bool {
+        guard let days = snap.days, snap.week.target > 0 else { return false }
+        let left = snap.week.target - snap.week.done
+        guard left > 0 else { return false }
+        let daysLeft = days.filter { !$0.past }.count
+        return daysLeft < left
     }
 }

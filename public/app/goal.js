@@ -364,6 +364,11 @@ function boardCard({ label, pill, tone, now, to, progress, sub, bar = 'data' }) 
     ${sub ? `<p class="muted small">${esc(sub)}</p>` : ''}
   </article>`;
 }
+// Korte datum: "di 1 dec".
+function shortDay(iso) {
+  const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(localeOf(), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+}
 function trackCard(tr) {
   const name = tr.kind === 'weight' ? t('goal.legend.weight') : tr.kind === 'muscle' ? t('goal.legend.muscle') : (tr.name || t('goal.chart.strength'));
   const kg = tr.unit === 'kg';
@@ -375,7 +380,7 @@ function trackCard(tr) {
   return boardCard({
     label: tr.kind === 'strength' ? t('goal.board.strength', { name }) : name,
     pill: t(PACE_KEY[tr.state] || 'goal.tile.paceWait'), tone,
-    now: val(tr.now), to: `→ ${val(tr.target)}`,
+    now: val(tr.now), to: `→ ${val(tr.target)}` + (tr.nowDate ? ` · ${t('goal.board.measured', { date: shortDay(tr.nowDate) })}` : ''),
     progress: trackProgress(tr), sub: bits.join(' · '), bar: tone === 'attn' ? 'attn' : 'data',
   });
 }
@@ -384,12 +389,21 @@ function renderBoard(v) {
   const cards = [];
   const tracks = (v.tracks || []).filter((tr) => tr.kind === 'weight' || tr.kind === 'muscle' || tr.kind === 'strength');
   for (const tr of tracks) cards.push(trackCard(tr));
+  // stappen: vandaag groot (zo ver als de laatste sync), het gemiddelde van de vorige dagen eronder
   const ss = stepsStand(v.steps);
-  if (ss) cards.push(boardCard({
-    label: t('goal.board.steps'), pill: t(ss.tone === 'ok' ? 'goal.board.stepsOk' : 'goal.board.stepsLow'), tone: ss.tone,
-    now: goalInt(v.steps.avg), to: t('goal.board.stepsTo', { goal: goalInt(v.steps.goal) }),
-    progress: ss.progress, sub: t('goal.board.stepsSub', { hit: v.steps.hit, days: v.steps.days }), bar: ss.tone === 'attn' ? 'attn' : 'data',
-  }));
+  if (ss || v.steps?.today > 0) {
+    const today = Number(v.steps?.today) || 0;
+    const goal = Number(v.steps?.goal) || 8000;
+    const hit = today >= goal;
+    const subs = [];
+    if (v.steps?.avg > 0) subs.push(t('goal.board.stepsAvg', { avg: goalInt(v.steps.avg) }));
+    if (v.steps?.days > 0) subs.push(t('goal.board.stepsSub', { hit: v.steps.hit, days: v.steps.days }));
+    cards.push(boardCard({
+      label: t('goal.board.stepsToday'), pill: hit ? t('goal.board.stepsOk') : t('goal.board.stepsLeft', { n: goalInt(goal - today) }), tone: hit ? 'ok' : 'muted',
+      now: today > 0 ? goalInt(today) : '—', to: t('goal.board.stepsTo', { goal: goalInt(goal) }),
+      progress: Math.min(1, today / goal), sub: subs.join(' · '), bar: 'data',
+    }));
+  }
   for (const a of v.activityWeek || []) {
     const st = activityStand(a);
     cards.push(boardCard({

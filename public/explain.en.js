@@ -33,25 +33,16 @@ export default [
     </ol>
     <p>If the <b>Connect Withings</b> button is missing, the administrator has not saved the Client ID and Client secret yet. You do not change anything on the scale itself. Weigh as usual, fasted if you can, in the morning, before showering. The resting heart rate on the scale is a standing snapshot.</p>
     <h4>Apple Health</h4>
-    <p>You create the connection key yourself in GymCoach. You do not look it up anywhere else. It starts with <code>gch_</code> and is shown only once. If you lose it, click <b>New key</b>. The old one stops working.</p>
-    <p><b>On the computer, in GymCoach</b></p>
-    <ol>
-      <li>Go to <b>Settings → Apple Health</b>.</li>
-      <li>Click <b>Create connection key</b>.</li>
-      <li>A green box appears with two lines. The <b>URL</b> line ends in <code>/api/health/ingest</code>. Do not paste that whole line into the iPhone. You need your GymCoach address, without that ending. For example <code>https://gymcoach.stolding.com</code>, or at home <code>http://192.168.1.50:8765</code>.</li>
-      <li>The other line is the key. Click <b>Copy key</b> and keep it until it is on the iPhone.</li>
-    </ol>
-    <p><b>On the iPhone, in GymCoach Sync</b></p>
-    <p>The app has two addresses. Do not mix them up. The buttons on the iPhone are in Dutch.</p>
+    <p>With the iPhone app <b>GymCoach Sync</b> you do not have to copy a key. The buttons on the iPhone are in Dutch.</p>
     <ol>
       <li>Install <b>GymCoach Sync</b> through TestFlight and open the app.</li>
-      <li>To look at the plan, log in with your GymCoach site address, your username and your GymCoach password. That is not the connection key.</li>
-      <li>To send Apple Health: tab <b>Meer</b> → <b>Synchroniseren</b>. Enter the same address there, without <code>/api/health/ingest</code>. In <b>Koppelsleutel</b>, paste the key that starts with <code>gch_</code>. Tap <b>Toon</b> if you want to check it.</li>
-      <li>Tap <b>Test verbinding</b>. The iPhone asks for access to Health. Allow what GymCoach asks: workouts, heart rate, steps, energy, distance, resting heart rate, HRV, VO2max and nutrition.</li>
-      <li>Then tap <b>Volledige historie versturen</b> once, so older walks and days are included. After that, new data goes by itself, at most once an hour.</li>
+      <li>Log in with your GymCoach address (for example <code>https://gymcoach.stolding.com</code>), your username and your password.</li>
+      <li>The iPhone asks for access to Health. Allow what GymCoach asks: workouts, heart rate, steps, energy, distance, resting heart rate, HRV, VO2max and nutrition.</li>
+      <li>The app creates a connection key on the server itself and sends your history once, in the background. <b>Settings → Apple Health</b> then shows <b>GymCoach Sync linked</b>.</li>
     </ol>
-    <p><b>Automatisch alleen thuis</b> means: only on wifi, and only when your server is reachable. Turn it off if you use GymCoach over the internet. <b>Test verbinding</b> and <b>Nu synchroniseren</b> still work.</p>
-    <p>GymCoach Sync reads workouts (walking, cycling and the rest), heart rate, steps, active energy, distance, resting heart rate, HRV, VO2max and nutrition. Strength workouts that Speediance itself writes to Apple Health are skipped, so nothing is counted twice. Prefer another app: under Settings → Apple Health, <b>Or: set up Health Auto Export</b> explains where that same URL and key go. The key belongs in the <code>Authorization</code> header, as <code>Bearer</code> followed by the key.</p>
+    <p>After that it goes by itself: a new workout right away, steps, food and heart rate about every 15 minutes, and when you open the app. That works anywhere over the internet. On the iPhone, under the gear → Apple Health → <b>Geavanceerd</b>, you can send the full history again, turn on <b>Alleen thuis</b> (only on wifi and when the home address responds) and enter a home address. Logging out in the app revokes the app's key.</p>
+    <p>GymCoach Sync reads workouts (walking, cycling and the rest), heart rate, steps, active energy, distance, resting heart rate, HRV, VO2max and nutrition. The app also shows today's food and steps straight from Health, so they are always current on Vandaag and in the widgets. Strength workouts that Speediance itself writes to Apple Health are skipped, so nothing is counted twice.</p>
+    <p>Prefer another app, such as Health Auto Export: under <b>Settings → Apple Health</b>, click <b>Create connection key</b>. The key starts with <code>gch_</code> and is shown only once; if you lose it, click <b>New key</b>. <b>Or: set up Health Auto Export</b> explains where the URL and key go. The key belongs in the <code>Authorization</code> header, as <code>Bearer</code> followed by the key. That key is separate from the GymCoach Sync one.</p>
     <p>The Apple Watch resting heart rate is the day value. GymCoach uses it once there are enough days; otherwise it uses the scale.</p>`,
   },
   {

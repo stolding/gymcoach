@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.14.3"
+    MARKETING_VERSION: "2.0.0"
     CURRENT_PROJECT_VERSION: "32"
 targets:
   GymCoachSync:
@@ -39,6 +39,11 @@ targets:
           NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
         ITSAppUsesNonExemptEncryption: false
+        # ongeveer elk kwartier op de achtergrond: eten en stappen, sync, scherm en widgets
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.stolding.gymcoachsync.refresh
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:

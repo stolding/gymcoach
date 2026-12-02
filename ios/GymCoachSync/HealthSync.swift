@@ -21,8 +21,8 @@ enum SyncError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noHealth: return "Apple Health is niet beschikbaar op dit toestel."
-        case .badURL: return "Ongeldig serveradres. Voorbeeld: http://192.168.1.50:8765"
-        case .noToken: return "Vul eerst de koppelsleutel uit GymCoach in."
+        case .badURL: return "Ongeldig serveradres. Voorbeeld: https://gymcoach.stolding.com"
+        case .noToken: return "Apple Health is nog niet gekoppeld. Log in, dan koppelt de app dit zelf."
         case let .server(code, msg): return "Server antwoordde \(code): \(msg)"
         }
     }
@@ -35,8 +35,17 @@ final class SyncModel: ObservableObject {
     static let shared = SyncModel()
     let store = HKHealthStore()
 
+    /// Eigen thuisadres (Geavanceerd). Leeg: hetzelfde adres als bij inloggen, overal via internet.
     @Published var serverURL: String = UserDefaults.standard.string(forKey: "serverURL") ?? "" {
         didSet { UserDefaults.standard.set(serverURL, forKey: "serverURL") }
+    }
+    /// De sleutel is na het inloggen door de app zelf gemaakt (en wordt bij uitloggen weer ingetrokken).
+    @Published var linkedToAccount: Bool = UserDefaults.standard.bool(forKey: "linkedToAccount") {
+        didSet { UserDefaults.standard.set(linkedToAccount, forKey: "linkedToAccount") }
+    }
+    /// Automatisch synchroniseren (standaard aan).
+    @Published var autoEnabled: Bool = UserDefaults.standard.object(forKey: "autoEnabled") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(autoEnabled, forKey: "autoEnabled") }
     }
     @Published var token: String = Keychain.get("token") ?? "" {
         didSet { Keychain.set(token.trimmingCharacters(in: .whitespacesAndNewlines), for: "token") }
@@ -45,16 +54,30 @@ final class SyncModel: ObservableObject {
     @Published var message = ""
     @Published var lastSync: Date? = UserDefaults.standard.object(forKey: "lastSync") as? Date
     @Published var lastResult: String = UserDefaults.standard.string(forKey: "lastResult") ?? ""
-    /// Automatisch alleen thuis: op wifi én de server reageert binnen een paar seconden.
-    @Published var homeOnly: Bool = UserDefaults.standard.object(forKey: "homeOnly") as? Bool ?? true {
+    /// Automatisch alleen thuis: op wifi én de server reageert binnen een paar seconden. Standaard uit: overal via internet.
+    @Published var homeOnly: Bool = SyncModel.initialHomeOnly() {
         didSet { UserDefaults.standard.set(homeOnly, forKey: "homeOnly") }
     }
     @Published var autoNote: String = ""
-    static let autoInterval: TimeInterval = 3600  // hooguit één automatische sync per uur
+    /// Bij openen: alleen als de vorige sync langer dan 5 minuten geleden is.
+    static let openInterval: TimeInterval = 300
+    /// Op de achtergrond (dagwaarden): ongeveer elke 15 minuten; iOS bepaalt het precieze moment.
+    static let backgroundInterval: TimeInterval = 900
 
     private var observing = false
 
-    var isConfigured: Bool { !serverURL.isEmpty && !token.isEmpty }
+    var isConfigured: Bool { !token.isEmpty }
+
+    /// Vanaf versie 2.0 is "alleen thuis" een keuze die standaard uit staat; een oude instelling vervalt één keer.
+    private static func initialHomeOnly() -> Bool {
+        let d = UserDefaults.standard
+        if !d.bool(forKey: "syncV2") {
+            d.set(true, forKey: "syncV2")
+            d.set(false, forKey: "homeOnly")
+            return false
+        }
+        return d.object(forKey: "homeOnly") as? Bool ?? false
+    }
 
     // MARK: toegang
 
@@ -84,27 +107,30 @@ final class SyncModel: ObservableObject {
         try await store.requestAuthorization(toShare: [], read: readTypes)
     }
 
-    /// Nieuwe trainingen op de achtergrond doorsturen (Apple Watch-workout klaar → sync).
+    /// Op de achtergrond: een nieuwe workout gaat meteen (iOS wekt de app), eten en stappen werken Vandaag en de widgets bij.
     func startBackgroundDelivery() {
-        guard !observing, isConfigured else { return }
+        guard !observing, isConfigured, HKHealthStore.isHealthDataAvailable() else { return }
         observing = true
-        let type = HKObjectType.workoutType()
-        let query = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, _ in
+        let workouts = HKObjectType.workoutType()
+        let workoutQuery = HKObserverQuery(sampleType: workouts, predicate: nil) { _, completion, _ in
             Task { @MainActor in
-                await SyncModel.shared.autoSync()
+                await SyncModel.shared.autoSync(minGap: 0)
+                await PhoneModel.shared.refresh()
                 completion()
             }
         }
-        store.execute(query)
-        // iOS wekt de app hooguit eens per uur voor nieuwe workouts
-        store.enableBackgroundDelivery(for: type, frequency: .hourly) { _, _ in }
+        store.execute(workoutQuery)
+        store.enableBackgroundDelivery(for: workouts, frequency: .immediate) { _, _ in }
+        // eten en stappen: LiveHealth luistert (werkt Vandaag en de widgets bij en synct hooguit elk kwartier); iOS wekt de app ervoor
+        store.enableBackgroundDelivery(for: HKQuantityType(.dietaryEnergyConsumed), frequency: .immediate) { _, _ in }
+        store.enableBackgroundDelivery(for: HKQuantityType(.stepCount), frequency: .hourly) { _, _ in }
     }
 
-    /// Automatische sync: hooguit eens per uur, en (standaard) alleen thuis.
-    func autoSync() async {
-        guard isConfigured, !busy else { return }
-        if let last = lastSync, Date().timeIntervalSince(last) < Self.autoInterval {
-            autoNote = "Volgende automatische sync na \(last.addingTimeInterval(Self.autoInterval).formatted(date: .omitted, time: .shortened))"
+    /// Automatische sync, hooguit eens per minGap seconden. Met "alleen thuis" alleen op wifi en als het thuisadres reageert.
+    func autoSync(minGap: TimeInterval = 300) async {
+        guard isConfigured, autoEnabled, !busy else { return }
+        if let last = lastSync, Date().timeIntervalSince(last) < minGap {
+            autoNote = ""
             return
         }
         if homeOnly {
@@ -116,10 +142,9 @@ final class SyncModel: ObservableObject {
         autoNote = ""
     }
 
-    /// Snelle controle of de GymCoach-server bereikbaar is (max. 3 seconden).
-    func serverReachable() async -> Bool {
-        guard var url = try? endpoint() else { return false }
-        url.deleteLastPathComponent(); url.deleteLastPathComponent(); url.deleteLastPathComponent()
+    /// Snelle controle of de GymCoach-server op dit adres bereikbaar is (max. 3 seconden).
+    func serverReachable(_ base: URL? = nil) async -> Bool {
+        guard var url = base ?? (try? homeBase()) ?? (try? GymServer.baseURL()) else { return false }
         url.appendPathComponent("api/auth/status")
         var req = URLRequest(url: url)
         req.timeoutInterval = 3
@@ -376,6 +401,7 @@ final class SyncModel: ObservableObject {
             if a.value.days.count != b.value.days.count { return a.value.days.count < b.value.days.count }
             return a.value.days.values.reduce(0, +) < b.value.days.values.reduce(0, +)
         })?.key else { return [] }
+        if !winner.isEmpty { UserDefaults.standard.set(winner, forKey: "foodSource") }
         var out: [[String: Any]] = []
         for (name, _, _, units) in defs {
             guard let row = byMetric[name]?[winner], !row.days.isEmpty else { continue }
@@ -418,18 +444,31 @@ final class SyncModel: ObservableObject {
 
     // MARK: versturen
 
-    private func endpoint() throws -> URL {
+    /// Het eigen thuisadres (Geavanceerd), zonder /api/health/ingest erachter.
+    private func homeBase() throws -> URL? {
         var s = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.isEmpty { return nil }
         if !s.lowercased().hasPrefix("http") { s = "http://" + s }
         guard var url = URL(string: s), url.host != nil else { throw SyncError.badURL }
-        if !url.path.hasSuffix("/api/health/ingest") { url.appendPathComponent("api/health/ingest") }
+        if url.path.hasSuffix("/api/health/ingest") {
+            url.deleteLastPathComponent(); url.deleteLastPathComponent(); url.deleteLastPathComponent()
+        }
         return url
+    }
+
+    /// Waar de sync heen gaat: het thuisadres als dat is ingevuld en bereikbaar is, anders het adres van het account.
+    private func endpoint() async throws -> URL {
+        if let home = try homeBase() {
+            if homeOnly { return home.appendingPathComponent("api/health/ingest") }
+            if await serverReachable(home) { return home.appendingPathComponent("api/health/ingest") }
+        }
+        return try GymServer.baseURL().appendingPathComponent("api/health/ingest")
     }
 
     /// Stuurt JSON naar de server met de koppelsleutel; geeft het antwoord terug.
     private func post(_ body: [String: Any]) async throws -> [String: Any] {
         guard !token.isEmpty else { throw SyncError.noToken }
-        var req = URLRequest(url: try endpoint())
+        var req = URLRequest(url: try await endpoint())
         req.httpMethod = "POST"
         req.timeoutInterval = 120
         req.setValue("Bearer \(token.trimmingCharacters(in: .whitespacesAndNewlines))", forHTTPHeaderField: "Authorization")

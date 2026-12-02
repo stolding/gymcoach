@@ -33,25 +33,16 @@ export default [
     </ol>
     <p>Fehlt der Knopf <b>Withings verbinden</b>, hat der Administrator Client ID und Client secret noch nicht gespeichert. An der Waage selbst stellst du nichts um. Wiege wie gewohnt, möglichst nüchtern, morgens, vor dem Duschen. Der Ruhepuls auf der Waage ist eine stehende Momentmessung.</p>
     <h4>Apple Health</h4>
-    <p>Den Verbindungsschlüssel erstellst du selbst in GymCoach. Den suchst du nirgends sonst. Er beginnt mit <code>gch_</code> und wird nur einmal gezeigt. Verlierst du ihn, klick auf <b>Neuer Schlüssel</b>. Der alte funktioniert dann nicht mehr.</p>
-    <p><b>Am Computer, in GymCoach</b></p>
-    <ol>
-      <li>Geh zu <b>Einstellungen → Apple Health</b>.</li>
-      <li>Klick auf <b>Verbindungsschlüssel erstellen</b>.</li>
-      <li>Ein grünes Feld erscheint mit zwei Zeilen. Die Zeile <b>URL</b> endet auf <code>/api/health/ingest</code>. Die ganze Zeile fügst du nicht ins iPhone ein. Du brauchst die Adresse deines GymCoach, ohne dieses Ende. Zum Beispiel <code>https://gymcoach.stolding.com</code>, oder zu Hause <code>http://192.168.1.50:8765</code>.</li>
-      <li>Die andere Zeile ist der Schlüssel. Klick auf <b>Schlüssel kopieren</b> und behalte ihn, bis er im iPhone steht.</li>
-    </ol>
-    <p><b>Auf dem iPhone, in GymCoach Sync</b></p>
-    <p>Die App hat zwei Adressen. Die darfst du nicht vertauschen. Die Knöpfe auf dem iPhone sind auf Niederländisch.</p>
+    <p>Mit der iPhone-App <b>GymCoach Sync</b> musst du keinen Schlüssel abtippen. Die Schaltflächen auf dem iPhone sind auf Niederländisch.</p>
     <ol>
       <li>Installiere <b>GymCoach Sync</b> über TestFlight und öffne die App.</li>
-      <li>Um den Plan zu sehen, meldest du dich mit der Adresse deiner GymCoach-Seite, deinem Benutzernamen und dem GymCoach-Passwort an. Das ist nicht der Verbindungsschlüssel.</li>
-      <li>Um Apple Health zu senden: Tab <b>Meer</b> → <b>Synchroniseren</b>. Trag dort dieselbe Adresse ein, ohne <code>/api/health/ingest</code>. Ins Feld <b>Koppelsleutel</b> fügst du den Schlüssel ein, der mit <code>gch_</code> beginnt. Tipp auf <b>Toon</b>, wenn du prüfen willst, ob er stimmt.</li>
-      <li>Tipp auf <b>Test verbinding</b>. Das iPhone fragt nach dem Zugriff auf Gesundheit. Erlaube, was GymCoach verlangt: Workouts, Herzfrequenz, Schritte, Energie, Distanz, Ruhepuls, HRV, VO2max und Ernährung.</li>
-      <li>Tipp danach einmal auf <b>Volledige historie versturen</b>, damit ältere Wege und Tage mitkommen. Neue Daten gehen danach von selbst, höchstens einmal pro Stunde.</li>
+      <li>Melde dich mit der Adresse deines GymCoach (zum Beispiel <code>https://gymcoach.stolding.com</code>), deinem Benutzernamen und deinem Passwort an.</li>
+      <li>Das iPhone fragt nach Zugriff auf Health. Erlaube, was GymCoach fragt: Workouts, Herzfrequenz, Schritte, Energie, Strecke, Ruhepuls, HRV, VO2max und Ernährung.</li>
+      <li>Die App erstellt selbst einen Kopplungsschlüssel auf dem Server und sendet einmalig deinen Verlauf, im Hintergrund. Unter <b>Einstellungen → Apple Health</b> steht danach <b>GymCoach Sync gekoppelt</b>.</li>
     </ol>
-    <p><b>Automatisch alleen thuis</b> heißt: nur im WLAN, und nur wenn dein Server erreichbar ist. Schalt das aus, wenn du GymCoach über das Internet nutzt. <b>Test verbinding</b> und <b>Nu synchroniseren</b> funktionieren trotzdem.</p>
-    <p>GymCoach Sync liest Workouts (Gehen, Radfahren und den Rest), Herzfrequenz, Schritte, aktive Energie, Distanz, Ruhepuls, HRV, VO2max und Ernährung. Krafttrainings, die Speediance selbst nach Apple Health schreibt, lässt GymCoach aus, damit nichts doppelt zählt. Lieber eine andere App: unter Einstellungen → Apple Health steht bei <b>Oder: Health Auto Export einrichten</b>, wohin dieselbe URL und derselbe Schlüssel gehören. Der Schlüssel kommt in den Header <code>Authorization</code>, als <code>Bearer</code> gefolgt vom Schlüssel.</p>
+    <p>Danach läuft es von selbst: ein neues Workout sofort, Schritte, Ernährung und Herzfrequenz etwa alle 15 Minuten und beim Öffnen der App. Das funktioniert überall über das Internet. Auf dem iPhone unter dem Zahnrad → Apple Health → <b>Geavanceerd</b> kannst du den ganzen Verlauf erneut senden, <b>Alleen thuis</b> einschalten (nur im WLAN und wenn die Heimadresse antwortet) und eine Heimadresse eintragen. Abmelden in der App zieht den Schlüssel der App zurück.</p>
+    <p>GymCoach Sync liest Workouts (Gehen, Radfahren und der Rest), Herzfrequenz, Schritte, aktive Energie, Strecke, Ruhepuls, HRV, VO2max und Ernährung. Ernährung und Schritte von heute zeigt die App auch direkt aus Health, sie sind also auf Vandaag und in den Widgets immer aktuell. Krafttrainings, die Speediance selbst in Apple Health schreibt, überspringt GymCoach, damit nichts doppelt zählt.</p>
+    <p>Lieber eine andere App, etwa Health Auto Export: Klicke unter <b>Einstellungen → Apple Health</b> auf <b>Verbindungsschlüssel erstellen</b>. Der Schlüssel beginnt mit <code>gch_</code> und wird nur einmal gezeigt; ist er weg, klicke auf <b>Neuer Schlüssel</b>. Unter <b>Oder: Health Auto Export einrichten</b> steht, wohin URL und Schlüssel gehören. Der Schlüssel gehört in den Header <code>Authorization</code>, als <code>Bearer</code> gefolgt vom Schlüssel. Dieser Schlüssel ist von dem für GymCoach Sync getrennt.</p>
     <p>Der Ruhepuls der Apple Watch ist der Tageswert. GymCoach nutzt ihn, sobald genug Tage da sind; sonst die Messung der Waage.</p>`,
   },
   {

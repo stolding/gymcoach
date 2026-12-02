@@ -1,16 +1,30 @@
 # GymCoach Sync (iPhone)
 
-iPhone-app bij GymCoach. Twee dingen:
+iPhone-app bij GymCoach: je dagdashboard naast de computer, en Apple Health naar je eigen server. Versie 2.0 heeft GymCoach 2.59 of nieuwer nodig voor alles hieronder; met een oudere server werken de Health-sync en het meeste lezen nog.
 
-- **Onderweg, alleen lezen.** Vijf widgets staan op het thuisscherm (klein, middel, groot) en op het vergrendelscherm (rond, rechthoek en één regel): gezondheidsscore, weekdoel, spierherstel, training vandaag en calorieën. In de kiezer heet de app GymCoach Sync. Ze gebruiken het laatst geladen scherm, in de app-groep `group.com.stolding.gymcoachsync`. Zet die groep aan bij het App ID van de app én van de widget (`com.stolding.gymcoachsync.widgets`). De app opent op het overzicht: herstel, spierherstel met grafiek, en het weekplan met het lichaamsschema bovenaan, daarna de volgende training, het weekdoel en het doel, de voortgang van de week, en onderaan de gezondheidsscore en de gezondheidsstatus, met koppen, iconen en een trendtabel. Onder Meer staat de handleiding: bronnen, hoe er gemeten wordt, hoe je weegschaal, Apple Health en Speediance koppelt, en schermafbeeldingen van elk tabblad van een voorbeeldaccount. Staat de week als één plan, dan ligt onder het lichaamsschema een strook met het herstel per spiergroep aan het begin van elke training. Daarnaast het schema met sets en gewichten, stappen, inname, voortgang en op Lichaam de samenstelling: gewicht, vet, spiermassa, FFMI, ECW/TBW, hartslag in rust uit Apple Health, polsgolfsnelheid, HRV en VO2max, met dezelfde grenzen als op de computer. Het plan en de instellingen wijzig je op de computer. Zonder verbinding blijft de laatst geladen stand zichtbaar.
-- **Apple Health** naar je eigen server. Het scherm onderweg heeft GymCoach 2.13.1 of nieuwer nodig. Spierherstel vraagt 2.14.0. De Health-sync werkt ook met een oudere server.
+**Vijf tabbladen**, instellingen achter het tandwiel rechtsboven:
 
-Uit Apple Health leest de app precies wat GymCoach nodig heeft:
+- **Vandaag**: bovenaan alleen een melding als er iets te kiezen is (afwijkende weging: verwijderen of toch meetellen). Dan de training van vandaag met *Zet op Gym Monster*, of na de training *Rapport klaar*. Eten (kcal over, eiwit) en stappen komen **live uit Apple Health op de iPhone**, niet via de server, dus ze zijn altijd bij. Weekdoel en herstel in één regel. Op een rustdag: *Korte training vandaag*.
+- **Week**: de weekstrook van de computer, verticaal, met de status per training (concept, op toestel, gedaan). Op een vrije dag vanaf vandaag *+ Kort*: een korte training voor de spiergroepen met een tekort (onder de 6 sets). Een tik op een training toont de oefeningen en *Zet op Gym Monster*.
+- **Trainingen**: het logboek, Gym Monster-trainingen en wandelingen uit Apple Health door elkaar. Een nieuwe training staat bovenaan; het rapport toont tijd, volume, hartslag en kcal tegen de vorige keren, en per oefening de beoordeling 1–5 (dezelfde als op de computer, die stuurt het gewicht van de volgende keer). Records van 14 dagen en kracht per oefening.
+- **Doel**: dezelfde stand per doel als op de computer (gewicht, kracht, wandelen, stappen) en eten vandaag met de macro's. Doelen stellen blijft op de computer.
+- **Lichaam**: gezondheidsscore met de vier onderdelen, de belangrijkste metingen met hun label, herstel, *+ Gewicht*, de gezondheidsstatus en alle metingen met grafieken.
+
+**Widgets**, in de kiezer onder GymCoach Sync:
+
+- Thuisscherm: *Vandaag* in klein, middel en groot (training, eten en stappen live, en wat er achterloopt; na de training "Rapport klaar") en *Week* (de weekstrook met het tekort). *Spieren* toont het lichaamsschema.
+- Vergrendelscherm: elk rondje en elke rechthoek is een eigen widget. Rond: eten (kcal-ring met eiwit binnenin), stappen, weekdoel als stippen, meest vermoeide spier, gezondheidsscore, gewicht naar je doel. Rechthoek: training met aftellen, eten als balkjes, de week. Regel boven de klok: de training van vandaag, "nog 740 kcal" of je reeks. iOS toont deze widgets in één kleur, dus de informatie zit in de vorm.
+
+De widgets lezen een samenvatting in de app-groep `group.com.stolding.gymcoachsync`. Zet die groep aan bij het App ID van de app én van de widget (`com.stolding.gymcoachsync.widgets`).
+
+**Apple Health.** De app leest precies wat GymCoach nodig heeft:
 
 - **Workouts** (iPhone en Apple Watch): soort, start/eind, duur, afstand, actieve energie, gemiddelde en maximale hartslag, het hartslagverloop tijdens de workout (ook in de rust tussen sets), bron.
 - **Dagwaarden**: stappen, actieve energie, wandel-/loopafstand, hartslag in rust, hartslagvariabiliteit (HRV, SDNN), VO2max-schatting (Apple Watch) en voeding (calorieën, eiwit, koolhydraten, vet, vezels).
 
-Nieuwe workouts gaan automatisch, ook op de achtergrond (HealthKit background delivery), hooguit één keer per uur. Met *Automatisch alleen thuis* (standaard aan) alleen op wifi en als de server bereikbaar is; zet dit uit als GymCoach via internet bereikbaar is. Gym Monster-trainingen die Speediance zelf naar Apple Health schrijft, slaat de server over; het hartslagverloop ervan wordt wel aan de training gekoppeld voor het rapport.
+Een nieuwe workout gaat direct (HealthKit wekt de app). Eten en stappen werken Vandaag en de widgets bij zodra iOS de app wekt, en gaan hooguit elk kwartier naar de server; daarnaast een achtergrondtaak ongeveer elk kwartier (iOS bepaalt het precieze moment) en bij openen als de vorige sync meer dan 5 minuten geleden is. Overal via internet. *Alleen thuis* en een eigen thuisadres staan onder Instellingen → Apple Health → Geavanceerd. Gym Monster-trainingen die Speediance zelf naar Apple Health schrijft, slaat de server over; het hartslagverloop ervan wordt wel aan de training gekoppeld voor het rapport.
+
+**Meldingen**, per soort aan of uit: rapport klaar na een training, training van vandaag (1 uur ervoor), eiwit loopt achter (rond 20:00) en afwijkende weging.
 
 Versie: `MARKETING_VERSION` in `project.yml` (los van de versie van GymCoach zelf).
 
@@ -38,11 +52,8 @@ Elke buildmachine maakt een eigen ontwikkelcertificaat (`Created via API`) en go
 
 ## Gebruik
 
-1. Inloggen voor het scherm: adres (standaard `https://gymcoach.stolding.com`), gebruikersnaam en wachtwoord. Het wachtwoord wordt niet bewaard; de sessie wel.
-2. GymCoach → Instellingen → Apple Health → *Koppelsleutel maken*.
-3. In de app, bij *Apple Health* of *Meer → Synchroniseren*: een **apart** serveradres voor de sync (thuis vaak `http://192.168.1.50:8765`) en de sleutel. *Test verbinding*.
-4. *Volledige historie versturen* (eenmalig), daarna gaat het vanzelf.
+1. Log in met het adres van je GymCoach (standaard `https://gymcoach.stolding.com`), je gebruikersnaam en wachtwoord. Het wachtwoord wordt niet bewaard; de sessie wel.
+2. De app vraagt toegang tot Gezondheid, maakt zelf een koppelsleutel op de server (los van die van Health Auto Export) en stuurt eenmalig de historie, op de achtergrond.
+3. Daarna gaat het vanzelf. Uitloggen trekt de sleutel van de app weer in.
 
-De twee adressen worden niet gedeeld. *Automatisch alleen thuis* geldt alleen voor de Health-sync. Het scherm probeert zijn eigen adres zodra je de app opent.
-
-Gewone `http://` naar je thuisnetwerk is toegestaan voor de sync. Het scherm onderweg gebruikt het adres dat je daar invult.
+Gebruik je liever een sleutel uit GymCoach → Instellingen → Apple Health, of alleen de Health-sync zonder in te loggen: Instellingen → Apple Health → Geavanceerd (of *Alleen Apple Health* op het inlogscherm). Gewone `http://` naar je thuisnetwerk is toegestaan.

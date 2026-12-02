@@ -950,16 +950,36 @@ const routes = {
     const hs = meta.healthStatus?.text ? { text: meta.healthStatus.text, at: meta.healthStatus.at || '' } : null;
     let scoreView = null;
     try { scoreView = await scores.present(180); } catch { scoreView = null; }
+    // de nieuwste training kort, voor "Rapport klaar · +6% volume" op Vandaag, Trainingen en de widgets
+    const newest = [...ctx.workouts].filter((w) => w.date).sort((a, b) => String(b.date).slice(0, 10).localeCompare(String(a.date).slice(0, 10)) || Number(b.training_id) - Number(a.training_id))[0];
+    let latest = null;
+    if (newest) {
+      try {
+        const r = phone.report(await workoutDetailFor(String(newest.training_id), ctx));
+        latest = { id: r.id, date: r.date, day: r.day, title: r.title, minutes: r.minutes, volume: r.volume, volumePct: r.volumePct, kcal: r.kcal, hrAvg: r.hrAvg, rated: r.exercises.length > 0 && r.exercises.every((e) => e.rating != null) };
+      } catch { latest = null; }
+    }
     return phone.view({
       version: VERSION, name: auth.publicUser(store.currentUser())?.name || '', today: goal.todayISO(),
       plan: rawPlan, settings: ctx.settings, workouts: ctx.workouts, sessions: ctx.sessions,
       history: ctx.history, bodyLog: ctx.bodyLog, daily, goalView: gv, activities,
+      workoutHealth: await store.getWorkoutHealth(), ratings: ctx.ratings, suspects: ctx.bodySuspects, latest,
       prevPlan: engine.localizePlan(store.getArchivedPlan(engine.isoWeek(new Date(Date.now() - 7 * 864e5)))),
       recovery: signals.recovery({ daily, bodyLog: ctx.bodyLog, history: ctx.history }),
       health: hs,
       score: scoreView,
     });
   },
+  // Rapport van één training voor de iPhone (compact), met de beoordeling per oefening.
+  'GET /api/phone/workout': async (req, url) => phone.report(await workoutDetailFor(String(url.searchParams.get('id') || ''))),
+  // De iPhone-app koppelt Apple Health zelf na het inloggen: een eigen sleutel naast die van Health Auto Export.
+  'POST /api/phone/health-link': async (req) => {
+    const token = await health.createPhoneToken();
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+    return { token, url: `${proto}://${host}/api/health/ingest` };
+  },
+  'DELETE /api/phone/health-link': async () => { await health.revokePhoneToken(); return { ok: true }; },
   // Voorbeeld voor het doelvenster: wat dit doel betekent (haalbaar, kcal, eiwit, einddatum), zonder iets te bewaren.
   'POST /api/goal/preview': async (req) => {
     const incoming = await body(req);

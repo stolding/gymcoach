@@ -33,25 +33,16 @@ export default [
     </ol>
     <p>Staat de knop <b>Koppel Withings</b> er niet, dan heeft de beheerder Client ID en Client secret nog niet opgeslagen. Op de weegschaal zelf hoef je niets in te stellen. Weeg zoals je gewend bent, bij voorkeur nuchter, ’s ochtends, vóór het douchen. De rusthartslag op de weegschaal is een staande momentmeting.</p>
     <h4>Apple Health</h4>
-    <p>De koppelsleutel maak je zelf in GymCoach. Die haal je nergens anders vandaan. Hij begint met <code>gch_</code> en wordt maar één keer getoond. Ben je hem kwijt, klik dan op <b>Nieuwe sleutel</b>. De oude werkt dan niet meer.</p>
-    <p><b>Op de computer, in GymCoach</b></p>
-    <ol>
-      <li>Ga naar <b>Instellingen → Apple Health</b>.</li>
-      <li>Klik op <b>Koppelsleutel maken</b>.</li>
-      <li>Er verschijnt een groen vak met twee regels. De regel <b>URL</b> eindigt op <code>/api/health/ingest</code>. Die hele regel plak je niet in de iPhone. Je hebt het adres van je GymCoach nodig, zonder dat eind. Bijvoorbeeld <code>https://gymcoach.stolding.com</code>, of thuis <code>http://192.168.1.50:8765</code>.</li>
-      <li>De andere regel is de sleutel. Klik op <b>Kopieer sleutel</b> en bewaar hem tot hij in de iPhone staat.</li>
-    </ol>
-    <p><b>Op de iPhone, in GymCoach Sync</b></p>
-    <p>De app heeft twee adressen. Die mag je niet door elkaar halen.</p>
+    <p>Met de iPhone-app <b>GymCoach Sync</b> hoef je geen sleutel over te typen.</p>
     <ol>
       <li>Installeer <b>GymCoach Sync</b> via TestFlight en open de app.</li>
-      <li>Om het plan te bekijken log je in met het adres van je GymCoach-site, je gebruikersnaam en het wachtwoord van GymCoach. Dat is niet de koppelsleutel.</li>
-      <li>Om Apple Health te sturen: tab <b>Meer</b> → <b>Synchroniseren</b>. Vul daar hetzelfde adres in, zonder <code>/api/health/ingest</code>. In het veld <b>Koppelsleutel</b> plak je de sleutel die met <code>gch_</code> begint. Tik op <b>Toon</b> als je wilt zien of hij goed staat.</li>
-      <li>Tik op <b>Test verbinding</b>. De iPhone vraagt toegang tot Gezondheid. Sta toe wat GymCoach vraagt: workouts, hartslag, stappen, energie, afstand, rusthartslag, HRV, VO2max en voeding.</li>
-      <li>Tik daarna één keer op <b>Volledige historie versturen</b>, zodat oudere wandelingen en dagen meekomen. Nieuwe gegevens gaan daarna vanzelf, hooguit één keer per uur.</li>
+      <li>Log in met het adres van je GymCoach (bijvoorbeeld <code>https://gymcoach.stolding.com</code>), je gebruikersnaam en je wachtwoord.</li>
+      <li>De iPhone vraagt toegang tot Gezondheid. Sta toe wat GymCoach vraagt: workouts, hartslag, stappen, energie, afstand, rusthartslag, HRV, VO2max en voeding.</li>
+      <li>De app maakt zelf een koppelsleutel op de server en stuurt eenmalig je historie, op de achtergrond. Op <b>Instellingen → Apple Health</b> staat daarna <b>GymCoach Sync gekoppeld</b>.</li>
     </ol>
-    <p><b>Automatisch alleen thuis</b> betekent: alleen op wifi, en alleen als je server bereikbaar is. Zet dat uit als je GymCoach via internet gebruikt. <b>Test verbinding</b> en <b>Nu synchroniseren</b> werken ook dan.</p>
-    <p>GymCoach Sync leest workouts (wandelen, fietsen en de rest), hartslag, stappen, actieve energie, afstand, rusthartslag, HRV, VO2max en voeding. Krachttrainingen die Speediance zelf naar Apple Health schrijft, slaat GymCoach over, zodat niets dubbel telt. Liever een andere app: op Instellingen → Apple Health staat onder <b>Of: Health Auto Export instellen</b> hoe je dezelfde URL en sleutel daar invult. De sleutel hoort in de header <code>Authorization</code>, als <code>Bearer</code> gevolgd door de sleutel.</p>
+    <p>Daarna gaat het vanzelf: een nieuwe workout direct, stappen, eten en hartslag ongeveer elk kwartier, en bij het openen van de app. Dat werkt overal via internet. Op de iPhone staan onder het tandwiel → Apple Health → <b>Geavanceerd</b>: volledige historie opnieuw versturen, <b>Alleen thuis</b> (alleen op wifi en als het thuisadres reageert) en een eigen thuisadres. Uitloggen in de app trekt de sleutel van de app weer in.</p>
+    <p>GymCoach Sync leest workouts (wandelen, fietsen en de rest), hartslag, stappen, actieve energie, afstand, rusthartslag, HRV, VO2max en voeding. Eten en stappen van vandaag toont de app ook rechtstreeks uit Gezondheid, dus ze zijn op Vandaag en in de widgets altijd bij. Krachttrainingen die Speediance zelf naar Apple Health schrijft, slaat GymCoach over, zodat niets dubbel telt.</p>
+    <p>Liever een andere app, zoals Health Auto Export: klik op <b>Instellingen → Apple Health</b> op <b>Koppelsleutel maken</b>. De sleutel begint met <code>gch_</code> en wordt maar één keer getoond; ben je hem kwijt, klik dan op <b>Nieuwe sleutel</b>. Onder <b>Of: Health Auto Export instellen</b> staat waar de URL en de sleutel horen. De sleutel hoort in de header <code>Authorization</code>, als <code>Bearer</code> gevolgd door de sleutel. Die sleutel staat los van die van GymCoach Sync.</p>
     <p>De rusthartslag van de Apple Watch is de dagwaarde. Die gebruikt GymCoach zodra er genoeg dagen zijn; anders de meting van de weegschaal.</p>`,
   },
   {

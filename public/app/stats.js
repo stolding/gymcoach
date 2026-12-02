@@ -370,15 +370,15 @@ export async function loadHealth(newLink) {
   box.innerHTML = `<h2>${t('ui.settings.appleHealth')} <span class="muted small">${t('app.viaDeAppGymcoach')}</span></h2>
     <p class="muted small" style="margin-top:-.3rem">${t('app.wandelenFietsenEnAndere')}</p>
     <div class="row between wrap gap"><div>${st.linked ? `<span class="badge ok">${t('app.gekoppeld')}</span> <span class="muted small">${t('app.sleutelLaatsteZendingActiviteiten', { a: esc(st.tokenHint || ''), b: esc(when(st.lastPush)), c: st.lastCounts ? t('app.activiteitenDagen', { activities: st.lastCounts.activities, days: st.lastCounts.days }) : '', activities: st.activities })}</span>` : '<span class="muted small">' + t('app.nogNietGekoppeld') + '</span>'}</div>
+      ${st.phoneLinked ? `<span class="badge ok">${esc(t('app.sync2.phoneLinked'))}</span>` : ''}
       <div class="row gap">${st.linked ? '<button class="btn small ghost" id="hNew">' + t('app.nieuweSleutel') + '</button><button class="btn small ghost" id="hOff">' + t('app.ontkoppelen') + '</button>' : '<button class="btn small accent" id="hNew">' + t('app.koppelsleutelMaken') + '</button>'}</div></div>
     ${newLink ? `<div class="note" style="border-left-color:var(--ok)"><b>${t('app.bewaarDitNu')}</b> ${t('app.deSleutelWordtMaar')}
       <div class="kv"><span>${t('app.url')}</span><code id="hUrl">${esc(newLink.url)}</code><button class="btn small ghost" data-copy="hUrl">${t('ui.setWithings.kopieer')}</button></div>
       <div class="kv"><span>${t('app.header')}</span><code id="hHdr">${t('app.authorizationBearer', { a: esc(newLink.token) })}</code><button class="btn small ghost" data-copy="hTok">${t('app.kopieerSleutel')}</button><code id="hTok" class="hidden">${t('app.bearer', { a: esc(newLink.token) })}</code></div></div>` : ''}
     <details class="howto"><summary>${t('app.zoStelJeDe')}</summary><ol class="small">
-      <li>${t('app.installeer')} <b>${t('app.gymcoachSync')}</b> ${t('app.viaTestflightEnOpen')}</li>
-      <li>${t('app.vulHetAdresIn')} <code>${t('app.http1921681')}</code>${t('app.enDeKoppelsleutelHierboven')}</li>
-      <li>${t('app.tikOp')} <b>${t('app.testVerbinding')}</b>${t('app.staDeToegangTot')} <b>${t('app.volledigeHistorieVersturen')}</b>.</li>
-      <li>${t('app.daarnaGaanNieuweWorkouts')}</li>
+      <li>${esc(t('app.sync2.step1'))}</li>
+      <li>${esc(t('app.sync2.step2'))}</li>
+      <li>${esc(t('app.sync2.step3'))}</li>
     </ol></details>
     <details class="howto"><summary>${t('app.ofHealthAutoExport')}</summary><ol class="small">
       <li>${t('app.installeer')} <b>${t('app.healthAutoExportJson')}</b> ${t('app.opJeIphoneVoor')}</li>

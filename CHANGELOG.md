@@ -5,6 +5,13 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.59.0 — 2 december 2026
+- Server voor de nieuwe iPhone-app (GymCoach Sync 2.0). /api/phone geeft nu ook de zeven dagen van de week met de status per training, de training van vandaag met het tijdstip, het logboek (Gym Monster-trainingen en wandelingen uit Apple Health), de nieuwste training met het volume tegen de vorige keren, afwijkende wegingen, de activiteitsdoelen van deze week, het stappengemiddelde, de gemiddelde inname en de spiergroepen met een tekort. Een oudere app negeert die velden.
+- Nieuw: GET /api/phone/workout (rapport van één training met de beoordeling per oefening), POST en DELETE /api/phone/health-link. Daarmee koppelt de iPhone-app Apple Health zelf na het inloggen, met een eigen sleutel naast die van Health Auto Export (de ene vervangt de andere niet).
+- Doel: de kaart Stappen toont nu de stappen van vandaag (tot de laatste sync), met het gemiddelde van de vorige dagen eronder. Eerst stond daar alleen het gemiddelde, waardoor het leek alsof het de stappen van vandaag waren. Bij gewicht en spiermassa staat de datum van de laatste meting ("gemeten di 1 dec"), ook in de iPhone-app.
+- Instellingen → Apple Health en de handleiding: GymCoach Sync koppel je nu door in de app in te loggen; er staat "GymCoach Sync gekoppeld" zodra dat gebeurd is. De koppelsleutel is alleen nog nodig voor Health Auto Export.
+- GymCoach Sync 2.0 (iPhone): vijf tabbladen (Vandaag, Week, Trainingen, Doel, Lichaam), instellingen achter het tandwiel. Eten en stappen live uit Apple Health; training op de Gym Monster zetten; na de training het rapport beoordelen; korte training op een vrije dag; gewicht invoeren; afwijkende weging verwijderen of toch meetellen. Synchroniseren: workouts direct, de rest ongeveer elk kwartier en bij openen; overal via internet, alleen thuis is een keuze. Meldingen per soort. Widgets: Vandaag (klein, middel, groot) en Week, en op het vergrendelscherm losse ringen, meters en rechthoeken.
+
 ## 2.58.1 — 2 december 2026
 - Korte training: een cardio-circuit (of een andere korte training) op de dag ervoor of erna telt niet meer als zwaar getraind. Daardoor werden bijna alle spiergroepen afgeraden, ook de echte tekorten zoals kuiten.
 - Onderrug (via het heupscharnier), adductoren, trapezius en onderarmen staan nu ook in de keuze; de laatste drie met oefeningen uit de catalogus.

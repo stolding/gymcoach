@@ -51,7 +51,7 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
 | `lib/speediance.js` | Directe Speediance-API met de CLI-sessie (programma's tonen en verwijderen). |
 | `lib/withings.js` | Withings OAuth en metingen ophalen. |
 | `lib/health.js` | Ontvanger voor Apple Health: workouts, hartslagverloop, dagwaarden (stappen, energie, afstand, rusthartslag, HRV, VO2max), koppelsleutel. |
-| `lib/phone.js` | Compact antwoord voor GymCoach Sync (`/api/phone`): het scherm onderweg en de widgets. Alleen lezen, teksten in de taal van het account. |
+| `lib/phone.js` | Compact antwoord voor GymCoach Sync (`/api/phone`): de vijf tabbladen en de widgets, plus het rapport van één training (`report`). Teksten in de taal van het account. Acties (zetten, beoordelen, gewicht, korte training) gaan via de gewone routes. |
 | `lib/guide.js` | Handleiding in de taal van de gebruiker (`/api/guide`), dezelfde tekst als in de webapp. |
 | `lib/exinfo.js` | Uitleg, foto's en video's per oefening van Speediance, met gedeelde cache (database + `data/media`). |
 | `lib/acttypes.js` | Soorten activiteiten uit Apple Health → Nederlandse naam en categorie. |
@@ -145,7 +145,7 @@ Groepen:
 - **Toestel**: `/api/sync`, `/api/account`, `/api/account/detect`, `/api/programs`, `/api/programs/delete`, `/api/library/refresh`.
 - **Koppelingen**: `/api/withings/*`, `/api/health/*` (de ingest-route gebruikt de koppelsleutel in plaats van een sessie), `/api/mail/test`, `/api/workout/mail`.
 - **Lichaam en gezondheid**: `/api/bodyweight`, `/api/health-score/latest`, `/api/health-score/history`, `/api/health-status`, `/api/goal` (GET, PUT).
-- **Telefoon en handleiding**: `/api/phone` (GymCoach Sync), `/api/guide`.
+- **Telefoon en handleiding**: `/api/phone` (GymCoach Sync), `/api/phone/workout` (rapport met beoordeling), `/api/phone/health-link` (Apple Health koppelen na het inloggen, eigen sleutel), `/api/guide`.
 - **Gebruikers en instellingen**: `/api/auth/*`, `/api/me*`, `/api/users*`, `/api/settings`, `/api/terms/accept`, `/api/avatar`, `/api/update` (GET: vergelijken met `main`; POST: binnenhalen en herstarten, alleen beheerder).
 
 ## Meertaligheid

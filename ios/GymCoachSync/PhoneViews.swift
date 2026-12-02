@@ -5,6 +5,11 @@ enum PhoneChrome {
     static let bg = Color(red: 0.059, green: 0.063, blue: 0.071)
     static let card = Color(white: 0.12)
     static let ink = Color(red: 0.925, green: 0.922, blue: 0.906)
+    static let accent = Color(red: 1, green: 0.48, blue: 0.18)
+    static let good = Color(red: 0.30, green: 0.76, blue: 0.42)
+    static let warn = Color(red: 0.90, green: 0.72, blue: 0.29)
+    static let bad = Color(red: 1, green: 0.42, blue: 0.42)
+    static let blue = Color(red: 0.42, green: 0.61, blue: 1)
 }
 
 struct PhoneCard<Content: View>: View {
@@ -170,55 +175,21 @@ struct SessionCard: View {
     }
 }
 
-struct DashboardView: View {
-    @EnvironmentObject var phone: PhoneModel
-    @EnvironmentObject var sync: SyncModel
-    var openPlan: () -> Void
-
-    private let orange = Color(red: 1, green: 0.48, blue: 0.18)
-    @State private var recKey = ""
-    @State private var recTip: String? = nil
+/// De gezondheidsstatus: score met onderdelen en de tekst van de coach (koppen, lijsten, trendtabel).
+struct HealthStatusView: View {
+    var snap: PhoneSnapshot
+    let orange = PhoneChrome.accent
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                if let snap = phone.snapshot {
-                    VStack(alignment: .leading, spacing: 12) {
-                        StaleBanner()
-                        HStack(alignment: .center, spacing: 10) {
-                            Text(snap.name.isEmpty ? "Overzicht" : snap.name).font(.title2.weight(.semibold))
-                            Spacer(minLength: 8)
-                            Text(snap.today).font(.subheadline).foregroundStyle(.secondary)
-                            Button {
-                                Task {
-                                    await sync.sync(full: false)
-                                    await phone.refresh()
-                                }
-                            } label: {
-                                if sync.busy { ProgressView() } else { Text("Sync nu") }
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                            .disabled(sync.busy || !sync.isConfigured)
-                        }
-                        if !sync.message.isEmpty {
-                            Text(sync.message).font(.caption).foregroundStyle(.secondary)
-                        }
-                        recoveryCard(snap)
-                        muscleRecoveryCard(snap)
-                        weekPlanCard(snap)
-                        nextRow(snap)
-                        goalCard(snap)
-                        statGrid(snap)
-                        healthCard(snap)
-                    }
-                    .padding(16)
-                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                healthCard(snap)
             }
-            .background(PhoneChrome.bg.ignoresSafeArea())
-            .navigationTitle("Overzicht")
-            .refreshable { await phone.refresh() }
+            .padding(16)
         }
+        .background(PhoneChrome.bg.ignoresSafeArea())
+        .navigationTitle("Gezondheidsstatus")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder private func healthCard(_ snap: PhoneSnapshot) -> some View {
@@ -444,16 +415,38 @@ struct DashboardView: View {
         guard let date = withFraction.date(from: iso) ?? plain.date(from: iso) else { return "" }
         return date.formatted(date: .abbreviated, time: .shortened)
     }
+}
 
-    @ViewBuilder private func recoveryCard(_ snap: PhoneSnapshot) -> some View {
-        if let rec = snap.recovery {
-            PhoneCard {
-                Text("Herstel").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Text(rec.label).font(.title3.weight(.semibold)).foregroundStyle(recoveryColor(rec.state))
-                if !rec.detail.isEmpty { Text(rec.detail).font(.subheadline) }
-                if !rec.note.isEmpty { Text(rec.note).font(.footnote).foregroundStyle(.secondary) }
+/// Spiervermoeidheid: lichaamsschema, keuze per spiergroep en het verloop van de laatste weken.
+struct MuscleRecoveryView: View {
+    var snap: PhoneSnapshot
+    @State private var recKey = ""
+    @State private var recTip: String? = nil
+
+    init(snap: PhoneSnapshot) { self.snap = snap }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if let rec = snap.muscleRecovery {
+                    PhoneCard {
+                        if !rec.note.isEmpty { Text(rec.note).font(.footnote).foregroundStyle(.secondary) }
+                        if rec.muscles.isEmpty {
+                            Text(rec.empty ?? "Nog geen afgeronde training met sets.").font(.subheadline).foregroundStyle(.secondary)
+                        } else {
+                            muscleBody(rec)
+                        }
+                    }
+                }
+                if let grid = snap.weekPlan.balance, !grid.rows.isEmpty {
+                    PhoneCard { WeekBalanceStrip(grid: grid) }
+                }
             }
+            .padding(16)
         }
+        .background(PhoneChrome.bg.ignoresSafeArea())
+        .navigationTitle("Spiervermoeidheid")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func chosenRecKey(_ rec: PhoneMuscleRecovery) -> String {
@@ -536,280 +529,6 @@ struct DashboardView: View {
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .allowsHitTesting(false)
     }
-
-    private func nextRow(_ snap: PhoneSnapshot) -> some View {
-        Grid(horizontalSpacing: 12, verticalSpacing: 12) {
-            GridRow {
-                PhoneCard {
-                    Text("Volgende training").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if let s = snap.sessions.first(where: { $0.key == snap.nextKey }) {
-                        Text(s.name).font(.title3.weight(.semibold)).lineLimit(2)
-                        metaLine(s, snap)
-                        if s.outdoor {
-                            Text(s.advice.isEmpty ? "Buiten." : s.advice).font(.subheadline).foregroundStyle(.secondary)
-                        } else {
-                            VStack(alignment: .leading, spacing: 2) {
-                                ForEach(Array(s.exercises.prefix(4).enumerated()), id: \.offset) { i, e in
-                                    Text("\(i + 1). \(e.title)").font(.subheadline).lineLimit(1)
-                                }
-                            }
-                        }
-                        Button("Bekijk in plan", action: openPlan).font(.subheadline)
-                    } else if snap.sessions.isEmpty {
-                        Text("Er staat nog geen weekplan. Dat maak je op de computer.").foregroundStyle(.secondary)
-                    } else {
-                        Text("Deze week staat alles op gedaan.").font(.headline)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                PhoneCard { weekRing(snap.week) }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            }
-        }
-    }
-
-    private func metaLine(_ s: PhoneSession, _ snap: PhoneSnapshot) -> some View {
-        var bits: [String] = []
-        if s.outdoor {
-            bits.append(s.when.isEmpty ? "Deze week" : s.when)
-        } else {
-            if let m = s.minutes { bits.append("~\(m) min") }
-            bits.append("\(s.exercises.count) oefeningen")
-        }
-        if !snap.weekPlan.goal.isEmpty { bits.append(snap.weekPlan.goal) }
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(bits.joined(separator: " · "))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if s.onDevice {
-                Text("op toestel").font(.caption.weight(.semibold))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(Color.green.opacity(0.2), in: Capsule())
-            }
-        }
-    }
-
-    private func weekRing(_ week: PhoneWeek) -> some View {
-        let target = max(week.target, 0)
-        let done = max(week.done, 0)
-        let laps = Self.weekLaps(done: done, target: target)
-        let layout = Self.weekRingLayout(laps.count)
-        let shown = Array(laps.suffix(layout.count))
-        let track = Color.white.opacity(0.12)
-        return VStack(spacing: 6) {
-            ZStack {
-                ForEach(Array(shown.enumerated()), id: \.offset) { i, lap in
-                    let geo = layout[i]
-                    let d = geo.r * 2
-                    ZStack {
-                        Circle().stroke(track, lineWidth: geo.sw)
-                        Circle()
-                            .trim(from: 0, to: lap.frac)
-                            .stroke(Self.weekRingColor(lap.lap), style: StrokeStyle(lineWidth: geo.sw, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                    }
-                    .frame(width: d, height: d)
-                }
-                Text("\(done)/\(target)").font(.headline.monospacedDigit())
-            }
-            .frame(width: 88, height: 88)
-            Text("Weekdoel").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Text("deze week").font(.caption2).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private struct WeekLap {
-        var frac: CGFloat
-        var lap: Int
-    }
-
-    private struct RingGeo {
-        var r: CGFloat
-        var sw: CGFloat
-    }
-
-    // Zelfde telling als public/weekring.js: elke volledige ronde een ring, de rest op de volgende.
-    private static func weekLaps(done: Int, target: Int) -> [WeekLap] {
-        if target <= 0 || done <= 0 { return [WeekLap(frac: 0, lap: 0)] }
-        let full = done / target
-        let rem = CGFloat(done % target) / CGFloat(target)
-        if rem == 0 { return (0..<full).map { WeekLap(frac: 1, lap: $0) } }
-        return (0..<full).map { WeekLap(frac: 1, lap: $0) } + [WeekLap(frac: rem, lap: full)]
-    }
-
-    // Past in het vak van 88. Eén ring blijft de oude cirkel. Meer ringen stapelen naar binnen.
-    private static func weekRingLayout(_ count: Int) -> [RingGeo] {
-        let n = max(1, count)
-        if n == 1 { return [RingGeo(r: 38, sw: 8)] }
-        let outer: CGFloat = 42
-        let inner: CGFloat = 20
-        let gap0: CGFloat = 2.2
-        let minSw: CGFloat = 3.2
-        let band = outer - inner
-        var shown = n
-        var sw = (band - gap0 * CGFloat(shown - 1)) / CGFloat(shown)
-        var gap = gap0
-        if sw < minSw {
-            sw = minSw
-            shown = min(n, max(2, Int((band + gap0) / (minSw + gap0))))
-            gap = (band - sw * CGFloat(shown)) / CGFloat(shown - 1)
-        }
-        var rings: [RingGeo] = []
-        var edge = outer
-        for _ in 0..<shown {
-            rings.append(RingGeo(r: edge - sw / 2, sw: sw))
-            edge -= sw + gap
-        }
-        return rings
-    }
-
-    private static func weekRingColor(_ lap: Int) -> Color {
-        let mix = min(0.6, Double(max(0, lap)) * 0.2)
-        return Color(red: 1, green: 0.48 + (1 - 0.48) * mix, blue: 0.18 + (1 - 0.18) * mix)
-    }
-
-    private func statGrid(_ snap: PhoneSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Voortgang deze week").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Grid(horizontalSpacing: 12, verticalSpacing: 12) {
-                GridRow {
-                    statTile("Streak", "\(snap.week.streak) \(snap.week.streak == 1 ? "week" : "weken")", "op rij je weekdoel gehaald")
-                    statTile("Volume deze week", "\(phoneInt(snap.week.volume)) kg", snap.week.volumeNote)
-                }
-                GridRow {
-                    statTile("Trainingstijd", "\(snap.week.minutes) min", "\(phoneInt(snap.week.kcal)) kcal deze week")
-                    PhoneCard {
-                        Text("Lichaamsgewicht").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        if let body = snap.body, let kg = body.kg {
-                            Text(body.fat != nil ? "\(phoneKg(kg)) kg · \(phoneKg(body.fat ?? 0))% vet" : "\(phoneKg(kg)) kg")
-                                .font(.title3.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(body.slopeNote).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                            if body.spark.count > 1 { Sparkline(values: body.spark, unit: "kg", minimal: true) }
-                        } else {
-                            Text("Nog geen weging.").font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
-            }
-        }
-    }
-
-    private func statTile(_ title: String, _ value: String, _ note: String) -> some View {
-        PhoneCard {
-            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Text(value).font(.title3.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-            Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    @ViewBuilder private func goalCard(_ snap: PhoneSnapshot) -> some View {
-        if let goal = snap.goal {
-            PhoneCard {
-                Text("Doel").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Text(goal.pace).font(.headline).foregroundStyle(paceColor(goal.paceState))
-                ForEach(Array(goal.lines.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(.subheadline)
-                }
-                if let food = snap.food {
-                    if let kcal = food.kcal, let target = food.target, target > 0 {
-                        meter("\(phoneInt(kcal)) / \(phoneInt(target)) kcal", value: kcal, total: target)
-                    }
-                    if let protein = food.protein, let target = food.proteinTarget, target > 0 {
-                        meter("\(phoneInt(protein)) / \(phoneInt(target)) g eiwit", value: protein, total: target)
-                    }
-                    if !food.line.isEmpty { Text(food.line).font(.footnote).foregroundStyle(.secondary) }
-                }
-            }
-        }
-    }
-
-    private func meter(_ label: String, value: Int, total: Int) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption.monospacedDigit())
-            ProgressView(value: Double(value), total: Double(max(total, 1))).tint(orange)
-        }
-    }
-
-    private func weekPlanCard(_ snap: PhoneSnapshot) -> some View {
-        let plan = snap.weekPlan
-        return PhoneCard {
-            HStack {
-                Text(plan.week > 0 ? "Plan deze week · week \(plan.week)" : "Plan deze week")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Spacer()
-                Button("Open plan", action: openPlan).font(.caption)
-            }
-            if snap.deload {
-                Text("deload-week").font(.caption.weight(.semibold))
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(Color.orange.opacity(0.25), in: Capsule())
-            }
-            if !plan.focus.isEmpty {
-                Text(plan.focus.joined(separator: "  ·  ")).font(.caption).foregroundStyle(.secondary)
-            }
-            if plan.sessions > 0 {
-                HStack(alignment: .center, spacing: 12) {
-                    BodyFigure(scores: plan.scores, figure: plan.figure)
-                        .frame(width: 136)
-                    Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                        GridRow {
-                            planStat("Trainingen", "\(plan.sessions) × ~\(plan.avgMinutes) min")
-                            planStat("Werksets", "\(plan.sets) · \(plan.exercises) oef.")
-                        }
-                        GridRow {
-                            planStat("Gepland volume", plannedAmount(plan.volume))
-                            planStat("Zwaarder", "\(plan.heavier) oefeningen ↑")
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .top)
-                }
-                if let grid = plan.balance, !grid.rows.isEmpty {
-                    WeekBalanceStrip(grid: grid)
-                }
-                ForEach(Array(plan.muscles.enumerated()), id: \.offset) { _, m in
-                    HStack(spacing: 8) {
-                        Text(m.name).font(.caption).lineLimit(1).minimumScaleFactor(0.75).frame(width: 118, alignment: .leading)
-                        ProgressView(value: min(1.0, m.share)).tint(orange)
-                        Text(phoneKg(m.value)).font(.caption.monospacedDigit()).frame(width: 36, alignment: .trailing)
-                    }
-                }
-                ChipFlow(spacing: 8) {
-                    ForEach(snap.sessions) { s in
-                        HStack(spacing: 4) {
-                            if s.done { Image(systemName: "checkmark").font(.caption2) }
-                            Text(s.name).lineLimit(1)
-                            if s.superset { Text("superset").font(.caption2) }
-                        }
-                        .font(.caption)
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background((s.done ? Color.green : Color.white).opacity(0.12), in: Capsule())
-                    }
-                }
-            } else {
-                Text("Er staat nog geen weekplan. Dat maak je op de computer.").foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private func planStat(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-            Text(value).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-    }
-
-    private func plannedAmount(_ n: Int) -> String {
-        guard n >= 10000 else { return "\(phoneInt(n)) kg" }
-        let tonnes = (Double(n) / 1000).formatted(.number.precision(.fractionLength(0...1)))
-        return "\(tonnes) t"
-    }
 }
 
 struct ChipFlow: Layout {
@@ -856,8 +575,8 @@ struct ChipFlow: Layout {
 
 struct WeekBalanceStrip: View {
     var grid: PhoneBalance
-    private let tired = Color(red: 1, green: 0.48, blue: 0.18)
-    private let fresh = Color(red: 0.30, green: 0.76, blue: 0.42)
+    let tired = Color(red: 1, green: 0.48, blue: 0.18)
+    let fresh = Color(red: 0.30, green: 0.76, blue: 0.42)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -1013,45 +732,12 @@ struct WeekBalanceStrip: View {
     }
 }
 
-struct PlanView: View {
-    @EnvironmentObject var phone: PhoneModel
-    @State private var open: String?
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                if let snap = phone.snapshot {
-                    VStack(spacing: 12) {
-                        StaleBanner()
-                        if snap.sessions.isEmpty {
-                            PhoneCard {
-                                Text("Er staat nog geen weekplan. Dat maak je op de computer.")
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        ForEach(snap.sessions) { s in
-                            SessionCard(session: s, expanded: open == s.key) {
-                                open = open == s.key ? nil : s.key
-                            }
-                        }
-                    }
-                    .padding(16)
-                }
-            }
-            .background(PhoneChrome.bg.ignoresSafeArea())
-            .navigationTitle("Plan")
-            .refreshable { await phone.refresh() }
-            .onAppear { if open == nil { open = phone.snapshot?.nextKey } }
-        }
-    }
-}
-
 struct GoalChart: View {
     var line: [PhonePoint]
     var points: [PhonePoint]
     var unit: String
 
-    private let orange = Color(red: 1, green: 0.48, blue: 0.18)
+    let orange = Color(red: 1, green: 0.48, blue: 0.18)
 
     var body: some View {
         Canvas { ctx, size in
@@ -1202,164 +888,12 @@ struct GoalChart: View {
     }
 }
 
-struct ProgressViewScreen: View {
+/// Alle metingen: tegels per meting en de grafiek van de gekozen meting, met periode, activiteiten en trendlijn.
+struct CompositionView: View {
     @EnvironmentObject var phone: PhoneModel
-    @State private var seriesOpen = false
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                if let snap = phone.snapshot {
-                    VStack(spacing: 12) {
-                        StaleBanner()
-                        if let tracks = snap.tracks, !tracks.isEmpty {
-                            ForEach(Array(tracks.enumerated()), id: \.offset) { _, row in
-                                goalTrack(row)
-                            }
-                        }
-                        seriesBlock(snap)
-                    }
-                    .padding(16)
-                }
-            }
-            .background(PhoneChrome.bg.ignoresSafeArea())
-            .navigationTitle("Voortgang")
-            .refreshable { await phone.refresh() }
-        }
-    }
-
-    private func goalTrack(_ row: PhoneTrack) -> some View {
-        PhoneCard {
-            HStack(alignment: .firstTextBaseline) {
-                Text(row.name).font(.headline)
-                Spacer()
-                Text(row.pace)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(paceColor(row.state))
-                    .multilineTextAlignment(.trailing)
-            }
-            if !row.place.isEmpty {
-                Text(row.place).font(.caption).foregroundStyle(.secondary)
-            }
-            HStack(alignment: .top, spacing: 8) {
-                trackStat("Start", row.start, row.unit)
-                trackStat(row.unit.isEmpty ? "Beste tot nu" : "Nu", row.now, row.unit)
-                trackStat("Doel", row.target, row.unit)
-            }
-            if !row.note.isEmpty {
-                Text(row.note).font(.caption2).foregroundStyle(.secondary)
-            }
-            if let line = row.line, line.count >= 2 {
-                GoalChart(line: line, points: row.points ?? [], unit: row.unit)
-                    .frame(height: 168)
-                HStack(spacing: 14) {
-                    if row.unit.isEmpty {
-                        HStack(spacing: 4) {
-                            Circle().fill(Color(red: 1, green: 0.48, blue: 0.18)).frame(width: 7, height: 7)
-                            Text("Krachtindex").font(.caption2).foregroundStyle(.secondary)
-                        }
-                        HStack(spacing: 4) {
-                            Capsule().fill(Color(red: 1, green: 0.48, blue: 0.18)).frame(width: 16, height: 2)
-                            Text("Beste tot nu").font(.caption2).foregroundStyle(.secondary)
-                        }
-                    } else {
-                        HStack(spacing: 4) {
-                            Circle().fill(Color(red: 1, green: 0.48, blue: 0.18)).frame(width: 7, height: 7)
-                            Text(row.name).font(.caption2).foregroundStyle(.secondary)
-                        }
-                    }
-                    HStack(spacing: 4) {
-                        Capsule().stroke(Color.secondary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
-                            .frame(width: 16, height: 2)
-                        Text("Streeflijn").font(.caption2).foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-    }
-
-    private func trackStat(_ label: String, _ value: Double?, _ unit: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            Text(trackValue(value, unit)).font(.title3.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func trackValue(_ n: Double?, _ unit: String) -> String {
-        guard let n, n > 0 else { return "—" }
-        return unit == "kg" ? "\(phoneKg(n)) kg" : phoneKg(n)
-    }
-
-    @ViewBuilder private func seriesBlock(_ snap: PhoneSnapshot) -> some View {
-        if !snap.progress.isEmpty || !snap.records.isEmpty || !snap.recent.isEmpty {
-            DisclosureGroup(isExpanded: $seriesOpen) {
-                VStack(spacing: 12) {
-                    seriesCards(snap)
-                }
-                .padding(.top, 8)
-            } label: {
-                Text("Metingen").font(.headline)
-            }
-            .tint(PhoneChrome.ink)
-            .padding(14)
-            .background(PhoneChrome.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        } else if (snap.tracks ?? []).isEmpty {
-            PhoneCard {
-                Text("Nog te weinig trainingen voor een lijn of een record.")
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    @ViewBuilder private func seriesCards(_ snap: PhoneSnapshot) -> some View {
-        ForEach(Array(snap.progress.enumerated()), id: \.offset) { _, p in
-            PhoneCard {
-                HStack {
-                    Text(p.name).font(.headline)
-                    Spacer()
-                    Text(signedPct(p.delta))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(p.delta < 0 ? Color.orange : Color.green)
-                }
-                Text("\(phoneKg(p.e1rm)) kg 1RM").font(.subheadline).foregroundStyle(.secondary)
-                if p.spark.count > 1 { Sparkline(values: p.spark, unit: "kg") }
-            }
-        }
-        if !snap.records.isEmpty {
-            PhoneCard {
-                Text("Records, 14 dagen").font(.subheadline.weight(.semibold))
-                ForEach(Array(snap.records.enumerated()), id: \.offset) { _, r in
-                    HStack {
-                        Text(r.name).font(.subheadline)
-                        Spacer()
-                        Text("\(phoneKg(r.e1rm)) kg").font(.subheadline.monospacedDigit())
-                    }
-                    Text(r.date).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-        }
-        if !snap.recent.isEmpty {
-            PhoneCard {
-                Text("Laatste trainingen").font(.subheadline.weight(.semibold))
-                ForEach(Array(snap.recent.enumerated()), id: \.offset) { _, w in
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(w.title).font(.subheadline)
-                            Text(w.date).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if let m = w.minutes { Text("\(m) min").font(.subheadline).foregroundStyle(.secondary) }
-                    }
-                }
-            }
-        }
-    }
-}
-
-struct BodyView: View {
-    @EnvironmentObject var phone: PhoneModel
-    @State private var metric = "fat"
+    var start = "fat"
+    @State private var metric = ""
+    init(start: String = "fat") { self.start = start }
     @State private var range = PhonePeriod.remembered(user: PhoneModel.shared.username)
     @State private var showMarks = true
     @State private var showTrend = true
@@ -1367,27 +901,23 @@ struct BodyView: View {
     private let orange = Color(red: 1, green: 0.48, blue: 0.18)
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                if let snap = phone.snapshot {
-                    VStack(alignment: .leading, spacing: 12) {
-                        StaleBanner()
-                        composition(snap.composition)
-                        PhoneCard {
-                            Text("Stappen vandaag").font(.subheadline.weight(.semibold))
-                            Text(stepLine(snap.steps)).font(.title3.monospacedDigit())
-                            ProgressView(value: Double(snap.steps.today ?? 0), total: Double(max(snap.steps.goal, 1)))
-                                .tint(orange)
-                        }
-                    }
-                    .padding(16)
+        ScrollView {
+            if let snap = phone.snapshot {
+                VStack(alignment: .leading, spacing: 12) {
+                    StaleBanner()
+                    composition(snap.composition)
                 }
+                .padding(16)
             }
-            .background(PhoneChrome.bg.ignoresSafeArea())
-            .navigationTitle("Lichaam")
-            .refreshable { await phone.refresh() }
         }
-        .onAppear { restorePeriod() }
+        .background(PhoneChrome.bg.ignoresSafeArea())
+        .navigationTitle("Alle metingen")
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await phone.refresh() }
+        .onAppear {
+            if metric.isEmpty { metric = start }
+            restorePeriod()
+        }
         .onChange(of: phone.username) { _, _ in restorePeriod() }
         .onChange(of: range) { _, next in
             PhonePeriod.remember(next, user: phone.username)
@@ -1532,15 +1062,10 @@ struct BodyView: View {
         }
         .buttonStyle(.plain)
     }
-
-    private func stepLine(_ s: PhoneSteps) -> String {
-        guard let today = s.today else { return "Nog geen stappen · doel \(phoneInt(s.goal))" }
-        return "\(phoneInt(today)) / \(phoneInt(s.goal))"
-    }
 }
 
 // Laatste periode van de lichaamsgrafiek (3 mnd, jaar of alles), per gebruiker op dit toestel.
-private enum PhonePeriod {
+enum PhonePeriod {
     static let allowed = ["3m", "1y", "all"]
 
     static func remembered(user username: String) -> String {
@@ -1568,17 +1093,17 @@ private enum PhonePeriod {
     }
 }
 
-private func filtered(_ points: [PhonePoint], range: String) -> [PhonePoint] {
+func filtered(_ points: [PhonePoint], range: String) -> [PhonePoint] {
     guard let last = points.last?.d, let from = rangeStart(last, range) else { return points }
     return points.filter { $0.d >= from }
 }
 
-private func visibleRange(_ date: String, points: [PhonePoint], range: String) -> Bool {
+func visibleRange(_ date: String, points: [PhonePoint], range: String) -> Bool {
     guard let last = points.last?.d, let first = filtered(points, range: range).first?.d else { return false }
     return date >= first && date <= last
 }
 
-private func rangeStart(_ last: String, _ range: String) -> String? {
+func rangeStart(_ last: String, _ range: String) -> String? {
     let days = range == "3m" ? 91 : range == "1y" ? 365 : 0
     guard days > 0 else { return nil }
     var cal = Calendar(identifier: .gregorian)
@@ -1587,7 +1112,7 @@ private func rangeStart(_ last: String, _ range: String) -> String? {
     return PhoneDates.text(from)
 }
 
-private func trendLine(_ points: [PhonePoint]) -> [PhonePoint] {
+func trendLine(_ points: [PhonePoint]) -> [PhonePoint] {
     guard points.count > 2, let t0 = PhoneDates.day(points[0].d) else { return [] }
     let xs = points.map { (PhoneDates.day($0.d) ?? t0).timeIntervalSince(t0) / 86400 }
     let ys = points.map(\.y)
@@ -1602,7 +1127,7 @@ private func trendLine(_ points: [PhonePoint]) -> [PhonePoint] {
     return [PhonePoint(d: points[0].d, y: at(xs[0])), PhonePoint(d: points[points.count - 1].d, y: at(xs[xs.count - 1]))]
 }
 
-private enum PhoneDates {
+enum PhoneDates {
     static let parser: DateFormatter = {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
@@ -1800,7 +1325,7 @@ struct CompChart: View {
     }
 }
 
-private enum AxisFormat {
+enum AxisFormat {
     static let months = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
 
     static func tick(_ v: Double, decimals: Int, unit: String) -> String {
@@ -1956,76 +1481,10 @@ private enum AxisFormat {
     }
 }
 
-private func colorHex(_ s: String) -> Color {
+func colorHex(_ s: String) -> Color {
     var n: UInt64 = 0
     Scanner(string: s.trimmingCharacters(in: CharacterSet(charactersIn: "#"))).scanHexInt64(&n)
     return Color(red: Double((n >> 16) & 255) / 255, green: Double((n >> 8) & 255) / 255, blue: Double(n & 255) / 255)
-}
-
-struct GoalView: View {
-    @EnvironmentObject var phone: PhoneModel
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                if let snap = phone.snapshot {
-                    VStack(spacing: 12) {
-                        StaleBanner()
-                        if let goal = snap.goal {
-                            PhoneCard {
-                                Text(goal.pace)
-                                    .font(.headline)
-                                    .foregroundStyle(paceColor(goal.paceState))
-                                ForEach(Array(goal.lines.enumerated()), id: \.offset) { _, line in
-                                    Text(line).font(.body)
-                                }
-                            }
-                        } else {
-                            PhoneCard {
-                                Text("Er is nog geen doel. Dat stel je op de computer in, op Doel.")
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        if let food = snap.food {
-                            PhoneCard {
-                                Text("Inname vandaag").font(.subheadline.weight(.semibold))
-                                if let kcal = food.kcal, let target = food.target {
-                                    Text("\(phoneInt(kcal)) / \(phoneInt(target)) kcal").font(.title3.monospacedDigit())
-                                } else if let target = food.target {
-                                    Text("Streef \(phoneInt(target)) kcal").font(.title3.monospacedDigit())
-                                }
-                                if let protein = food.protein, let target = food.proteinTarget {
-                                    Text("\(phoneInt(protein)) / \(phoneInt(target)) g eiwit").foregroundStyle(.secondary)
-                                }
-                                Text(food.line).font(.footnote).foregroundStyle(.secondary)
-                                macroLine(food)
-                            }
-                        }
-                        if snap.week.kcal > 0 {
-                            PhoneCard {
-                                LabeledContent("Verbrand deze week") { Text("\(phoneInt(snap.week.kcal)) kcal") }
-                                LabeledContent("Minuten") { Text("\(phoneInt(snap.week.minutes))") }
-                            }
-                        }
-                    }
-                    .padding(16)
-                }
-            }
-            .background(PhoneChrome.bg.ignoresSafeArea())
-            .navigationTitle("Doel")
-            .refreshable { await phone.refresh() }
-        }
-    }
-
-    @ViewBuilder private func macroLine(_ food: PhoneFood) -> some View {
-        let bits = [
-            food.carbs.map { "koolhydraten \(phoneInt($0)) g" },
-            food.fat.map { "vet \(phoneInt($0)) g" },
-        ].compactMap { $0 }
-        if !bits.isEmpty {
-            Text(bits.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-        }
-    }
 }
 
 struct GuideView: View {
@@ -2111,105 +1570,6 @@ struct GuideWeb: UIViewRepresentable {
     }
 }
 
-struct MoreView: View {
-    @EnvironmentObject var phone: PhoneModel
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    TextField("https://gymcoach.stolding.com", text: $phone.serverURL)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                } header: {
-                    Text("Scherm")
-                } footer: {
-                    Text("Adres voor schema, voortgang, lichaam en doel. Los van het adres voor Apple Health.")
-                }
-                Section {
-                    NavigationLink("Synchroniseren") { SyncSettingsView() }
-                    NavigationLink("Handleiding") { GuideView() }
-                    NavigationLink("Over GymCoach") { AboutView() }
-                }
-                if let version = phone.snapshot?.version, !version.isEmpty {
-                    Section {
-                        LabeledContent("Server", value: version)
-                    }
-                }
-                Section {
-                    Button("Uitloggen", role: .destructive) { Task { await phone.logout() } }
-                } footer: {
-                    Text("Het schema wijzig je op de computer. Hier bekijk je het, ook als de server even niet bereikbaar is.")
-                }
-            }
-            .navigationTitle("Meer")
-            .refreshable { await phone.refresh() }
-        }
-    }
-}
-
-struct MainTabs: View {
-    @State private var tab = 0
-
-    var body: some View {
-        TabView(selection: $tab) {
-            DashboardView(openPlan: { tab = 1 }).tabItem { Label("Overzicht", systemImage: "square.grid.2x2") }.tag(0)
-            PlanView().tabItem { Label("Plan", systemImage: "list.bullet.rectangle") }.tag(1)
-            ProgressViewScreen().tabItem { Label("Voortgang", systemImage: "chart.line.uptrend.xyaxis") }.tag(2)
-            BodyView().tabItem { Label("Lichaam", systemImage: "figure.stand") }.tag(3)
-            GoalView().tabItem { Label("Doel", systemImage: "flag") }.tag(4)
-            MoreView().tabItem { Label("Meer", systemImage: "ellipsis.circle") }.tag(5)
-        }
-    }
-}
-
-struct LoginView: View {
-    @EnvironmentObject var phone: PhoneModel
-    @State private var password = ""
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    HStack { Spacer(); Mark(size: 72); Spacer() }
-                        .listRowBackground(Color.clear)
-                    TextField("https://gymcoach.stolding.com", text: $phone.serverURL)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    TextField("Gebruikersnaam", text: $phone.username)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    SecureField("Wachtwoord", text: $password)
-                        .onSubmit { if password.count >= 8 { Task { await phone.login(password: password) } } }
-                    Button {
-                        Task { await phone.login(password: password) }
-                    } label: {
-                        HStack {
-                            Text("Inloggen")
-                            if phone.busy { Spacer(); ProgressView() }
-                        }
-                    }
-                    .disabled(phone.busy || phone.serverURL.trimmingCharacters(in: .whitespaces).isEmpty || phone.username.isEmpty || password.count < 8)
-                } footer: {
-                    Text("Adres van GymCoach voor dit scherm. Standaard gymcoach.stolding.com. Apple Health heeft een eigen adres. Het wachtwoord wordt niet bewaard.")
-                }
-                if !phone.error.isEmpty {
-                    Section { Text(phone.error).foregroundStyle(.red) }
-                }
-                Section {
-                    NavigationLink("Apple Health") { SyncSettingsView() }
-                    NavigationLink("Over GymCoach") { AboutView() }
-                } footer: {
-                    Text("Apple Health synchroniseert met de koppelsleutel, ook zonder dit scherm.")
-                }
-            }
-            .navigationTitle("GymCoach")
-        }
-    }
-}
-
 struct AboutView: View {
     @EnvironmentObject var phone: PhoneModel
 
@@ -2229,7 +1589,7 @@ struct AboutView: View {
                 LabeledContent("Server", value: phone.snapshot?.version ?? "—")
             }
             Section {
-                Text("Dit is het scherm onderweg: schema, voortgang, lichaam en doel, alleen om te lezen. Wijzigen doe je op de computer. Apple Health blijft synchroniseren met je eigen GymCoach-server.")
+                Text("Je dag bij de training: eten en stappen live uit Apple Health, de training zetten, na afloop het rapport beoordelen en je gewicht invoeren. Het plan en je doelen stel je op de computer in. Apple Health synchroniseert met je eigen GymCoach-server.")
                     .font(.subheadline)
             }
             Section {
@@ -2286,28 +1646,31 @@ struct RootView: View {
                 await phone.refresh()
                 withAnimation(.easeOut(duration: 0.35)) { splash = false }
             }
+            await LiveHealth.shared.refresh()
+            // al ingelogd van een vorige versie: Apple Health nu aan het account koppelen
+            if phone.phase == .ready { await phone.linkHealth() }
         }
     }
 }
 
-private func phoneInt(_ n: Int) -> String { n.formatted(.number.grouping(.automatic)) }
-private func phoneKg(_ n: Double) -> String { n.formatted(.number.precision(.fractionLength(0...1))) }
-private func signedPct(_ n: Double) -> String {
+func phoneInt(_ n: Int) -> String { n.formatted(.number.grouping(.automatic)) }
+func phoneKg(_ n: Double) -> String { n.formatted(.number.precision(.fractionLength(0...1))) }
+func signedPct(_ n: Double) -> String {
     let body = n.formatted(.number.precision(.fractionLength(0...1)))
     return (n > 0 ? "+" : "") + body + "%"
 }
-private func signedKg(_ n: Double) -> String {
+func signedKg(_ n: Double) -> String {
     let body = n.formatted(.number.precision(.fractionLength(0...2)))
     return (n > 0 ? "+" : "") + body
 }
-private func recoveryColor(_ state: String) -> Color {
+func recoveryColor(_ state: String) -> Color {
     switch state {
     case "good": return .green
     case "easy": return .orange
     default: return .yellow
     }
 }
-private func paceColor(_ state: String) -> Color {
+func paceColor(_ state: String) -> Color {
     switch state {
     case "behind": return .orange
     case "ahead", "on": return .green

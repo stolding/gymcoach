@@ -389,7 +389,8 @@ function scoreDetailHtml() {
     return;
   }
   const band = scoreBand(rec.total);
-  el.className = `card score-card ${band ? 'band-' + band : ''}`;
+  el.className = 'card score-card';
+  const bandPill = band ? `<span class="pill ${{ good: 'ok', mid: 'attn', low: 'bad' }[band]}">${esc(t('score.band.' + band))}</span>` : '';
   const delta = view.delta4w;
   const dir = view.trend || 'flat';
   const cats = ['body', 'heart', 'fitness', 'other'].map((id) => {
@@ -410,13 +411,25 @@ function scoreDetailHtml() {
     const dirC = cd == null || Math.abs(cd) < 0.2 ? 'flat' : cd > 0 ? 'up' : 'down';
     return `<div class="score-cat"><div class="row between"><span>${t('score.cat.' + id)}</span><b class="${dirC}">${scoreNum(n)}</b></div><div class="score-bar"><i class="band-${b}" style="width:${Math.max(0, Math.min(100, n * 10))}%"></i></div>${metrics}</div>`;
   }).join('');
-  el.innerHTML = `<div class="row between wrap gap"><div class="eyebrow">${t('score.title')}</div><button type="button" class="btn ghost small" data-score-info aria-label="${esc(t('score.info'))}">i</button></div>
-    ${rec.total == null ? `<p class="muted">${t('score.low')}</p>` : `<div class="score-num">${t('score.per10', { n: scoreNum(rec.total) })}</div>`}
-    ${delta == null ? '' : `<div class="score-delta ${dir}">${t('score.since', { d: (delta > 0 ? '+' : '') + scoreNum(delta), date: scoreWhen(view.since) })}</div>${scoreMovesHtml(view)}`}
-    ${(view.history || []).some((p) => p.total != null) ? '<div class="chart score-line" data-score-chart></div>' : ''}
+  // de vier onderdelen als balken naast het getal (zonder de metingen; die staan ingeklapt)
+  const bars = ['body', 'heart', 'fitness', 'other'].map((id) => {
+    const n = rec.categories?.[id];
+    if (n == null) return '';
+    return `<div class="score-row"><span>${t('score.cat.' + id)}</span><div class="score-bar"><i class="band-${scoreBand(n)}" style="width:${Math.max(0, Math.min(100, n * 10))}%"></i></div><b>${scoreNum(n)}</b></div>`;
+  }).join('');
+  el.innerHTML = `<div class="row between wrap gap"><div class="eyebrow" style="margin:0">${t('score.title')}</div><div class="row gap">${bandPill}<button type="button" class="btn ghost small" data-score-info aria-label="${esc(t('score.info'))}">i</button></div></div>
+    <div class="score-grid">
+      <div class="score-main">
+        ${rec.total == null ? `<p class="muted">${t('score.low')}</p>` : `<div class="score-num">${t('score.per10', { n: scoreNum(rec.total) })}</div>`}
+        ${delta == null ? '' : `<div class="score-delta ${dir}">${t('score.since', { d: (delta > 0 ? '+' : '') + scoreNum(delta), date: scoreWhen(view.since) })}</div>${scoreMovesHtml(view)}`}
+        ${(view.history || []).some((p) => p.total != null) ? '<div class="chart score-line" data-score-chart></div>' : ''}
+        <p class="muted small" style="margin:.3rem 0 0">${t('score.scale')}</p>
+      </div>
+      ${bars ? `<div class="score-side"><p class="eyebrow">${t('score.build')}</p>${bars}</div>` : ''}
+    </div>
     <p class="score-note muted small hidden">${t('score.info')}</p>
     ${rec.normsApproximated ? `<div class="muted small">${t('score.approx')}</div>` : ''}
-    <details id="scoreCats"><summary>${t('score.categories')}</summary><p class="score-window muted small">${t('score.window')}</p><div class="score-cats">${cats}</div></details>`;
+    <details id="scoreCats"><summary>${t('score.perMetric')}</summary><p class="score-window muted small">${t('score.window')}</p><div class="score-cats">${cats}</div></details>`;
 }
 function drawScoreChart(root) {
   const el = root?.querySelector('[data-score-chart]');
@@ -434,7 +447,8 @@ function drawScoreChart(root) {
     }).filter(Boolean);
     return { x: p.date, y: p.total, detail };
   });
-  lineChart(el, [{ cls: 'la', label: t('score.title'), points }], { yLabel: t('score.title') });
+  // vaste schaal 0–10, zodat een kleine schommeling klein blijft
+  lineChart(el, [{ cls: 'la', label: t('score.title'), points }], { yLabel: t('score.title'), yFixed: [0, 10] });
 }
 function bindScore(root) {
   if (!root) return;

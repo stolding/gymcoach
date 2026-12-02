@@ -2,8 +2,11 @@
 // Deel van de app in de browser; public/app.js start alles.
 import { t, t as tx, tmap, localeOf, has, fmtNum, getLang } from '../i18n.js';
 import { askConfirm } from '../dialogs.js';
-import { $, actColor, actLabel, actLine, api, busy, esc, state, toast } from './core.js';
-import { BAND_COLORS, bandOf, lineChart } from './charts.js';
+import { $, actColor, actLabel, actLine, api, busy, esc, fmtDate, state, toast } from './core.js';
+import { goSettings } from './about.js';
+import { drawRecovery } from './review.js';
+import { bandOf, lineChart } from './charts.js';
+import { bandTone, ffmiLevel, groupMetrics } from './body-model.js';
 import { renderHealthScore } from './overview.js';
 import { periodStart, savePeriod } from './stats.js';
 import { ZONE_COLORS, hrRefClient, openDay } from './workouts.js';
@@ -281,13 +284,22 @@ function slopeOf(points) {
 const zoomWhen = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(localeOf(), { day: 'numeric', month: 'short', year: '2-digit' });
 
 // Lichaamssamenstelling: gewicht, vet, spiermassa met richtwaarden.
+// Klein verloop onder een grote tegel (laatste 12 metingen).
+function sparkline(vals) {
+  if (vals.length < 2) return '';
+  const lo = Math.min(...vals), hi = Math.max(...vals), w = 200, h = 36;
+  const pts = vals.map((v, i) => `${Math.round((i * w) / (vals.length - 1))},${Math.round(h - 3 - ((v - lo) / (hi - lo || 1)) * (h - 6))}`).join(' ');
+  return `<svg class="ct-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--data)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
 function renderComposition() {
   const log = withBmi(withWatch(state.bodyLog));
   const avail = COMP.filter(([k]) => log.some((b) => b[k] != null));
   const card = $('#compCard');
   if (!avail.length) { card.innerHTML = '<h2>' + t('app.lichaamssamenstelling') + '</h2><div class="empty">' + t('app.nogGeenMetingenKoppel') + '</div>'; $('#segCard').classList.add('hidden'); return; }
   if (!avail.some(([k]) => k === compMetric)) compMetric = avail[0][0];
-  const tiles = avail.map(([k, label, unit, good]) => {
+  // Eén tegel per meting. De status (Goed / Let op / Aandacht) komt uit dezelfde banden als de grafiek.
+  const tile = ([k, label, unit, good], big) => {
     const cur = lastWith(log, k);
     const old = lastWith(log, k, daysBefore(cur.date, 30)) || log.find((b) => b[k] != null);
     const places = k === 'ecwTbw' ? 3 : 1;
@@ -296,18 +308,28 @@ function renderComposition() {
     const quiet = k === 'ecwTbw' && d != null && Math.abs(d) < 0.005;
     const cls = d == null || d === 0 || !good || quiet ? 'muted' : (d > 0) === (good === 'up') ? 'up' : 'down';
     const num = (v) => k === 'ecwTbw' ? v.toLocaleString(localeOf(), { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : v;
-    const zc = BAND_COLORS[bandOf(healthBands(k)?.bands, cur[k])];
+    const band = bandOf(healthBands(k)?.bands, cur[k]);
+    const tone = bandTone(band);
+    const pillTxt = tone === 'level' ? t('ui.ffmi.short.' + ffmiLevel(band)) : tone ? t('body.pill.' + tone) : '';
+    const pill = pillTxt ? `<span class="pill ${tone === 'level' ? '' : tone}">${esc(pillTxt)}</span>` : '';
     const infoOf = { ffmi: ['ui.ffmi.info'], vo2max: ['ui.vo2.info'], pwv: ['ui.pwv.info'], ecwTbw: ['ui.ecw.info'] };
     const hasInfo = k in infoOf;
     const infoLabel = hasInfo ? t(infoOf[k][0]) : '';
     const info = hasInfo ? `<button type="button" class="info-i" data-metric-info="${k}" aria-label="${esc(infoLabel)}"><span aria-hidden="true">i</span></button>` : '';
-    const open = hasInfo ? '<div' : '<button';
+    const open = hasInfo ? '<div' : '<button type="button"';
     const close = hasInfo ? '</div>' : '</button>';
     const role = hasInfo ? ' role="button" tabindex="0"' : '';
-    return `${open} class="ctile zoned ${k === compMetric ? 'on' : ''}" data-k="${k}"${role}${zoneStyle(zc)}>
-      ${info}<div class="eyebrow">${label}</div><div class="mid">${num(cur[k])}<small> ${unit}</small></div>
-      <div class="small ${cls}">${d == null ? '—' : `${d > 0 ? '+' : ''}${num(d)} ${unit}`} <span class="muted">${old && old !== cur ? t('app.sinds', { a: esc(old.date.slice(5)) }) : ''}</span></div>${close}`;
-  }).join('');
+    const spark = big ? sparkline(log.filter((b) => b[k] != null).slice(-12).map((b) => b[k])) : '';
+    return `${open} class="ctile ${big ? 'big' : ''} ${k === compMetric ? 'on' : ''}" data-k="${k}"${role} aria-pressed="${k === compMetric}">
+      <div class="ct-head"><span class="eyebrow">${label}</span>${info}</div><div class="ct-val"><span class="mid">${num(cur[k])}<small> ${unit}</small></span>${pill}</div>
+      <div class="small ${cls}">${d == null ? '—' : `${d > 0 ? '+' : ''}${num(d)} ${unit}`} <span class="muted">${old && old !== cur ? t('app.sinds', { a: esc(old.date.slice(5)) }) : ''}</span></div>${spark}${close}`;
+  };
+  const byKey = new Map(avail.map((c) => [c[0], c]));
+  const tiles = groupMetrics(avail.map(([k]) => k)).map((g) => `<section class="cgroup" aria-label="${esc(t('body.group.' + g.id))}">
+      <p class="eyebrow cg-title">${esc(t('body.group.' + g.id))}</p>
+      ${g.big.length ? `<div class="ctiles big">${g.big.map((k) => tile(byKey.get(k), true)).join('')}</div>` : ''}
+      ${g.small.length ? `<div class="ctiles">${g.small.map((k) => tile(byKey.get(k), false)).join('')}</div>` : ''}
+    </section>`).join('');
   const [, mLabel, mUnit, mGood] = COMP.find(([k]) => k === compMetric);
   const ptsAll = log.filter((b) => b[compMetric] != null).map((b) => ({ x: b.date, y: b[compMetric] }));
   const from = rangeStart(ptsAll[ptsAll.length - 1]?.x, bodyCompRange);
@@ -326,8 +348,9 @@ function renderComposition() {
     trendTxt = `${t('app.trendChart', { a: esc(tr.to.slice(5)) })} <b class="${cls}">${tr.slope >= 0 ? '+' : ''}${slopeTxt} ${compMetric === 'fat' ? t('app.puntWeek') : mUnit ? esc(mUnit) + t('app.week4') : t('app.perWeek')}</b>`;
     if (compMetric === 'kg') trendTxt += ` (${tr.pct.toFixed(2)}%)${state.settings.goal !== 'spieropbouw' ? ' <span class="muted">' + t('app.richtwaardeBijAfvallenCa') + '</span>' : ''}`;
   }
-  card.innerHTML = `<div class="row between wrap gap"><h2>${t('app.lichaamssamenstelling')}</h2><span class="muted">${t('app.laatsteMeting', { a: esc(lastWith(log, 'kg')?.date || '') })}</span></div>
-    <div class="ctiles">${tiles}</div>
+  card.innerHTML = `<div class="row between wrap gap"><h2>${t('app.lichaamssamenstelling')}</h2><span class="muted">${t('body.vs30')}</span></div>
+    <div class="cgroups">${tiles}</div>
+    <p class="muted small cg-hint">${t('body.pickHint')}</p>
     <div class="row between wrap gap" style="margin-top:1rem"><div class="eyebrow" style="margin:0">${t('app.overTijd', { mLabel, a: mUnit ? ` (${mUnit})` : '' })}</div><div class="row gap wrap"><span class="small">${trendTxt}</span>${rangeChips('compRange', bodyCompRange)}${compZoom ? `<button type="button" class="chip on" id="zoomReset" title="${t('app.zoomReset')}">${esc(zoomWhen(compZoom.from))} – ${esc(zoomWhen(compZoom.to))}</button>` : ''}<button class="chip ${compTrain ? 'on' : ''}" id="trainToggle" aria-pressed="${compTrain}" title="${t('app.toonDeDagenWaarop')}"><span class="dot tm"></span> ${t('app.activiteiten')}</button><button class="chip ${compTrend ? 'on' : ''}" id="trendToggle" aria-pressed="${compTrend}" title="${t('app.trendWhole')}"><span class="dot b"></span> ${t('app.trendlijn')}</button></div></div>
     <div id="chartComp" class="chart tall" title="${esc(t('app.zoomHint'))}"></div>`;
   const series = [{ cls: 'la', label: mLabel, unit: mUnit, points: shown }];
@@ -530,16 +553,22 @@ function renderSegments() {
 }
 
 // ---------- lichaam ----------
+// Withings als kopregel onder de titel: status, laatste meting en de knoppen.
 function renderWithings() {
   const w = state.withings || {};
-  $('#withingsCard').innerHTML = `<div class="row between wrap gap">
-    <div><div class="eyebrow">${t('app.withingsWeegschaal')}</div>
-      <div>${w.connected ? `<span class="badge ok">${t('app.gekoppeld')}</span> <span class="muted">${t('app.laatstOpgehaald', { a: w.lastSync ? new Date(w.lastSync).toLocaleString(localeOf(), { dateStyle: 'short', timeStyle: 'short' }) : t('app.nogNiet') })}</span>` : '<span class="muted">' + t('app.nietGekoppeldKoppelenDoe') + '</span>'}
-      ${w.lastError ? `<div class="down small">${esc(w.lastError)}</div>` : ''}</div></div>
+  const last = lastWith(withBmi(state.bodyLog || []), 'kg')?.date;
+  const when = w.lastSync ? new Date(w.lastSync).toLocaleString(localeOf(), { dateStyle: 'short', timeStyle: 'short' }) : t('app.nogNiet');
+  $('#withingsCard').innerHTML = `<div class="wh-line">
+      ${w.connected
+        ? `<span class="wh-dot ok" aria-hidden="true"></span><span>${t('body.wh.on')}</span><span class="muted">· ${t('app.laatstOpgehaald', { a: esc(when) })}${last ? ` · ${t('body.wh.last', { date: esc(fmtDate(last)) })}` : ''}</span>`
+        : `<span class="wh-dot" aria-hidden="true"></span><span class="muted">${t('body.wh.off')}${last ? ` · ${t('body.wh.last', { date: esc(fmtDate(last)) })}` : ''}</span>`}
+      ${w.lastError ? `<span class="down small">${esc(w.lastError)}</span>` : ''}
+    </div>
     <div class="row gap wrap">
-      ${w.connected ? `<button class="btn" id="wSync">${t('app.nuOphalen')}</button><button class="btn ghost" id="wSyncFull" title="${esc(t('app.withingsHistorieOpnieuwTitle'))}">${t('app.withingsHistorieOpnieuw')}</button>` : ''}
-      <button class="btn accent" id="bwAdd">${t('app.metingToevoegen')}</button>
-    </div></div>`;
+      ${w.connected ? `<button type="button" class="btn" id="wSync">${t('app.nuOphalen')}</button><button type="button" class="btn ghost" id="wSyncFull" title="${esc(t('app.withingsHistorieOpnieuwTitle'))}">${t('app.withingsHistorieOpnieuw')}</button>` : `<button type="button" class="btn" id="wLink">${t('body.wh.link')}</button>`}
+      <button type="button" class="btn" id="bwAdd">${t('app.metingToevoegen')}</button>
+    </div>`;
+  $('#wLink')?.addEventListener('click', () => goSettings('withings'));
   const pullWithings = (full) => async () => {
     if (full) toast(t('app.withingsHistorieBezig'));
     const r = await api('POST', '/api/withings/sync' + (full ? '?full=1' : ''));
@@ -578,10 +607,18 @@ function openAddMeasurement() {
 }
 
 // Tabblad Lichaam.
+// Herstel: eigen vaste periode van 8 weken, opgehaald als je het tabblad opent.
+let bodyRecovery = null;
+export async function loadBodyRecovery() {
+  try { bodyRecovery = await api('GET', '/api/analysis?days=56'); } catch { bodyRecovery = null; }
+  $('#recoveryCard')?.classList.toggle('hidden', !bodyRecovery?.recovery);
+  if ($('#tab-body').classList.contains('active')) drawRecovery(bodyRecovery);
+}
 export function renderBody() {
   renderWithings();
   renderHealthScore();
   renderComposition();
+  if (bodyRecovery) drawRecovery(bodyRecovery);
   const log = state.bodyLog;
   $('#bwCount').textContent = `(${log.length})`;
   $('#bwList').innerHTML = log.length ? `<div class="tablewrap"><table><thead><tr><th>${t('app.datum')}</th><th class="num">kg</th><th class="num">${t('app.vet3')}</th><th class="num">${t('app.spier')}</th><th>${t('app.bron')}</th><th></th></tr></thead><tbody>${log.slice().reverse().map((b) => `<tr><td>${esc(b.date)}</td><td class="num">${b.kg ?? '—'}</td><td class="num">${b.fat ?? '—'}</td><td class="num">${b.muscle ?? '—'}</td><td class="muted">${b.source === 'withings' ? t('ui.settings.withings') : 'handmatig'}</td><td style="text-align:right"><button class="btn small ghost" data-del="${esc(b.date)}">${t('app.verwijder')}</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">' + t('app.nogGeenMetingen2') + '</div>';

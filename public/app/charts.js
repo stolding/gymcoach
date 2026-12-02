@@ -4,7 +4,7 @@ import { t } from '../i18n.js';
 import { axisUnit, esc, fmtDate, fmtTick } from './core.js';
 
 // Lijngrafiek (SVG) met een of meer reeksen, as-labels en tooltip.
-export function lineChart(el, series, { yLabel = '', fromZero = false, yUnit, marks = [], onPick, bands = null, shades = null, tipNote = null, zoneColor = null, spanDates = false, ySpan = null, onZoom = null } = {}) {
+export function lineChart(el, series, { yLabel = '', fromZero = false, yUnit, marks = [], onPick, bands = null, shades = null, tipNote = null, zoneColor = null, spanDates = false, ySpan = null, onZoom = null, yFixed = null } = {}) {
   const pts = series.flatMap((s) => s.points);
   if (pts.length < 1) { el.innerHTML = '<div class="empty">' + t('app.nogGeenData') + '</div>'; return; }
   // eenheid op de y-as: expliciet, of de gemeenschappelijke eenheid van alle reeksen
@@ -40,6 +40,8 @@ export function lineChart(el, series, { yLabel = '', fromZero = false, yUnit, ma
   }
   const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
   if (fromZero) { lo = 0; hi = Math.max(hi, 2); }
+  // vaste as (zoals de gezondheidsscore 0–10), zonder extra ruimte
+  if (Array.isArray(yFixed) && yFixed.length === 2) { lo = Math.min(yFixed[0], lo + pad); hi = Math.max(yFixed[1], hi - pad); }
   // datums op een echte tijdas (gaten in de metingen blijven zichtbaar); anders gelijk verdeeld
   const isDate = xs.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x));
   const tOf = (x) => new Date(x + 'T12:00:00').getTime();
@@ -47,7 +49,7 @@ export function lineChart(el, series, { yLabel = '', fromZero = false, yUnit, ma
   const X = (x) => L + (xs.length === 1 ? (W - L - R) / 2 : (isDate ? (tOf(x) - t0) / (t1 - t0) : xs.indexOf(x) / (xs.length - 1)) * (W - L - R));
   const Y = (y) => T + (1 - (y - lo) / (hi - lo)) * (H - T - B);
   let g = '';
-  const dec = hi - lo < 1 ? 2 : hi - lo < 10 ? 1 : 0;
+  const dec = yFixed ? (Number.isInteger((hi - lo) / 4) ? 0 : 1) : hi - lo < 1 ? 2 : hi - lo < 10 ? 1 : 0;
   L = Math.max(40, Math.max(fmtTick(lo, dec, unit).length, fmtTick(hi, dec, unit).length) * 6.4 + 12);
   // richtwaarden als lichte achtergrondbanden (alleen het deel binnen het zichtbare bereik)
   for (const b of bands || []) {

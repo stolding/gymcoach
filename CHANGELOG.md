@@ -5,6 +5,13 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.55.0 — 2 december 2026
+- Tabblad Lichaam heet nu ook zo bovenaan. Withings staat als kopregel onder de titel: gekoppeld of niet, de laatste meting, en Nu ophalen, Meting toevoegen of Withings koppelen.
+- Gezondheidsscore compacter: het getal met een label (Goed, Redelijk, Aandacht) in plaats van een gekleurde rand, de vier onderdelen als balken ernaast, de grafiek op een vaste schaal van 0 tot 10. De metingen staan ingeklapt onder Per meting.
+- Samenstelling in drie groepen: samenstelling (gewicht, vet% en spiermassa groot, met verloop), hart en vaten, conditie en overig. Elke meting heeft een label Goed, Let op of Aandacht in plaats van een gekleurde rand. Klik op een meting voor de grafiek, zoals eerder.
+- Herstel (rusthartslag en HRV tegen je trainingsminuten) staat nu bij Lichaam, steeds over de laatste 8 weken.
+- Instellingen: "Lichaam en doelen" heet Profiel. Het geboortejaar is weg; de leeftijd komt uit de geboortedatum. De tekst bij de stappen zegt nu dat je het doel bij Doel instelt.
+
 ## 2.54.0 — 2 december 2026
 - Nieuw tabblad Doel. Bovenaan de stand per doel: gewicht, spiermassa, kracht per spiergroep, stappen (gemiddelde van 28 dagen) en elke activiteit deze week, met een balk naar het einddoel en Op schema, Let op of Gehaald.
 - Kaart Vandaag eten: wat je nog kunt eten en het eiwit tegenover wat je al at. De berekening staat achter "Hoe is dit berekend?".

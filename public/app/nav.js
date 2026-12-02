@@ -4,7 +4,7 @@ import { t } from '../i18n.js';
 import { $, THEMES, applyTheme, assignTheme, state, theme, toast } from './core.js';
 import { renderHome } from './overview.js';
 import { loadHealth, loadStats, progSec, redrawProgress, renderProgress, showProgSec } from './stats.js';
-import { renderBody } from './body.js';
+import { loadBodyRecovery, renderBody } from './body.js';
 import { drawGoalCharts, loadGoal } from './goal.js';
 import { loadAccount, loadUsers } from './settings.js';
 import { loadAnalysis, renderBigCal } from './review.js';
@@ -24,6 +24,6 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   if (b.dataset.tab === 'home') renderHome();
   if (b.dataset.tab === 'stats') { showProgSec(progSec, false); loadStats(); loadAnalysis(); renderBigCal(); renderProgress(); }
   if (b.dataset.tab === 'settings') { loadAccount(); loadHealth(); if (state?.me?.role === 'admin') loadUsers(); }
-  if (b.dataset.tab === 'body') renderBody();
+  if (b.dataset.tab === 'body') { renderBody(); loadBodyRecovery(); }
   if (b.dataset.tab === 'goal') loadGoal();
 }));

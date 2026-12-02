@@ -32,18 +32,6 @@ export function renderAnalysis() {
   const best = (() => { let b = null; a.heat.grid.forEach((row, r) => row.forEach((c, i) => { if (!b || val(c) > b.v) b = { v: val(c), d: a.heat.days[r], t: a.heat.blocks[i] }; })); return b; })();
   $('#heatNote').innerHTML = tot ? `${t('app.meestalOp')} <b>${best.d} ${best.t}</b> ${t('app.uur', { a: a.heat.gymUntimed ? t('app.trainingZonderBekendTijdstip', { n: a.heat.gymUntimed }) : '' })}` : t('app.nogGeenTrainingenMet2');
 
-  // 10. herstel
-  const rc = a.recovery;
-  comboChart($('#chartRecovery'), { x: rc.load.map((p) => p.x), stacks: [{ label: t('ui.settings.training'), color: 'var(--a)', values: rc.load.map((p) => p.y) }], barUnit: 'min', line: rc.rest.length ? { label: t('app.rusthartslag'), unit: 'bpm', color: 'var(--warn)', points: rc.rest } : null, label: t('app.trainingsbelastingEnHartslagIn') });
-  const sig = tmap({ normaal: ['up', '§app.sig.normaal'], 'let op': ['', '§app.sig.let_op'], hoog: ['down', '§app.sig.hoog'] });
-  $('#recoveryNote').innerHTML = rc.source
-    ? `<p class="small" style="margin:.4rem 0 0">${t('app.rusthartslagLaatste7Dagen')} <b>${n1nl(rc.recent ?? 0)}</b> ${t('app.bpmDe4Weken')} <b>${n1nl(rc.base ?? 0)}</b>.${rc.signal ? ` <span class="${sig[rc.signal][0]}">${sig[rc.signal][1]}</span>` : ''}</p><p class="muted small" style="margin:.2rem 0 0">${t('app.bronEenStijgingVan', { a: esc(rc.source) })}</p>`
-    : '<p class="muted small">' + t('app.nogGeenHartslagIn') + '</p>';
-  // herstelscore (alle signalen samen) en cardio vlak voor krachttraining in deze periode
-  const rs = a.recoveryScore, cb = a.cardioBefore;
-  $('#recoveryNote').insertAdjacentHTML('beforeend', (rs ? `<p class="small" style="margin:.5rem 0 0"><b>${t('sig.title')}: ${esc(SIG_STATE[rs.state])}</b></p><ul class="sig-list small">${rs.signals.map(sigLine).join('')}</ul>` : '')
-    + (cb?.count ? `<p class="small" style="margin:.3rem 0 0">${t('sig.cardioStats', { n: cb.count, total: cb.total })}${cb.doneWithout != null ? ' ' + t('sig.cardioDone', { a: cb.doneWith, b: cb.doneWithout }) : ''} <a href="#" data-explain="signalen">${t('sig.why')}</a></p>` : ''));
-
   // 7. records
   const byMonth = {};
   for (const r of a.records) byMonth[r.date.slice(0, 7)] = (byMonth[r.date.slice(0, 7)] || 0) + 1;
@@ -96,6 +84,21 @@ function calData() {
   for (const a of state.activities || []) (days[a.date] ||= { gym: [], acts: [] }).acts.push(a);
   return days;
 }
+// Herstel: rusthartslag tegen trainingsminuten, met de herstelscore (op Lichaam, vaste periode van 8 weken).
+export function drawRecovery(a) {
+  if (!a?.recovery || !$('#chartRecovery')) return;
+  const rc = a.recovery;
+  comboChart($('#chartRecovery'), { x: rc.load.map((p) => p.x), stacks: [{ label: t('ui.settings.training'), color: 'var(--a)', values: rc.load.map((p) => p.y) }], barUnit: 'min', line: rc.rest.length ? { label: t('app.rusthartslag'), unit: 'bpm', color: 'var(--warn)', points: rc.rest } : null, label: t('app.trainingsbelastingEnHartslagIn') });
+  const sig = tmap({ normaal: ['up', '§app.sig.normaal'], 'let op': ['', '§app.sig.let_op'], hoog: ['down', '§app.sig.hoog'] });
+  $('#recoveryNote').innerHTML = rc.source
+    ? `<p class="small" style="margin:.4rem 0 0">${t('app.rusthartslagLaatste7Dagen')} <b>${n1nl(rc.recent ?? 0)}</b> ${t('app.bpmDe4Weken')} <b>${n1nl(rc.base ?? 0)}</b>.${rc.signal ? ` <span class="${sig[rc.signal][0]}">${sig[rc.signal][1]}</span>` : ''}</p><p class="muted small" style="margin:.2rem 0 0">${t('app.bronEenStijgingVan', { a: esc(rc.source) })}</p>`
+    : '<p class="muted small">' + t('app.nogGeenHartslagIn') + '</p>';
+  // herstelscore (alle signalen samen) en cardio vlak voor krachttraining in deze periode
+  const rs = a.recoveryScore, cb = a.cardioBefore;
+  $('#recoveryNote').insertAdjacentHTML('beforeend', (rs ? `<p class="small" style="margin:.5rem 0 0"><b>${t('sig.title')}: ${esc(SIG_STATE[rs.state])}</b></p><ul class="sig-list small">${rs.signals.map(sigLine).join('')}</ul>` : '')
+    + (cb?.count ? `<p class="small" style="margin:.3rem 0 0">${t('sig.cardioStats', { n: cb.count, total: cb.total })}${cb.doneWithout != null ? ' ' + t('sig.cardioDone', { a: cb.doneWith, b: cb.doneWithout }) : ''} <a href="#" data-explain="signalen">${t('sig.why')}</a></p>` : ''));
+}
+
 // Calorieën en gewicht (op Doel, met een eigen vaste periode van 12 weken).
 export function drawEnergy(en) {
   if (!en || !$('#chartEnergy')) return;

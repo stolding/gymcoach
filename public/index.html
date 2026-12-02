@@ -221,15 +221,9 @@
           <div><h2 data-i18n="ui.stats.stappenPerDag">Stappen per dag</h2><div id="chartSteps" class="chart"></div><p class="muted small" id="stepsNote" style="margin:.3rem 0 0"></p></div>
         </div>
       </div>
-      <div class="grid2">
-        <div class="card"><div class="row between wrap gap"><h2 data-i18n="ui.analysis.wanneerTrainJe">Wanneer train je?</h2>
-          <label class="small inline-check"><input type="checkbox" id="heatActs" checked> <span data-i18n="ui.analysis.wandelenEnFietsenMeetellen">wandelen en fietsen meetellen</span></label></div>
-          <div id="heatmap"></div><p class="muted small" id="heatNote" style="margin:.4rem 0 0"></p></div>
-        <div class="card"><h2 data-i18n="ui.analysis.herstel">Herstel</h2>
-          <div id="chartRecovery" class="chart"></div>
-          <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.trainingMinutes">Trainingsminuten per week</span></span><span class="lg"><i style="background:var(--warn);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.restHr">Hartslag in rust</span></span></div>
-          <div id="recoveryNote"></div></div>
-      </div>
+      <div class="card"><div class="row between wrap gap"><h2 data-i18n="ui.analysis.wanneerTrainJe">Wanneer train je?</h2>
+        <label class="small inline-check"><input type="checkbox" id="heatActs" checked> <span data-i18n="ui.analysis.wandelenEnFietsenMeetellen">wandelen en fietsen meetellen</span></label></div>
+        <div id="heatmap"></div><p class="muted small" id="heatNote" style="margin:.4rem 0 0"></p></div>
     </div>
   </section>
 
@@ -322,11 +316,15 @@
   </section>
 
   <section id="tab-body" class="panel">
-    <h1 data-i18n="ui.body.lichaamsgewicht">Lichaamsgewicht</h1>
-    <div class="card withings" id="withingsCard"></div>
+    <h1 data-i18n="body.title">Lichaam</h1>
+    <div class="wh-bar" id="withingsCard"></div>
     <article class="card hidden" id="scoreCard"></article>
     <div class="card" id="compCard"></div>
     <div class="card hidden" id="segCard"></div>
+    <div class="card hidden" id="recoveryCard"><div class="row between wrap gap"><h2 data-i18n="ui.analysis.herstel">Herstel</h2><span class="muted small" data-i18n="body.rec8">Laatste 8 weken</span></div>
+      <div id="chartRecovery" class="chart"></div>
+      <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.trainingMinutes">Trainingsminuten per week</span></span><span class="lg"><i style="background:var(--warn);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.restHr">Hartslag in rust</span></span></div>
+      <div id="recoveryNote"></div></div>
     <details class="card collapse"><summary><span data-i18n="ui.body.alleMetingen">Alle metingen</span> <span class="muted" id="bwCount"></span></summary><div id="bwList" style="margin-top:.6rem"></div></details>
   </section>
 
@@ -336,7 +334,7 @@
       <nav class="set-nav" id="setNav" aria-label="Onderdelen van de instellingen" data-i18n-aria-label="ui.settings.onderdelenVanDeInstellingen">
         <button type="button" data-pane="account" data-i18n="ui.settings.speedianceAccount">Speediance-account</button>
         <button type="button" data-pane="training" data-i18n="ui.settings.training">Training</button>
-        <button type="button" data-pane="body" data-i18n="ui.settings.lichaamEnDoelen">Lichaam en doelen</button>
+        <button type="button" data-pane="body" data-i18n="ui.settings.lichaamEnDoelen">Profiel</button>
         <button type="button" data-pane="health" data-i18n="ui.settings.appleHealth">Apple Health</button>
         <button type="button" data-pane="withings" data-i18n="ui.settings.withings">Withings</button>
         <button type="button" data-pane="mail" data-i18n="ui.settings.eMail">E-mail</button>
@@ -425,14 +423,13 @@
       <div class="savebar"><button class="btn accent" data-i18n="ed.save">Opslaan</button></div>
       </div>
       <div class="card set-pane" data-pane="body">
-        <h2 data-i18n="ui.settings.lichaamEnDoelen">Lichaam en doelen</h2>
+        <h2 data-i18n="ui.settings.lichaamEnDoelen">Profiel</h2>
         <p class="muted" style="margin-top:-.4rem" data-i18n-html="ui.setBody.voorDeRichtwaardenIn">Voor de richtwaarden in de grafieken, BMI, hartslagzones, rust en volume in je plan. <a href="#" data-explain="persoonlijk">Waarom?</a></p>
         <div class="fgrid">
         <label><span data-i18n="ui.setBody.geslacht">Geslacht</span> <select name="sex"><option value="" data-i18n="ui.setBody.zegIkLieverNiet">Zeg ik liever niet</option><option value="m" data-i18n="ui.setBody.man">Man</option><option value="v" data-i18n="ui.setBody.vrouw">Vrouw</option><option value="x" data-i18n="ui.setBody.nonBinair">Non-binair</option><option value="o" data-i18n="ui.setBody.anders">Anders</option></select></label>
-        <label><span data-i18n="ui.setBody.geboortejaar">Geboortejaar</span> <input type="number" name="birthYear" min="1920" max="2016" placeholder="bijv. 1970" data-i18n-placeholder="ui.setBody.bijv1970"></label>
         <label><span data-i18n="ui.setBody.geboortedatum">Geboortedatum</span> <input type="date" name="birthDate" min="1920-01-01" max="2016-12-31">
-          <span class="muted" data-i18n="ui.setBody.geboortedatumHint">Voor de leeftijd op elke meetdag in de gezondheidsstatus. Het geboortejaar blijft de grafieken en zones sturen.</span></label>
-        <label><span data-i18n="ui.setBody.maximaleHartslagBpm">Maximale hartslag (bpm)</span> <input type="number" name="hrMax" min="120" max="230" placeholder="leeg = schatten uit geboortejaar" data-i18n-placeholder="ui.setBody.leegSchattenUitGeboortejaar">
+          <span class="muted" data-i18n="ui.setBody.geboortedatumHint2">Voor je leeftijd: de richtwaarden, hartslagzones en de gezondheidsscore.</span></label>
+        <label><span data-i18n="ui.setBody.maximaleHartslagBpm">Maximale hartslag (bpm)</span> <input type="number" name="hrMax" min="120" max="230" placeholder="leeg = schatten uit je leeftijd" data-i18n-placeholder="ui.setBody.leegSchattenUitLeeftijd">
           <span class="muted" data-i18n="ui.setBody.voorDeHartslagzonesWeet">Voor de hartslagzones. Weet je hem uit een test, vul hem dan in.</span></label>
       <label id="bandSexWrap"><span data-i18n="ui.setBody.richtwaardenEnBerekeningen">Richtwaarden en berekeningen</span> <select name="bandSex"><option value="" data-i18n="ui.setBody.algemeenGeenTabel">Algemeen (geen tabel)</option><option value="m" data-i18n="ui.setBody.tabelVoorMannen">Tabel voor mannen</option><option value="v" data-i18n="ui.setBody.tabelVoorVrouwen">Tabel voor vrouwen</option></select>
           <span class="muted" data-i18n="ui.setBody.onderzoekstabellenVetFfmiMaximale">Onderzoekstabellen (vet%, FFMI, maximale hartslag, rust en volume) bestaan alleen per man/vrouw; kies wat het best bij je lichaam past.</span></label>

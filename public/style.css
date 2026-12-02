@@ -1293,6 +1293,56 @@ button.badge { cursor: pointer; font: inherit; font-size: var(--fs-xs); backgrou
 .health-table td.ht-flat { color: var(--muted); }
 .health-table .ht-arrow { font-variant-emoji: text; font-style: normal; }
 
+/* Overzicht (2.50): kaart Vandaag, tegels van deze week en de lege gezondheidsstatus als één regel. */
+.hello h1 { font-size: var(--fs-xl); letter-spacing: -.02em; margin-top: .15rem; }
+.tip { background: var(--surface); border: 0; border-radius: 999px; padding: .55rem 1rem; color: var(--ink); }
+.today { background: var(--surface-2); padding: 1.75rem; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.75rem; }
+.td-main { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.td-title { margin: 0; font-size: var(--fs-xxl); font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
+.td-meta { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; color: var(--muted); align-items: center; }
+.td-advice { margin: 0; color: var(--muted); }
+.td-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.td-chips li { font-size: var(--fs-s); padding: .35rem .75rem; border-radius: 999px; background: var(--surface-3); }
+.td-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
+.td-actions .btn { min-height: 44px; padding: .55rem 1.1rem; }
+.td-side { display: flex; flex-direction: column; gap: 1.1rem; border-left: 1px solid var(--line); padding-left: 1.75rem; min-width: 0; }
+.td-week { display: flex; align-items: center; gap: 1rem; }
+.td-ring { width: 104px; flex: none; }
+.td-ring .ring { width: 104px; height: 104px; }
+.td-streak { margin: .25rem 0 0; color: var(--muted); font-size: var(--fs-s); }
+.td-streak b { color: var(--ink); }
+.td-rec .eyebrow, .td-tired .eyebrow, .td-week .eyebrow { margin: 0; }
+.td-state { margin: .2rem 0 .25rem; font-size: var(--fs-l); font-weight: 700; }
+.td-state.sig-good { color: var(--ok); } .td-state.sig-watch { color: var(--attn); } .td-state.sig-easy { color: var(--warn); }
+.td-rec .sig-list { margin: .2rem 0; }
+.td-rec p { margin: .2rem 0 .4rem; }
+.td-tired { display: flex; flex-direction: column; gap: .35rem; }
+.td-tired p { margin: 0; }
+.td-mus { display: grid; grid-template-columns: minmax(0, 7.5rem) 1fr auto; align-items: center; gap: .6rem; font: inherit; font-size: var(--fs-s); color: var(--ink); background: none; border: 0; padding: .3rem .35rem; margin: 0 -.35rem; border-radius: var(--r-s); cursor: pointer; text-align: left; }
+.td-mus:hover { background: var(--surface-3); }
+.td-mus > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-bar { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.td-bar i { display: block; height: 100%; border-radius: 3px; }
+.tiles4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.tile2 { margin-top: 0; display: flex; flex-direction: column; gap: .3rem; }
+.tile2 .eyebrow { margin: 0; }
+.tl-big { margin: .15rem 0 0; font-size: var(--fs-xl); font-weight: 750; letter-spacing: -.01em; line-height: 1.15; }
+.tl-big small { font-size: var(--fs-s); font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.tl-none { font-size: var(--fs-s); font-weight: 500; }
+.tl-sub { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: var(--fs-s); margin-top: auto; }
+.tl-spark { width: 96px; height: 28px; flex: none; }
+.tl-spark polyline { fill: none; stroke: var(--data); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tl-link { font-size: var(--fs-s); }
+#healthStatusCard.status-line { background: var(--bg); border: 1px dashed var(--line-strong); padding: .75rem 1.1rem; }
+#healthStatusCard.status-line > p { display: none; }
+#healthStatusCard.status-line .btn.accent { background: var(--surface-3); color: var(--ink); border-color: transparent; }
+@media (max-width: 900px) {
+  .today { grid-template-columns: 1fr; padding: 1.25rem; }
+  .td-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1.1rem; }
+  .tiles4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) { .td-title { font-size: var(--fs-xl); } .tiles4 { grid-template-columns: 1fr; } }
+
 /* Beweging: kort en rustig; uit voor wie minder beweging vraagt. */
 dialog[open] { animation: dlg-in .18s var(--ease); }
 @keyframes dlg-in { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }

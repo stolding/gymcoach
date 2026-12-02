@@ -5,6 +5,13 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.50.0 — 2 december 2026
+- Nieuw Overzicht. Bovenaan staat de kaart Vandaag: de volgende training (tijd, oefeningen, sets en gepland volume, de oefeningen als labels, Zet op Gym Monster en Bekijk in plan), het weekdoel met de reeks, het herstel en de drie meest vermoeide spiergroepen. Een klik op een spiergroep toont die in het spierherstel.
+- Daaronder vier tegels van deze week: volume, trainingstijd, lichaamsgewicht en de gezondheidsscore met een kleine lijn. Historie gaat naar de volledige score op Lichaam. De reeks staat nu bij het weekdoel.
+- Zonder gezondheidsstatus staat er één regel met de knop in plaats van een volle kaart.
+- Spierherstel bij Alle groepen: de drie meest vermoeide groepen in kleur, de rest grijs, met + N andere groepen in de legenda.
+- De kaart Vandaag en de tegels zijn gebouwd met lit-html (`public/app/today.js`); de gegevens komen uit `public/app/today-model.js` (met tests). lit-html 3.3.3 staat als bestand in `public/vendor/lit-html/` (BSD-3-Clause); geen npm, geen build-stap.
+
 ## 2.49.1 — 2 december 2026
 - `public/app.js` is opgesplitst in modules per tabblad in `public/app/` (core, charts, nav, start, overview, plan, exercise, goal, body, stats, workouts, review, settings, about, templates). De code is letterlijk verplaatst; de app werkt en ziet er hetzelfde uit (alle tabbladen, dialogen en instellingen pixel voor pixel vergeleken).
 - Variabelen die een andere module wijzigt, gaan via een setter (`setState`, `setGoalView`, `setBodyCompRange`, `setBodySegRange`, `assignTheme`). Bij een verlopen sessie laadt `api()` het inlogscherm dynamisch, zodat de kern niet van Instellingen afhangt.

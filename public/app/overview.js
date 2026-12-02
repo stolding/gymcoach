@@ -13,6 +13,8 @@ import { goalInt, goalNum, goalSigned, goalView } from './goal.js';
 import { weekdaysShort } from './review.js';
 import { renderSetup } from './about.js';
 import { load } from './start.js';
+import { renderTodayCard, renderWeekTiles } from './today.js';
+import { mostTired, nextTraining, weekTiles } from './today-model.js';
 
 // ---------- overzicht ----------
 // Beperkte Markdown uit de gezondheidsstatus: koppen, lijsten, tabellen en vet. De tekst wordt eerst geëscaped.
@@ -103,6 +105,8 @@ function renderHealth() {
   if (!el) return;
   const h = state.meta?.healthStatus;
   el.classList.remove('hidden');
+  // zonder status: één rustige regel met de knop, geen volle kaart
+  el.classList.toggle('status-line', !h?.text);
   const when = h?.at ? new Date(h.at).toLocaleString(localeOf(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   el.innerHTML = `<div class="row between wrap gap">
       <div><div class="eyebrow">${t('app.health.title')}</div><div class="muted small">${t('app.health.lead')}</div></div>
@@ -450,30 +454,61 @@ export function renderHealthScore() {
   scoreDetailHtml();
   bindScore($('#scoreCard'));
 }
+// Herstel, kaart Vandaag en tegels opnieuw tekenen (ook na een andere vensterbreedte of instelling).
 export function renderSignals() {
-  const box = $('#sigBar'), sg = state.signals || {};
-  const r = sg.recovery, w = sg.weightLoss;
-  const scoreHtml = state.setup?.needed ? '' : scoreHomeHtml();
-  if (state.setup?.needed || (!r && !w?.warn && !scoreHtml)) { box.classList.add('hidden'); return; }
+  const box = $('#sigBar'), w = state.signals?.weightLoss;
+  renderToday();
+  // alleen de waarschuwing over het afvaltempo staat nog los; herstel staat op de kaart Vandaag
+  if (state.setup?.needed || !w?.warn) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   box.classList.remove('hidden');
-  // de eerstvolgende krachttraining (geen cardio buiten) die deze week nog niet gedaan is
+  box.innerHTML = `<div class="card sig-card sig-watch"><div class="eyebrow">${t('sig.lossTitle')}</div>
+      <div class="small">${t('sig.lossText', { pct: fmtNum(w.pctWeek), kg: fmtNum(w.kgWeek), muscle: fmtNum(w.muscleKg28) })} <a href="#" data-explain="signalen">${t('sig.why')}</a></div></div>`;
+}
+// Kaart Vandaag (volgende training, weekdoel, herstel, meest vermoeid) en de vier tegels, in lit-html (today.js).
+function renderToday() {
+  const card = $('#todayCard'), tiles = $('#homeTiles');
+  if (!card || !tiles || !state.overview || state.setup?.needed) return;
+  const o = state.overview, r = state.signals?.recovery;
   const ses = state.plan?.sessions || [];
-  const nk = state.overview?.next && ses.find((x) => x.key === state.overview.next.key);
-  const next = nk && !nk.outdoor ? nk : ses.find((x) => !x.outdoor && !doneOf(x));
-  const canLighten = r?.state === 'easy' && next && !next.outdoor && !next.lightened;
-  box.innerHTML = `${r ? `<div class="card sig-card sig-${r.state}">
-      <div class="row between wrap gap"><div><div class="eyebrow">${t('sig.title')}</div><div class="mid">${esc(SIG_STATE[r.state])}</div></div>
-      ${canLighten ? `<button class="btn small" id="sigLighter">${t('sig.lighter', { name: esc(next.name) })}</button>` : next?.lightened ? `<span class="badge">${t('sig.lightened')}</span>` : ''}</div>
-      <ul class="sig-list small">${r.signals.map(sigLine).join('')}</ul>
-      <div class="small muted">${t('sig.' + r.state + 'Text')} <a href="#" data-explain="signalen">${t('sig.why')}</a></div></div>` : ''}
-    ${w?.warn ? `<div class="card sig-card sig-watch"><div class="eyebrow">${t('sig.lossTitle')}</div>
-      <div class="small">${t('sig.lossText', { pct: fmtNum(w.pctWeek), kg: fmtNum(w.kgWeek), muscle: fmtNum(w.muscleKg28) })} <a href="#" data-explain="signalen">${t('sig.why')}</a></div></div>` : ''}
-    ${scoreHtml}`;
-  bindScore(box);
-  $('#sigLighter')?.addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
-    state.plan = (await api('POST', '/api/plan/lighter', { session: next.key })).plan;
-    toast(t('sig.lightenedToast', { name: next.name })); renderSignals(); renderPlan();
-  }));
+  // de eerstvolgende krachttraining (geen cardio buiten) die deze week nog niet gedaan is
+  const nk = o.next && ses.find((x) => x.key === o.next.key);
+  const lightNext = nk && !nk.outdoor ? nk : ses.find((x) => !x.outdoor && !doneOf(x));
+  const canLighten = r?.state === 'easy' && lightNext && !lightNext.outdoor && !lightNext.lightened;
+  const next = nextTraining(state);
+  if (next.kind === 'gym') next.goal = GOAL[o.goal] || '';
+  const view = {
+    next,
+    ringSvg: ring(planRingCount().done, o.week.target),
+    streak: o.streak || 0,
+    recovery: r ? { state: r.state, label: SIG_STATE[r.state], linesHtml: r.signals.map(sigLine).join(''), text: t('sig.' + r.state + 'Text'),
+      lighterName: canLighten ? lightNext.name : '', lightened: !!lightNext?.lightened } : null,
+    tiredShown: !!state.muscleRecovery?.muscles?.length,
+    tired: mostTired(state).map((m) => ({ ...m, name: MUSCLE_LABELS[m.key] || m.name })),
+  };
+  const on = {
+    view: () => document.querySelector('.tab[data-tab=plan]').click(),
+    generate: () => $('#genBtn').click(),
+    push: (ev) => busy(ev.currentTarget, async () => {
+      if (!await askConfirm(t('app.opJeGymMonster2', { a: progName(state.plan, o.next) }), { okText: t('app.zetOpToestel') })) return;
+      const res = await api('POST', '/api/plan/push', { sessionKey: o.next.key, dryRun: false });
+      toast(t('app.opJeGymMonster', { name: res.plan.name })); await load();
+    }),
+    lighter: (ev) => busy(ev.currentTarget, async () => {
+      state.plan = (await api('POST', '/api/plan/lighter', { session: lightNext.key })).plan;
+      toast(t('sig.lightenedToast', { name: lightNext.name })); renderSignals(); renderPlan();
+    }),
+    // spiergroep aanklikken: die groep in het spierherstel tonen
+    muscle: (key) => { recKey = key; renderMuscleRecovery(); $('#muscleRec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    when: scoreWhen,
+    // naar de volledige gezondheidsscore op Lichaam, met de categorieën open
+    score: (ev) => {
+      ev.preventDefault();
+      document.querySelector('.tab[data-tab="body"]')?.click();
+      requestAnimationFrame(() => { const c = $('#scoreCard'); c?.querySelector('#scoreCats')?.setAttribute('open', ''); c?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    },
+  };
+  renderTodayCard(card, view, on);
+  renderWeekTiles(tiles, weekTiles(state), on);
 }
 let recKey = 'all';
 const REC_COLOR = { pecs: '#ff7a2e', lats: '#6c9cff', rearDelts: '#c084fc', sideDelts: '#f0c14a', frontDelts: '#ff9f6b', traps: '#5ec8c5', triceps: '#e85d75', biceps: '#7dcea0', forearms: '#d4a574', abs: '#f4d35e', glutes: '#ff6b6b', quads: '#4cc26a', hamstrings: '#9b8cff', calves: '#7eb6ff', adductors: '#e08ad3', lowerBack: '#c9a227' };
@@ -497,7 +532,11 @@ export function renderMuscleRecovery() {
   const nameOf = (m) => MUSCLE_LABELS[m.key] || m.name || m.key;
   const recovery = Object.fromEntries(muscles.map((m) => [m.key, m.pct]));
   const chips = `<button type="button" data-rec="all" class="${recKey === 'all' ? 'on' : ''}">${esc(t('rec.all'))}</button>` + muscles.map((m) => `<button type="button" data-rec="${esc(m.key)}" class="${m.key === recKey ? 'on' : ''}">${esc(nameOf(m))}</button>`).join('');
-  const allLegend = recKey === 'all' ? `<div class="legend">${muscles.map((m) => `<span class="lg"><i style="background:${REC_COLOR[m.key] || 'var(--a)'}"></i>${esc(nameOf(m))}</span>`).join('')}</div>` : '';
+  // bij alle groepen: alleen de drie meest vermoeide in kleur, de rest grijs (rustiger grafiek)
+  const top = new Set(mostTired(state).map((m) => m.key));
+  const colorOf = (m) => (top.has(m.key) ? (REC_COLOR[m.key] || 'var(--a)') : 'var(--line-strong)');
+  const others = muscles.length - top.size;
+  const allLegend = recKey === 'all' ? `<div class="legend">${mostTired(state).map((x) => muscles.find((m) => m.key === x.key)).filter(Boolean).map((m) => `<span class="lg"><i style="background:${colorOf(m)}"></i>${esc(nameOf(m))}</span>`).join('')}${others > 0 ? `<span class="lg muted"><i style="background:var(--line-strong)"></i>${esc(top.size ? t('rec.others', { n: others }) : t('today.allRested'))}</span>` : ''}</div>` : '';
   el.innerHTML = `<div class="eyebrow">${esc(t('rec.title'))}</div><p class="muted small" style="margin-top:0">${esc(t('rec.note'))}</p>
     <div class="rec-grid">
       <div class="rec-fig">${bodyMap(recovery, { height: 260, title: t('rec.title'), selected: recKey === 'all' ? null : recKey, figure: figureFor(state.settings || {}), scale: 'recovery' })}
@@ -511,9 +550,9 @@ export function renderMuscleRecovery() {
     if (!ser?.points?.length) return null;
     const one = list.length === 1;
     // Serie is herstel%; toon percentage vermoeid (100 − herstel).
-    return { label: nameOf(m), unit: '%', cls: 'la', color: one ? '' : (REC_COLOR[m.key] || '#7aa2ff'), noDots: !one, points: ser.points.map((p) => ({ x: p.d, y: fatiguePoints(p.y) })) };
+    return { label: nameOf(m), unit: '%', cls: 'la', color: one ? '' : colorOf(m), noDots: !one, points: ser.points.map((p) => ({ x: p.d, y: fatiguePoints(p.y) })) };
   }).filter(Boolean);
-  const drawn = seriesOf(recKey === 'all' ? muscles : muscles.filter((m) => m.key === recKey));
+  const drawn = seriesOf(recKey === 'all' ? [...muscles.filter((m) => !top.has(m.key)), ...muscles.filter((m) => top.has(m.key))] : muscles.filter((m) => m.key === recKey));
   if (host && drawn.length) lineChart(host, drawn, { yLabel: t('rec.chart'), yUnit: '%' });
   else if (host) host.innerHTML = '<div class="empty">' + t('rec.empty') + '</div>';
   const tip = el.querySelector('.rec-tip');
@@ -677,43 +716,11 @@ export function renderHome() {
   const n = o.next;
   document.querySelector('.dash').classList.toggle('setup-mode', !!state.setup?.needed);
   renderWeekStand();
-  if (state.setup?.needed) { renderSetup(); return; }
+  if (state.setup?.needed) { $('#nextCard').classList.remove('hidden'); renderSetup(); return; }
   renderHealth();
   renderMuscleRecovery();
-  $('#nextCard').classList.remove('setup');
-  // cardio buiten: geen programma voor het toestel, wel het advies
-  const nOut = n && (state.plan?.sessions || []).find((x) => x.name === n.name && x.outdoor);
-  $('#nextCard').innerHTML = nOut ? `
-    <div class="eyebrow">${t('app.volgendeTraining')}</div>
-    <div class="hero-title">${esc(n.name)}</div>
-    <div class="hero-meta"><span>${t('app.min3', { estMinutes: n.estMinutes })}</span><span>${t('app.wandelenOfFietsen')}</span></div>
-    <p class="muted" style="margin:.4rem 0 .8rem">${esc(nOut.advice || '')}</p>
-    <div class="row gap wrap"><button class="btn ghost" id="heroView">${t('app.bekijkInPlan')}</button></div>` : n ? `
-    <div class="eyebrow">${t('app.volgendeTraining')}</div>
-    <div class="hero-title">${esc(n.name)}</div>
-    <div class="hero-meta"><span>${t('app.min3', { estMinutes: n.estMinutes })}</span><span>${t('app.oefeningen', { count: n.count })}</span><span>${esc(GOAL[o.goal] || '')}</span>${n.pushedAt ? '<span class="badge ok">' + t('app.opToestel') + '</span>' : ''}</div>
-    <ol class="hero-list">${n.exercises.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-    <div class="row gap wrap">
-      <button class="btn accent" id="heroPush">${n.pushedAt ? t('app.opnieuwOpToestelZetten') : t('app.zetOpGymMonster')}</button>
-      <button class="btn ghost" id="heroView">${t('app.bekijkInPlan')}</button>
-    </div>` : `<div class="eyebrow">${t('app.volgendeTraining')}</div><div class="hero-title">${t('app.nogGeenPlan')}</div><button class="btn accent" id="heroGen">${t('app.maakEenVoorstel')}</button>`;
-  $('#heroPush')?.addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
-    if (!await askConfirm(t('app.opJeGymMonster2', { a: progName(state.plan, n) }), { okText: t('app.zetOpToestel') })) return;
-    const r = await api('POST', '/api/plan/push', { sessionKey: n.key, dryRun: false });
-    toast(t('app.opJeGymMonster', { name: r.plan.name })); await load();
-  }));
-  $('#heroView')?.addEventListener('click', () => document.querySelector('.tab[data-tab=plan]').click());
-  $('#heroGen')?.addEventListener('click', () => $('#genBtn').click());
-
-  const ringDone = planRingCount();
-  $('#weekRing').innerHTML = `<div class="eyebrow">${t('app.weekdoel')}</div>${ring(ringDone.done, o.week.target)}`;
-  $('#tStreak').innerHTML = `<div class="eyebrow">${t('app.streak')}</div><div class="big">${o.streak}<small> ${o.streak === 1 ? t('app.week') : t('app.weken')}</small></div><div class="muted">${t('app.opRijJeWeekdoel')}</div>`;
-  $('#tVolume').innerHTML = `<div class="eyebrow">${t('app.volumeDezeWeek')}</div><div class="big">${fmt(o.week.volume)}<small> kg</small></div><div class="small">${delta(o.week.volume, o.week.prevVolume)}</div>`;
-  $('#tMinutes').innerHTML = `<div class="eyebrow">${t('app.trainingstijd')}</div><div class="big">${o.week.minutes}<small> min</small></div><div class="muted">${t('app.kcalDezeWeek', { a: fmt(o.week.calories) })}</div>`;
-  const b = o.body;
-  $('#tBody').innerHTML = `<div class="eyebrow">${t('ui.body.lichaamsgewicht')}</div>` + (b
-    ? `<div class="big">${b.kg}<small> kg</small>${b.fat ? `<small> ${t('app.vet', { fat: b.fat })}</small>` : ''}</div><div class="row between"><div class="small">${b.slope == null ? '<span class="muted">' + t('app.teWeinigMetingen') + '</span>' : `<span class="${(o.goal === 'spieropbouw' ? b.slope >= 0 : b.slope <= 0) ? 'up' : 'down'}">${t('app.kgWeek', { a: b.slope > 0 ? '+' : '', slope: b.slope })}</span>`}</div>${spark(b.spark, { w: 90, h: 28, cls: 'sp a' })}</div>`
-    : `<div class="muted" style="margin-top:.5rem">${t('app.nogGeenMetingen')}</div><button class="btn small ghost" style="margin-top:.5rem" data-go-tab="body">${t('app.gewichtInvoeren')}</button>`);
+  // de wizard gebruikt #nextCard; daarbuiten staat de kaart Vandaag (renderSignals → renderToday)
+  $('#nextCard').classList.add('hidden');
 
   $('#strength').innerHTML = `<div class="eyebrow">${t('app.krachtGeschat1rmLaatste')}</div>` + (o.strength.length
     ? `<div class="str-grid">${o.strength.map((x) => `<div class="str"><div class="str-name">${esc(x.name)}</div><div class="row between"><div><span class="mid">${x.e1rm}</span> <span class="muted">kg</span><div class="small"><span class="${x.deltaPct >= 0 ? 'up' : 'down'}">${x.deltaPct >= 0 ? '▲' : '▼'} ${Math.abs(x.deltaPct)}%</span></div></div>${spark(x.spark)}</div></div>`).join('')}</div>`

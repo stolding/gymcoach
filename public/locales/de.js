@@ -2031,4 +2031,11 @@ export default {
   "ws.cmpMinutes": "{now} Min. geplant, vorige Woche {prev}",
   "ws.cmpVolume": "{now} kg geplantes Volumen, vorige Woche {prev}",
   "ws.noPrev": "Es gibt noch keinen gespeicherten Plan der vorigen Woche.",
+  // Overzicht: kaart Vandaag (2.50)
+  'today.sets': '{n} Sätze',
+  'today.volume': '{kg} kg geplant',
+  'today.tired': 'Am stärksten ermüdet',
+  'today.allRested': 'Alle Muskelgruppen sind erholt.',
+  'today.tiredOpen': 'Muskelerholung von {name} anzeigen',
+  'rec.others': '+ {n} weitere Gruppen in Grau',
 };

@@ -4,7 +4,7 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
 
 ## Uitgangspunten
 
-- **Geen afhankelijkheden.** Alleen Node.js 22.5+: `node:http`, `node:sqlite`, `node:crypto`, `node:tls`. Geen npm-pakketten, geen build-stap. De browserkant is gewone JavaScript-modules zonder framework.
+- **Geen afhankelijkheden.** Alleen Node.js 22.5+: `node:http`, `node:sqlite`, `node:crypto`, `node:tls`. Geen npm-pakketten, geen build-stap. De browserkant is gewone JavaScript-modules zonder framework; voor nieuwe schermen gebruikt hij lit-html, als bestand meegeleverd in `public/vendor/lit-html/`.
 - **Zelf hosten.** Eén proces, één SQLite-database, meerdere gebruikers. Draait in Docker of als systemd-gebruikersdienst. Er is geen centrale server: elke installatie staat op zichzelf.
 - **Regels eerst, AI optioneel.** Het plan komt altijd uit een vaste set regels (`lib/engine.js`). De AI-coach mag alleen voorstellen doen binnen grenzen; de gebruiker beslist.
 - **Vier talen, donker thema standaard.** Nederlands is de bron; Engels, Duits en Noors zijn vertalingen (zie *Meertaligheid*).
@@ -64,6 +64,8 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
 | `public/app.js` | Startpunt in de browser: laadt de modules in `public/app/` in vaste volgorde. |
 | `public/app/core.js` | Gedeelde kern: `state` (alleen-lezen import; wijzigen met `setState`), `api()`, `toast`, `busy`, thema, datums en kleine hulpjes. Importeert geen tabbladen. |
 | `public/app/charts.js` | Eigen SVG-grafieken: lijn, staaf, combinatie, legenda en banden. Importeert alleen core. |
+| `public/app/today.js`, `today-model.js` | Overzicht: kaart Vandaag en de tegels van deze week. `today.js` zijn de lit-html-sjablonen (tekst wordt vanzelf ontsnapt, handlers via `@click`); `today-model.js` rekent de gegevens uit zonder DOM en heeft tests. |
+| `public/vendor/lit-html/` | lit-html 3.3.3 (BSD-3-Clause), ongewijzigd: `lit-html.js`, `directive.js`, `directives/unsafe-html.js`. Bijwerken staat in de README daar. |
 | `public/app/nav.js`, `start.js` | Tabblad- en themawissel; opstarten (`boot`), alles laden en tekenen (`load`), sync-knop. |
 | `public/app/overview.js`, `plan.js`, `exercise.js`, `goal.js`, `body.js`, `stats.js`, `workouts.js`, `review.js`, `settings.js`, `about.js`, `templates.js` | Eén module per tabblad of onderdeel: Overzicht; Plan (weekplan, vorige weken, coach); oefeningen (popup, warming-up, wisselen, nieuw plan); Doel; Lichaam; Training (statistieken); trainingsrapport en zones; Terugkijken (analyse, kalender); Instellingen en inloggen; wizard, voorwaarden, uitleg en bijwerken; eigen trainingen en sjablonen. |
 | `public/editor.js` | Trainingseditor en de kiezer voor oefeningen (met "Oefening bekijken"). |
@@ -163,6 +165,7 @@ Tests: `npm test` (of `node --test`). Syntaxcontrole van alles: `for f in server
 - **README** in twee talen: `README.md` (Engels) en `README.nl.md` (Nederlands); wijzig ze samen. Schermafbeeldingen staan in `documentatie/afbeeldingen/app-*.png`.
 - **Brochure**: `documentatie/GymCoach-brochure.pdf` en de afbeeldingen per pagina in `documentatie/afbeeldingen/` (gebruikt in de README) samen bijwerken.
 - **Licentie**: MIT, © A. Stoelwinder Holding B.V.
+- **lit-html**: nieuwe schermen of onderdelen bouw je met `html`/`render` uit `public/vendor/lit-html/lit-html.js`. Rekenwerk in een apart model zonder DOM (zoals `today-model.js`), zodat het met `node --test` te testen is. `unsafeHTML` alleen voor HTML die de app zelf maakt en al ontsnapt (bijv. `bodyMap`, de ring). Teken met `render()` in een eigen element en meng dat element niet met `innerHTML`.
 - **Modules in de browser**: `core.js` en `charts.js` importeren geen tabbladen; zo worden ze als eerste uitgevoerd. Een variabele uit een andere module is alleen-lezen: wijzig hem met zijn setter (`setState`, `setGoalView`, …). Code die bij het laden draait (top-level) gebruikt alleen wat al geladen is; de rest staat in functies.
 - **Bouwstenen**: kleuren, lagen, hoeken, lettergroottes en afstanden staan als CSS-variabelen bovenaan `public/style.css` (licht en donker). `--accent` alleen voor acties en selectie, `--data` voor grafieken en data, `--ok`/`--attn`/`--warn` voor status. Het ontwerp staat in het GymCoach-project (canvas "GymCoach – nieuw Overzicht").
 - **CSP**: `server.js` stuurt een Content-Security-Policy met een nonce per verzoek (`cspFor`, `withNonce`). Geen inline event-handlers (`onclick="…"`) en geen `<script>` in opgebouwde HTML; gebruik `addEventListener` of `data-go-tab="<tab>"`. Een inline `<script>` zonder attributen in `index.html` of in een `__html`-antwoord krijgt de nonce vanzelf. Tekst uit data altijd via `esc()` in HTML.

@@ -2032,4 +2032,11 @@ export default {
   'ws.cmpMinutes': '{now} min gepland, vorige week {prev}',
   'ws.cmpVolume': '{now} kg gepland volume, vorige week {prev}',
   'ws.noPrev': 'Er is nog geen bewaard plan van vorige week.',
+  // Overzicht: kaart Vandaag (2.50)
+  'today.sets': '{n} sets',
+  'today.volume': '{kg} kg gepland',
+  'today.tired': 'Meest vermoeid',
+  'today.allRested': 'Alle spiergroepen zijn uitgerust.',
+  'today.tiredOpen': 'Bekijk het spierherstel van {name}',
+  'rec.others': '+ {n} andere groepen in grijs',
 };

@@ -2031,4 +2031,11 @@ export default {
   "ws.cmpMinutes": "{now} min planlagt, forrige uke {prev}",
   "ws.cmpVolume": "{now} kg planlagt volum, forrige uke {prev}",
   "ws.noPrev": "Det finnes ingen lagret plan fra forrige uke ennå.",
+  // Overzicht: kaart Vandaag (2.50)
+  'today.sets': '{n} sett',
+  'today.volume': '{kg} kg planlagt',
+  'today.tired': 'Mest sliten',
+  'today.allRested': 'Alle muskelgrupper er uthvilt.',
+  'today.tiredOpen': 'Vis muskelrestitusjon for {name}',
+  'rec.others': '+ {n} andre grupper i grått',
 };

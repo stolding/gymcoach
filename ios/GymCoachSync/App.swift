@@ -14,6 +14,8 @@ struct GymCoachSyncApp: App {
         _ = NetWatch.shared
         SyncModel.shared.startBackgroundDelivery()
         LiveHealth.shared.startObserving()
+        // eerst de achtergrondtaak aanmelden (moet tijdens het starten), pas daarna inplannen
+        BackgroundWork.register()
         BackgroundWork.schedule()
     }
 
@@ -37,23 +39,39 @@ struct GymCoachSyncApp: App {
                 BackgroundWork.schedule()
             }
         }
-        .backgroundTask(.appRefresh(BackgroundWork.id)) {
-            await BackgroundWork.run()
-        }
     }
 }
 
 /// Ongeveer elk kwartier op de achtergrond (iOS kiest het moment): eten en stappen, sync, scherm en widgets bijwerken.
-@MainActor
+/// Niet aan de main actor gebonden: iOS roept de taak aan op een eigen moment.
 enum BackgroundWork {
     static let id = "com.stolding.gymcoachsync.refresh"
+    private static var registered = false
+
+    /// Meldt de taak één keer aan bij iOS, op de hoofdthread.
+    static func register() {
+        guard !registered else { return }
+        registered = true
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: .main) { task in
+            let job = Task {
+                await BackgroundWork.run()
+                if !Task.isCancelled { task.setTaskCompleted(success: true) }
+            }
+            task.expirationHandler = {
+                job.cancel()
+                task.setTaskCompleted(success: false)
+            }
+        }
+    }
 
     static func schedule() {
+        guard registered else { return }
         let request = BGAppRefreshTaskRequest(identifier: id)
-        request.earliestBeginDate = Date(timeIntervalSinceNow: SyncModel.backgroundInterval)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 900)
         try? BGTaskScheduler.shared.submit(request)
     }
 
+    @MainActor
     static func run() async {
         schedule()
         await LiveHealth.shared.refresh()

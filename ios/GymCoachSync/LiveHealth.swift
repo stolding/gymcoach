@@ -70,14 +70,10 @@ final class LiveHealth: ObservableObject {
         observing = true
         let store = SyncModel.shared.store
         for id in [HKQuantityTypeIdentifier.stepCount, .dietaryEnergyConsumed, .dietaryProtein] {
-            let query = HKObserverQuery(sampleType: HKQuantityType(id), predicate: nil) { _, completion, _ in
-                Task { @MainActor in
-                    await LiveHealth.shared.refresh()
-                    await SyncModel.shared.autoSync(minGap: SyncModel.backgroundInterval)
-                    completion()
-                }
-            }
-            store.execute(query)
+            store.execute(HKBridge.observer(HKQuantityType(id)) {
+                await LiveHealth.shared.refresh()
+                await SyncModel.shared.autoSync(minGap: 900)
+            })
         }
     }
 
@@ -107,5 +103,26 @@ final class LiveHealth: ObservableObject {
             return sources.compactMap { stats.sumQuantity(for: $0)?.doubleValue(for: unit) }.max() ?? 0
         }
         return stats.sumQuantity()?.doubleValue(for: unit) ?? 0
+    }
+}
+
+/// HealthKit roept zijn afhandelingen aan op een eigen thread. Deze helpers maken die afhandelingen buiten de main actor,
+/// zodat iOS de app niet stopt omdat code "op de verkeerde thread" draait; het werk zelf gaat met await naar de main actor.
+enum HKBridge {
+    static func observer(_ type: HKSampleType, _ work: @escaping @Sendable () async -> Void) -> HKObserverQuery {
+        HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
+            if error != nil {
+                completion()
+                return
+            }
+            Task {
+                await work()
+                completion()
+            }
+        }
+    }
+
+    static func enableDelivery(_ store: HKHealthStore, _ type: HKObjectType, _ frequency: HKUpdateFrequency) {
+        store.enableBackgroundDelivery(for: type, frequency: frequency) { _, _ in }
     }
 }

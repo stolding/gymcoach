@@ -112,18 +112,14 @@ final class SyncModel: ObservableObject {
         guard !observing, isConfigured, HKHealthStore.isHealthDataAvailable() else { return }
         observing = true
         let workouts = HKObjectType.workoutType()
-        let workoutQuery = HKObserverQuery(sampleType: workouts, predicate: nil) { _, completion, _ in
-            Task { @MainActor in
-                await SyncModel.shared.autoSync(minGap: 0)
-                await PhoneModel.shared.refresh()
-                completion()
-            }
-        }
-        store.execute(workoutQuery)
-        store.enableBackgroundDelivery(for: workouts, frequency: .immediate) { _, _ in }
+        store.execute(HKBridge.observer(workouts) {
+            await SyncModel.shared.autoSync(minGap: 0)
+            await PhoneModel.shared.refresh()
+        })
+        HKBridge.enableDelivery(store, workouts, .immediate)
         // eten en stappen: LiveHealth luistert (werkt Vandaag en de widgets bij en synct hooguit elk kwartier); iOS wekt de app ervoor
-        store.enableBackgroundDelivery(for: HKQuantityType(.dietaryEnergyConsumed), frequency: .immediate) { _, _ in }
-        store.enableBackgroundDelivery(for: HKQuantityType(.stepCount), frequency: .hourly) { _, _ in }
+        HKBridge.enableDelivery(store, HKQuantityType(.dietaryEnergyConsumed), .immediate)
+        HKBridge.enableDelivery(store, HKQuantityType(.stepCount), .hourly)
     }
 
     /// Automatische sync, hooguit eens per minGap seconden. Met "alleen thuis" alleen op wifi en als het thuisadres reageert.

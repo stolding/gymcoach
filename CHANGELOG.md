@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.59.1 — 2 december 2026
+- iPhone-app 2.0.1: de app stopte direct bij het openen. De achtergrondtaak (elk kwartier) wordt nu eerst bij iOS aangemeld en pas daarna ingepland, en de afhandelingen van Apple Health draaien niet meer vast aan de hoofdthread.
+
 ## 2.59.0 — 2 december 2026
 - Server voor de nieuwe iPhone-app (GymCoach Sync 2.0). /api/phone geeft nu ook de zeven dagen van de week met de status per training, de training van vandaag met het tijdstip, het logboek (Gym Monster-trainingen en wandelingen uit Apple Health), de nieuwste training met het volume tegen de vorige keren, afwijkende wegingen, de activiteitsdoelen van deze week, het stappengemiddelde, de gemiddelde inname en de spiergroepen met een tekort. Een oudere app negeert die velden.
 - Nieuw: GET /api/phone/workout (rapport van één training met de beoordeling per oefening), POST en DELETE /api/phone/health-link. Daarmee koppelt de iPhone-app Apple Health zelf na het inloggen, met een eigen sleutel naast die van Health Auto Export (de ene vervangt de andere niet).

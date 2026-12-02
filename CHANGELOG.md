@@ -5,6 +5,14 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.54.0 — 2 december 2026
+- Nieuw tabblad Doel. Bovenaan de stand per doel: gewicht, spiermassa, kracht per spiergroep, stappen (gemiddelde van 28 dagen) en elke activiteit deze week, met een balk naar het einddoel en Op schema, Let op of Gehaald.
+- Kaart Vandaag eten: wat je nog kunt eten en het eiwit tegenover wat je al at. De berekening staat achter "Hoe is dit berekend?".
+- Calorieën en gewicht staat nu bij Doel, steeds over de laatste 12 weken.
+- Per dag toont de laatste 7 dagen, nieuwste eerst, zonder kolommen zonder gegevens; "Alle dagen" toont de rest.
+- Het formulier "Doel stellen" is ingeklapt; "Doel aanpassen" opent het. Zonder doel staat het open.
+- /api/goal geeft ook wat je deze week deed per activiteitsdoel en een samenvatting van je stappen.
+
 ## 2.53.0 — 2 december 2026
 - Training en Terugkijken zijn samen het tabblad Voortgang. Eén periode bovenaan geldt voor alles; Afdrukken, PDF en Jaaroverzicht staan ernaast.
 - Een schakelaar met vijf onderdelen: Samenvatting, Trainingen, Kracht, Spiergroepen en Activiteit. De keuze blijft bewaard; pijltjestoetsen werken ook.

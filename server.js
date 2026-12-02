@@ -392,6 +392,9 @@ async function goalView(ctx, daily = null) {
   const activities = await store.getActivities();
   view.activityGoals = actgoal.normalize(ctx.settings.activityGoals);
   view.activityProposals = actgoal.proposals(activities, today);
+  // voor de stand bovenaan Doel: wat je deze week deed en hoe de stappen gaan
+  view.activityWeek = actgoal.weekProgress(view.activityGoals, activities, today);
+  view.steps = actgoal.stepsSummary(daily || await store.getHealthDaily(), view.stepGoal ?? ctx.settings.stepGoal, today);
   return view;
 }
 

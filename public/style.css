@@ -1494,3 +1494,49 @@ dialog[open] { animation: dlg-in .18s var(--ease); }
 #exTable tr.sel td { background: color-mix(in oklab, var(--data) 18%, transparent); }
 @media (max-width: 520px) { .segbar { width: 100%; } .segbar button { flex: 1 1 auto; padding: .5rem .6rem; } }
 @media print { .psec[hidden] { display: none !important; } body.print-review .psec { display: flex !important; } }
+
+/* ---------- Doel (2.54): stand per doel, vandaag eten, formulier ingeklapt ---------- */
+.goal-head { align-items: flex-end; }
+.goal-head h1 { margin-bottom: .3rem; }
+.goal-head p { margin: 0; }
+.goal-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
+.goal-board .card { margin: 0; display: flex; flex-direction: column; gap: .55rem; }
+.gb-top { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.gb-top .eyebrow { margin: 0; }
+.gb-now { margin: 0; font-size: var(--fs-l); font-weight: 700; }
+.gb-now .muted { font-size: var(--fs-s); font-weight: 500; }
+.gb-card p.small { margin: 0; }
+.gb-bar { height: 10px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
+.gb-bar > span { display: block; height: 100%; border-radius: 5px; background: var(--data); }
+.gb-bar > span.attn { background: var(--attn); }
+.gb-bar > span.warn { background: var(--warn); }
+.pill { display: inline-block; font-size: var(--fs-xs); font-weight: 650; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; background: var(--surface-3); color: var(--muted); }
+.pill.ok { background: color-mix(in oklab, var(--ok) 18%, transparent); color: var(--ok); }
+.pill.attn { background: color-mix(in oklab, var(--attn) 18%, transparent); color: var(--attn); }
+.gb-empty { grid-column: 1 / -1; }
+.gb-empty p { margin: 0; }
+.goal-row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-4); margin-top: var(--sp-4); align-items: start; }
+.goal-row2.solo { grid-template-columns: 1fr; }
+.goal-row2 .card, .goal-charts .card { margin-top: 0; }
+#goalToday { display: flex; flex-direction: column; gap: .7rem; }
+#goalToday .eyebrow { margin: 0; }
+#goalToday p { margin: 0; }
+.gt-row .row { margin-bottom: .3rem; }
+.gt-how { border-top: 1px solid var(--line); padding-top: .7rem; }
+.gt-how > summary { cursor: pointer; font-weight: 600; font-size: var(--fs-s); }
+.gt-how > summary .muted { font-weight: 400; }
+.gt-how table { margin-top: .6rem; }
+.goal-charts { margin-top: var(--sp-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 800px) { .goal-charts { grid-template-columns: 1fr; } }
+.goal-strs { display: contents; }
+#goalTableCard { margin-top: var(--sp-4); }
+details.goal-edit { margin-top: var(--sp-4); padding: 0; }
+details.goal-edit > summary { cursor: pointer; list-style: none; padding: 1rem 1.25rem; font-weight: 600; }
+details.goal-edit > summary::-webkit-details-marker { display: none; }
+details.goal-edit > summary::before { content: '›'; display: inline-block; margin-right: .5rem; color: var(--muted); transition: transform .2s; }
+details.goal-edit[open] > summary::before { transform: rotate(90deg); }
+details.goal-edit > summary .muted { font-weight: 400; }
+.goal-edit-body { padding: 0 1.25rem 1.25rem; }
+@media (max-width: 1000px) { .goal-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } .goal-row2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .goal-board { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { details.goal-edit > summary::before { transition: none; } }

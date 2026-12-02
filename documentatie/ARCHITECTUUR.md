@@ -65,6 +65,7 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
 | `public/app/core.js` | Gedeelde kern: `state` (alleen-lezen import; wijzigen met `setState`), `api()`, `toast`, `busy`, thema, datums en kleine hulpjes. Importeert geen tabbladen. |
 | `public/app/charts.js` | Eigen SVG-grafieken: lijn, staaf, combinatie, legenda en banden. Importeert alleen core. |
 | `public/app/today.js`, `today-model.js` | Overzicht: kaart Vandaag en de tegels van deze week. `today.js` zijn de lit-html-sjablonen (tekst wordt vanzelf ontsnapt, handlers via `@click`); `today-model.js` rekent de gegevens uit zonder DOM en heeft tests. |
+| `public/app/goal-model.js` | Doel: pure berekeningen voor de stand per doel (voortgang, status, weekdoel activiteit, stappen) en de kolommen van *Per dag*. Getest in `test/goal-model.test.mjs`. |
 | `public/app/plan-view.js`, `plan-model.js` | Plan: weekstrook en trainingskaarten in lit-html. De knoppen houden `data-act`/`data-open`, zodat de klikafhandeling in `plan.js` alles doet. `plan-model.js` (status, weekstrook, wat nog naar het toestel moet, spiergroepen met richtlijnband) heeft geen DOM en heeft tests. |
 | `public/vendor/lit-html/` | lit-html 3.3.3 (BSD-3-Clause), ongewijzigd: `lit-html.js`, `directive.js`, `directives/unsafe-html.js`. Bijwerken staat in de README daar. |
 | `public/app/nav.js`, `start.js` | Tabblad- en themawissel; opstarten (`boot`), alles laden en tekenen (`load`), sync-knop. |

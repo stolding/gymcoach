@@ -230,86 +230,95 @@
           <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.trainingMinutes">Trainingsminuten per week</span></span><span class="lg"><i style="background:var(--warn);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.restHr">Hartslag in rust</span></span></div>
           <div id="recoveryNote"></div></div>
       </div>
-      <div class="grid2">
-        <div class="card"><h2 data-i18n="ui.analysis.calorieenEnGewicht">Calorieën en gewicht</h2>
-          <div id="chartEnergy" class="chart"></div>
-          <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.activeEnergy">Actieve energie per week</span></span><span class="lg"><i style="background:var(--b);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.weight">Gewicht</span></span></div>
-          <p class="muted small" id="energyNote" style="margin:.3rem 0 0"></p></div>
-      </div>
     </div>
   </section>
 
   <section id="tab-goal" class="panel">
-    <h1 data-i18n="goal.title">Doel</h1>
-    <p class="muted" data-i18n="goal.lead">Wat je eet tegenover wat bij je doel past. De weegschaal blijft onder Lichaam.</p>
-    <div class="card" id="goalFormula"></div>
-    <div class="card">
-      <h2 data-i18n="goal.form.title">Doel stellen</h2>
-      <p class="muted small" data-i18n="goal.form.starts">Een gewijzigd doel begint opnieuw, op de dag dat je het bewaart.</p>
-      <form id="goalForm" class="fgrid">
-        <div class="form-sub">
-          <p class="eyebrow" data-i18n="goal.form.body">Lichaam</p>
-          <p class="muted small" id="goalNow"></p>
-          <label><span data-i18n="goal.form.weight">Gewichtsverschil (kg)</span>
-            <input name="weight" type="number" step="0.1" min="-30" max="30" inputmode="decimal">
-            <span class="muted" data-i18n="goal.form.weightHint">Negatief is afvallen, bijvoorbeeld −2. Leeg laten als je alleen een krachtdoel stelt.</span></label>
-          <label><span data-i18n="goal.form.muscle">Spier (%)</span>
-            <input name="muscle" type="number" step="1" min="0" max="40" inputmode="decimal">
-            <span class="muted" data-i18n="goal.form.muscleHint">Leeg laten als je geen spierdoel stelt. Bijvoorbeeld 15, bovenop het gewicht.</span></label>
-          <label><span data-i18n="goal.form.weeks">Weken</span>
-            <input name="weeks" type="number" step="any" min="1" max="320" inputmode="decimal"></label>
-        </div>
-        <div class="form-sub">
-          <p class="eyebrow" data-i18n="goal.form.strengthHead">Kracht</p>
-          <p class="muted small" data-i18n="goal.form.strengthLead">Kies een of meer spiergroepen en hoeveel procent ze sterker moeten worden. Het weekplan kiest daar de oefeningen bij. Zolang er ook een lichaamsdoel is, verandert dit de calorieën niet.</p>
-          <div id="goalStrengthRows"></div>
-          <p class="row"><button type="button" class="btn small ghost" id="goalStrengthAdd" data-i18n="goal.form.addMuscle">Spiergroep toevoegen</button></p>
-        </div>
-        <div class="form-sub">
-          <p class="eyebrow" data-i18n="goal.form.stepsHead">Stappen</p>
-          <label><span data-i18n="goal.form.steps">Stappendoel per dag</span>
-            <input name="steps" type="number" min="1000" max="40000" step="500" inputmode="numeric" placeholder="8000">
-            <span class="muted" data-i18n="goal.form.stepsHint">Hoeveel stappen je per dag wilt zetten. Dit verandert het lichaams- en krachtdoel niet.</span></label>
-        </div>
-        <div class="form-sub">
-          <p class="eyebrow" data-i18n="goal.form.actHead">Activiteiten</p>
-          <p class="muted small" data-i18n="goal.form.actLead">Een weekdoel voor wandelen, zwemmen of een andere activiteit. Het voorstel van de coach staat ernaast. Dit verandert het lichaams- en krachtdoel niet.</p>
-          <div id="goalActRows"></div>
-          <p class="row"><button type="button" class="btn small ghost" id="goalActAdd" data-i18n="goal.form.actAdd">Activiteit toevoegen</button></p>
-        </div>
-        <div class="span2">
-          <label class="inline-check" for="goalAlign">
-            <input type="checkbox" id="goalAlign">
-            <span data-i18n="goal.form.align">Stem het schema af op dit doel</span>
-          </label>
-          <p class="muted small" data-i18n="goal.form.alignHint">Afvallen krijgt kortere rust, spier erbij wordt combinatie, aankomen of alleen kracht wordt spieropbouw. Het krachtdoel komt in het schema met zwaardere sets. Cardio-dagen blijven staan.</p>
-        </div>
-      </form>
-      <div class="savebar">
-        <button class="btn accent" type="submit" form="goalForm" data-i18n="goal.form.save">Doel bewaren</button>
-        <button class="btn ghost" type="button" id="goalClear" data-i18n="goal.form.clear">Doel wissen</button>
-      </div>
-      <p id="goalStatus"></p>
+    <div class="row between wrap gap goal-head">
+      <div><h1 data-i18n="goal.title">Doel</h1>
+        <p class="muted" id="goalSince" data-i18n="goal.lead">Wat je eet tegenover wat bij je doel past. De weegschaal blijft onder Lichaam.</p></div>
+      <button type="button" class="btn" id="goalEditBtn" data-i18n="goal.edit">Doel aanpassen</button>
     </div>
-    <div id="goalCharts" class="hidden">
-      <div class="card" id="goalWeightCard">
-        <h2 data-i18n="goal.chart.weight">Gewicht en de rechte lijn naar het doel</h2>
-        <div id="goalWeight" class="chart tall"></div>
-        <div class="legend"><span class="dot a"></span><span data-i18n="goal.legend.weight">Gewicht</span> <span class="dot b"></span><span data-i18n="goal.legend.goal">Doellijn</span></div>
+    <div class="goal-board" id="goalBoard"></div>
+    <div class="goal-row2">
+      <div class="card" id="goalToday"></div>
+      <div id="goalCharts" class="hidden">
+        <div class="card" id="goalWeightCard">
+          <h2 data-i18n="goal.chart.weight">Gewicht en de rechte lijn naar het doel</h2>
+          <div id="goalWeight" class="chart tall"></div>
+          <div class="legend"><span class="dot a"></span><span data-i18n="goal.legend.weight">Gewicht</span> <span class="dot b"></span><span data-i18n="goal.legend.goal">Doellijn</span></div>
+        </div>
       </div>
-      <div class="card hidden" id="goalMuscleCard">
-        <h2 data-i18n="goal.chart.muscle">Spiermassa en de rechte lijn naar het doel</h2>
-        <div id="goalMuscle" class="chart tall"></div>
-        <div class="legend"><span class="dot a"></span><span data-i18n="goal.legend.muscle">Spiermassa</span> <span class="dot b"></span><span data-i18n="goal.legend.goal">Doellijn</span></div>
-      </div>
+    </div>
+    <div class="grid2 goal-charts hidden" id="goalCharts2">
       <div class="card" id="goalIntakeCard">
         <h2 data-i18n="goal.chart.intake">Inname en de streeflijn</h2>
         <div id="goalIntake" class="chart tall"></div>
         <div class="legend"><span class="dot a"></span><span data-i18n="goal.legend.intake">Inname</span> <span class="dot b"></span><span data-i18n="goal.legend.target">Streef</span> <span class="dot c"></span><span data-i18n="goal.legend.maintenance">Onderhoud</span> <span class="dot d"></span><span data-i18n="goal.legend.bmr">BMR</span></div>
       </div>
-      <div id="goalStrengthCharts" class="hidden"></div>
-      <div class="card" id="goalTableCard"></div>
+      <div class="card" id="goalEnergyCard"><h2 data-i18n="ui.analysis.calorieenEnGewicht">Calorieën en gewicht</h2>
+        <p class="muted small" data-i18n="goal.energy12">Laatste 12 weken.</p>
+        <div id="chartEnergy" class="chart tall"></div>
+        <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.activeEnergy">Actieve energie per week</span></span><span class="lg"><i style="background:var(--b);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.weight">Gewicht</span></span></div>
+        <p class="muted small" id="energyNote" style="margin:.3rem 0 0"></p></div>
+      <div class="card hidden" id="goalMuscleCard">
+        <h2 data-i18n="goal.chart.muscle">Spiermassa en de rechte lijn naar het doel</h2>
+        <div id="goalMuscle" class="chart tall"></div>
+        <div class="legend"><span class="dot a"></span><span data-i18n="goal.legend.muscle">Spiermassa</span> <span class="dot b"></span><span data-i18n="goal.legend.goal">Doellijn</span></div>
+      </div>
+      <div id="goalStrengthCharts" class="hidden goal-strs"></div>
     </div>
+    <div class="card" id="goalTableCard"></div>
+    <details class="card goal-edit" id="goalEdit">
+      <summary><span class="goal-edit-title" data-i18n="goal.form.title">Doel stellen</span> <span class="muted small" id="goalEditSum"></span></summary>
+      <div class="goal-edit-body">
+        <p class="muted small" data-i18n="goal.form.starts">Een gewijzigd doel begint opnieuw, op de dag dat je het bewaart.</p>
+        <form id="goalForm" class="fgrid">
+          <div class="form-sub">
+            <p class="eyebrow" data-i18n="goal.form.body">Lichaam</p>
+            <p class="muted small" id="goalNow"></p>
+            <label><span data-i18n="goal.form.weight">Gewichtsverschil (kg)</span>
+              <input name="weight" type="number" step="0.1" min="-30" max="30" inputmode="decimal">
+              <span class="muted" data-i18n="goal.form.weightHint">Negatief is afvallen, bijvoorbeeld −2. Leeg laten als je alleen een krachtdoel stelt.</span></label>
+            <label><span data-i18n="goal.form.muscle">Spier (%)</span>
+              <input name="muscle" type="number" step="1" min="0" max="40" inputmode="decimal">
+              <span class="muted" data-i18n="goal.form.muscleHint">Leeg laten als je geen spierdoel stelt. Bijvoorbeeld 15, bovenop het gewicht.</span></label>
+            <label><span data-i18n="goal.form.weeks">Weken</span>
+              <input name="weeks" type="number" step="any" min="1" max="320" inputmode="decimal"></label>
+          </div>
+          <div class="form-sub">
+            <p class="eyebrow" data-i18n="goal.form.strengthHead">Kracht</p>
+            <p class="muted small" data-i18n="goal.form.strengthLead">Kies een of meer spiergroepen en hoeveel procent ze sterker moeten worden. Het weekplan kiest daar de oefeningen bij. Zolang er ook een lichaamsdoel is, verandert dit de calorieën niet.</p>
+            <div id="goalStrengthRows"></div>
+            <p class="row"><button type="button" class="btn small ghost" id="goalStrengthAdd" data-i18n="goal.form.addMuscle">Spiergroep toevoegen</button></p>
+          </div>
+          <div class="form-sub">
+            <p class="eyebrow" data-i18n="goal.form.stepsHead">Stappen</p>
+            <label><span data-i18n="goal.form.steps">Stappendoel per dag</span>
+              <input name="steps" type="number" min="1000" max="40000" step="500" inputmode="numeric" placeholder="8000">
+              <span class="muted" data-i18n="goal.form.stepsHint">Hoeveel stappen je per dag wilt zetten. Dit verandert het lichaams- en krachtdoel niet.</span></label>
+          </div>
+          <div class="form-sub">
+            <p class="eyebrow" data-i18n="goal.form.actHead">Activiteiten</p>
+            <p class="muted small" data-i18n="goal.form.actLead">Een weekdoel voor wandelen, zwemmen of een andere activiteit. Het voorstel van de coach staat ernaast. Dit verandert het lichaams- en krachtdoel niet.</p>
+            <div id="goalActRows"></div>
+            <p class="row"><button type="button" class="btn small ghost" id="goalActAdd" data-i18n="goal.form.actAdd">Activiteit toevoegen</button></p>
+          </div>
+          <div class="span2">
+            <label class="inline-check" for="goalAlign">
+              <input type="checkbox" id="goalAlign">
+              <span data-i18n="goal.form.align">Stem het schema af op dit doel</span>
+            </label>
+            <p class="muted small" data-i18n="goal.form.alignHint">Afvallen krijgt kortere rust, spier erbij wordt combinatie, aankomen of alleen kracht wordt spieropbouw. Het krachtdoel komt in het schema met zwaardere sets. Cardio-dagen blijven staan.</p>
+          </div>
+        </form>
+        <div class="savebar">
+          <button class="btn accent" type="submit" form="goalForm" data-i18n="goal.form.save">Doel bewaren</button>
+          <button class="btn ghost" type="button" id="goalClear" data-i18n="goal.form.clear">Doel wissen</button>
+        </div>
+        <p id="goalStatus"></p>
+      </div>
+    </details>
   </section>
 
   <section id="tab-body" class="panel">

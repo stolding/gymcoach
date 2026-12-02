@@ -44,12 +44,6 @@ export function renderAnalysis() {
   $('#recoveryNote').insertAdjacentHTML('beforeend', (rs ? `<p class="small" style="margin:.5rem 0 0"><b>${t('sig.title')}: ${esc(SIG_STATE[rs.state])}</b></p><ul class="sig-list small">${rs.signals.map(sigLine).join('')}</ul>` : '')
     + (cb?.count ? `<p class="small" style="margin:.3rem 0 0">${t('sig.cardioStats', { n: cb.count, total: cb.total })}${cb.doneWithout != null ? ' ' + t('sig.cardioDone', { a: cb.doneWith, b: cb.doneWithout }) : ''} <a href="#" data-explain="signalen">${t('sig.why')}</a></p>` : ''));
 
-  // 9. calorieën en gewicht
-  const en = a.energy;
-  comboChart($('#chartEnergy'), { x: en.kcal.map((p) => p.x), stacks: [{ label: t('app.actieveEnergie'), color: 'var(--a)', values: en.kcal.map((p) => p.y) }], barUnit: 'kcal', line: en.kg.length ? { label: t('app.gewicht'), unit: 'kg', color: 'var(--b)', points: en.kg } : null, label: t('app.actieveEnergiePerWeek') });
-  const kc = en.kcal.filter((p) => p.y > 0);
-  $('#energyNote').textContent = `${kc.length ? t('app.energyAvg', { kcal: fmt(Math.round(kc.reduce((s2, p) => s2 + p.y, 0) / kc.length)) }) : t('app.energyNone')}${en.kg.length >= 2 ? t('app.energyWeight', { d: `${en.kg[en.kg.length - 1].y - en.kg[0].y >= 0 ? '+' : ''}${n1nl(en.kg[en.kg.length - 1].y - en.kg[0].y)}` }) : ''}. ${en.fromHealth ? t('app.energySrcHealth') : t('app.energySrcGym')}`;
-
   // 7. records
   const byMonth = {};
   for (const r of a.records) byMonth[r.date.slice(0, 7)] = (byMonth[r.date.slice(0, 7)] || 0) + 1;
@@ -102,6 +96,14 @@ function calData() {
   for (const a of state.activities || []) (days[a.date] ||= { gym: [], acts: [] }).acts.push(a);
   return days;
 }
+// Calorieën en gewicht (op Doel, met een eigen vaste periode van 12 weken).
+export function drawEnergy(en) {
+  if (!en || !$('#chartEnergy')) return;
+  comboChart($('#chartEnergy'), { x: en.kcal.map((p) => p.x), stacks: [{ label: t('app.actieveEnergie'), color: 'var(--a)', values: en.kcal.map((p) => p.y) }], barUnit: 'kcal', line: en.kg.length ? { label: t('app.gewicht'), unit: 'kg', color: 'var(--b)', points: en.kg } : null, label: t('app.actieveEnergiePerWeek') });
+  const kc = en.kcal.filter((p) => p.y > 0);
+  $('#energyNote').textContent = `${kc.length ? t('app.energyAvg', { kcal: fmt(Math.round(kc.reduce((s2, p) => s2 + p.y, 0) / kc.length)) }) : t('app.energyNone')}${en.kg.length >= 2 ? t('app.energyWeight', { d: `${en.kg[en.kg.length - 1].y - en.kg[0].y >= 0 ? '+' : ''}${n1nl(en.kg[en.kg.length - 1].y - en.kg[0].y)}` }) : ''}. ${en.fromHealth ? t('app.energySrcHealth') : t('app.energySrcGym')}`;
+}
+
 // Grote kalender (maand of jaar) met de volledige historie.
 export function renderBigCal() {
   const el = $('#bigCal'); if (!el) return;

@@ -1561,7 +1561,7 @@ details.goal-edit > summary .muted { font-weight: 400; }
 .ctiles.big { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 .6rem; }
 .ctile { position: relative; }
 .ctile .ct-head { display: flex; align-items: center; gap: .4rem; margin-bottom: .2rem; }
-.ctile .ct-head .eyebrow { margin: 0; flex: 1; min-width: 0; }
+.ctile .ct-head .eyebrow { margin: 0; flex: 1; min-width: 0; padding-right: 0; white-space: normal; overflow: visible; hyphens: auto; -webkit-hyphens: auto; }
 .ctile .ct-head .info-i { position: static; flex: none; }
 .ctile.big { padding: .9rem 1rem; }
 .ctile.big .mid { font-size: var(--fs-xl); }

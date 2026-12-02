@@ -313,9 +313,10 @@ function renderComposition() {
     const tone = bandTone(band);
     const pillTxt = tone === 'level' ? t('ui.ffmi.short.' + ffmiLevel(band)) : tone ? t('body.pill.' + tone) : '';
     const pill = pillTxt ? `<span class="pill ${tone === 'level' ? '' : tone}">${esc(pillTxt)}</span>` : '';
+    // uitleg: vier metingen hebben een eigen venster met richtlijnen, de rest het algemene venster (wat, waar vandaan, hoe lezen)
     const infoOf = { ffmi: ['ui.ffmi.info'], vo2max: ['ui.vo2.info'], pwv: ['ui.pwv.info'], ecwTbw: ['ui.ecw.info'] };
-    const hasInfo = k in infoOf;
-    const infoLabel = hasInfo ? t(infoOf[k][0]) : '';
+    const hasInfo = k in infoOf || has(`mi.${k}.what`);
+    const infoLabel = k in infoOf ? t(infoOf[k][0]) : hasInfo ? t('mi.aria', { name: label }) : '';
     const info = hasInfo ? `<button type="button" class="info-i" data-metric-info="${k}" aria-label="${esc(infoLabel)}"><span aria-hidden="true">i</span></button>` : '';
     const open = hasInfo ? '<div' : '<button type="button"';
     const close = hasInfo ? '</div>' : '</button>';
@@ -401,7 +402,17 @@ function renderComposition() {
     ev.stopPropagation();
     const key = btn.dataset.metricInfo;
     if (compMetric !== key) { compMetric = key; renderComposition(); }
-    const dlg = $('#' + ({ ffmi: 'ffmiDlg', vo2max: 'vo2Dlg', pwv: 'pwvDlg', ecwTbw: 'ecwDlg' }[key] || 'ffmiDlg'));
+    const own = { ffmi: 'ffmiDlg', vo2max: 'vo2Dlg', pwv: 'pwvDlg', ecwTbw: 'ecwDlg' }[key];
+    if (!own) {
+      const dlg = $('#metricDlg');
+      $('#miTitle').textContent = COMP.find((c) => c[0] === key)?.[1] || key;
+      $('#miWhat').textContent = t(`mi.${key}.what`);
+      $('#miSrc').textContent = t(`mi.${key}.src`);
+      $('#miRead').textContent = t(`mi.${key}.read`);
+      if (dlg && !dlg.open) dlg.showModal();
+      return;
+    }
+    const dlg = $('#' + own);
     if (key === 'vo2max') markVo2Row(dlg);
     if (key === 'pwv') markPwvRow(dlg);
     if (dlg && !dlg.open) dlg.showModal();

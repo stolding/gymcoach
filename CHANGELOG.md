@@ -5,6 +5,10 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.61.0 — 2 december 2026
+- Lichaam: elke meting heeft nu een (i) met uitleg, niet alleen FFMI, VO2max, polsgolfsnelheid en ECW/TBW. Een venster zegt wat het is, waar het vandaan komt (weegschaal, Apple Watch of berekend) en hoe je het leest, in vier talen. De vier metingen met een eigen venster en richtlijnen houden dat venster.
+- Lange namen naast de (i) worden afgebroken in plaats van afgekapt ("Zenuwgezond-heid").
+
 ## 2.60.1 — 2 december 2026
 - Jaaroverzicht: "sinds 15 dec" kreeg geen jaartal en leek daardoor een datum in de toekomst. Nu "sinds 15 dec 2025". In het rapport krijgen datums uit een ander jaar (trainingen, records) ook het jaartal.
 

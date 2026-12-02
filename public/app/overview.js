@@ -707,7 +707,7 @@ function renderWeekStand() {
 export function renderHome() {
   const o = state.overview; if (!o) return;
   const now = new Date();
-  $('#today').textContent = now.toLocaleDateString(localeOf(), { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#today').textContent = `${now.toLocaleDateString(localeOf(), { weekday: 'long', day: 'numeric', month: 'long' })} · ${t('home.week', { w: planIso(null).w })}`;
   const h = now.getHours();
   $('#greet').textContent = (h < 12 ? t('app.goedemorgen') : h < 18 ? t('app.goedemiddag') : t('app.goedenavond')) + ', ' + (state.me?.name || '');
   $('#tip').textContent = o.tip;
@@ -723,25 +723,25 @@ export function renderHome() {
   $('#nextCard').classList.add('hidden');
 
   $('#strength').innerHTML = `<div class="eyebrow">${t('app.krachtGeschat1rmLaatste')}</div>` + (o.strength.length
-    ? `<div class="str-grid">${o.strength.map((x) => `<div class="str"><div class="str-name">${esc(x.name)}</div><div class="row between"><div><span class="mid">${x.e1rm}</span> <span class="muted">kg</span><div class="small"><span class="${x.deltaPct >= 0 ? 'up' : 'down'}">${x.deltaPct >= 0 ? '▲' : '▼'} ${Math.abs(x.deltaPct)}%</span></div></div>${spark(x.spark)}</div></div>`).join('')}</div>`
+    ? `<div class="str-grid">${o.strength.map((x) => `<div class="str"><div class="str-name" title="${esc(x.name)}">${esc(x.name)}</div><div class="str-num"><span class="mid">${fmtNum(x.e1rm)}</span> <span class="muted">kg</span></div><div class="small"><span class="${x.deltaPct >= 0 ? 'up' : 'down'}">${x.deltaPct >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(x.deltaPct))}%</span></div>${spark(x.spark, { w: 200, h: 36, cls: 'sp str-sp' })}</div>`).join('')}</div>`
     : '<div class="empty">' + t('app.naEenPaarTrainingen') + '</div>');
 
-  // trainingskalender: laatste 8 weken, nieuwste bovenaan
+  // trainingskalender: strook van 8 weken, oudste links; de details per dag staan in de tooltip, een klik opent de dag
   const today = new Date(); today.setHours(12, 0, 0, 0);
   const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
   const short = (d) => d.toLocaleDateString(localeOf(), { day: 'numeric', month: 'short' }).replace('.', '');
-  let rows = '', trainedDays = 0;
-  for (let wk = 0; wk < 8; wk++) {
+  let trainedDays = 0, goalWeeks = 0;
+  const weeks = [];
+  for (let wk = 7; wk >= 0; wk--) {
     const ws = new Date(monday); ws.setDate(monday.getDate() - wk * 7);
-    const we = new Date(ws); we.setDate(ws.getDate() + 6);
     let cells = '', count = 0;
     for (let d = 0; d < 7; d++) {
       const dt = new Date(ws); dt.setDate(ws.getDate() + d);
       const info = o.days[keyOf(dt)];
       const future = dt > today, isToday = keyOf(dt) === keyOf(today);
       const dayActs = (state.activities || []).filter((a) => a.date === keyOf(dt));
-      // het getal in het vak is de hele dag, ook als er alleen Apple Health is
+      // de kleur is de hele dag, ook als er alleen Apple Health is
       const min = Math.round((info?.min || 0) + dayActs.reduce((s, a) => s + (Number(a.minutes) > 0 ? Number(a.minutes) : 0), 0));
       const lvl = !min ? '' : min < 25 ? 'l1' : min < 45 ? 'l2' : 'l3';
       if (info) { count += Math.max(1, info.titles.length); trainedDays++; }
@@ -751,19 +751,17 @@ export function renderHome() {
       if (dayActs.length) tipParts.push(dayActs.map(actLine).join(', '));
       else if (!info && !future) tipParts.push(t('app.rustdag'));
       const tip = `${dt.toLocaleDateString(localeOf(), { weekday: 'long', day: 'numeric', month: 'long' })}${tipParts.length ? ' — ' + tipParts.join(' — ') : ''}`;
-      const actDots = dayActs.length ? `<span class="cd-acts">${dayActs.slice(0, 3).map((a) => `<i style="background:${actColor(a.type)}"></i>`).join('')}</span>` : '';
-      cells += `<div class="cd ${lvl} ${future ? 'fut' : ''} ${isToday ? 'today' : ''}${info || dayActs.length ? ' click" data-date="' + keyOf(dt) + '" tabindex="0" role="button' : ''}" data-day="${keyOf(dt)}" title="${esc(tip)}"><span class="dn">${dt.getDate()}</span>${min ? `<span class="dm">${min}′</span>` : ''}${actDots}</div>`;
+      const click = info || dayActs.length;
+      cells += `<span class="cday ${lvl}${future ? ' fut' : ''}${isToday ? ' is-today' : ''}${click ? ' click' : ''}"${click ? ` data-date="${keyOf(dt)}" tabindex="0" role="button"` : ''} title="${esc(tip)}" aria-label="${esc(tip)}">${dayActs.length && !info ? '<i class="cday-act"></i>' : ''}</span>`;
     }
     const hit = count >= o.week.target;
-    rows += `<div class="cw" data-from="${keyOf(ws)}" data-to="${keyOf(we)}" data-n="${count}" data-goal="${o.week.target}">${wk === 0 ? t('ui.stats.dezeWeek') : `${short(ws)} – ${short(we)}`}</div>${cells}<div class="cs ${hit ? 'hit' : ''}">${count}/${o.week.target}</div>`;
+    if (hit) goalWeeks++;
+    weeks.push(`<div class="cal-wk"><div class="cal-wl"><span>${wk === 0 ? t('ui.stats.dezeWeek') : short(ws)}</span><b class="cs${hit ? ' hit' : ''}" title="${esc(t('app.doel'))}">${count}/${o.week.target}</b></div><div class="cal-days">${cells}</div></div>`);
   }
-  $('#heat').innerHTML = `<div class="row between wrap gap"><div class="eyebrow">${t('app.trainingskalenderLaatste8Weken')}</div><div class="muted">${t('app.trainingsdagen2', { trainedDays })}</div></div>
-    <div class="cal">
-      <div></div>${weekdaysShort().map((d) => `<div class="ch">${d}</div>`).join('')}<div class="ch">${t('app.doel')}</div>
-      ${rows}
-    </div>
-    <div class="legend">${t('app.gekleurdGetraind4343')} <span class="sq l1"></span>&lt;25 <span class="sq l2"></span>25–45 <span class="sq l3"></span>${t('app.gt45MinOmrand')}</div>`;
-  $('#heat').querySelectorAll('.cd[data-date]').forEach((c) => {
+  $('#heat').innerHTML = `<div class="row between wrap gap"><div class="eyebrow">${t('app.trainingskalenderLaatste8Weken')}</div><div class="muted small">${t('app.trainingsdagen2', { trainedDays })} · ${t('cal.goalWeeks', { n: goalWeeks, of: 8 })}</div></div>
+    <div class="cal-strip">${weeks.join('')}</div>
+    <div class="legend small">${t('cal.legend')} <span class="sq l1"></span>&lt;25 <span class="sq l2"></span>25–45 <span class="sq l3"></span>&gt;45 min · <i class="cday-act cday-act-lg"></i>${t('cal.dot')} · ${t('cal.click')}</div>`;
+  $('#heat').querySelectorAll('.cday[data-date]').forEach((c) => {
     const go = () => openDay(c.dataset.date);
     c.addEventListener('click', go);
     c.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });

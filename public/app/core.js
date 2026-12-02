@@ -64,7 +64,8 @@ export function applyTheme(t) {
   if (t === 'auto') delete root.dataset.theme; else root.dataset.theme = t;
   try { localStorage.setItem('gc-theme', t); } catch {}
   const [icon, label] = THEMES[t];
-  $('#themeBtn').textContent = icon; $('#themeBtn').title = tx('app.themaKlikOmTe', { label });
+  const tb = $('#themeBtn'); // de knop staat niet meer in de menubalk; thema kies je in het gebruikersvenster
+  if (tb) { tb.textContent = icon; tb.title = tx('app.themaKlikOmTe', { label }); }
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]').content = dark ? '#0f1012' : '#f4f3ef';
 }
@@ -85,7 +86,12 @@ export function renderSyncStatus() {
   const s = $('#syncStatus');
   if (state.setup && !state.setup.speediance) { s.textContent = t('app.speedianceNogNietGekoppeld'); s.title = t('app.instellingenSpeedianceAccount'); s.style.color = ''; return; }
   if (m.lastSyncError) { s.textContent = t('app.syncFout'); s.title = m.lastSyncError; s.style.color = 'var(--warn)'; }
-  else if (m.lastSync) { s.textContent = t('app.gesynct') + new Date(m.lastSync).toLocaleString(localeOf(), { dateStyle: 'short', timeStyle: 'short' }); s.style.color = ''; s.title = ''; }
+  else if (m.lastSync) {
+    // vandaag alleen de tijd, anders dag en maand erbij; de volledige datum staat in de tooltip
+    const d = new Date(m.lastSync), today = d.toDateString() === new Date().toDateString();
+    const when = today ? d.toLocaleTimeString(localeOf(), { hour: '2-digit', minute: '2-digit' }) : d.toLocaleString(localeOf(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    s.textContent = t('app.gesynct') + when; s.style.color = ''; s.title = d.toLocaleString(localeOf(), { dateStyle: 'full', timeStyle: 'short' });
+  }
   else s.textContent = t('app.nogNietGesynct');
 }
 

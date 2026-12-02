@@ -5,6 +5,12 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.51.0 — 2 december 2026
+- Menubalk: logo, tabbladen en Sync in één balk. De syncstatus is kort (vandaag alleen de tijd; de volledige datum in de tooltip). Taal en thema kies je in het gebruikersvenster (klik op je avatar); op een smal scherm staan de tabbladen onder het logo.
+- Overzicht: achter de datum staat de week ("Woensdag 2 december · week 49"); alleen de eerste letter is een hoofdletter.
+- Kracht in vier kolommen met de lijn onder het getal; het geschatte 1RM en het percentage staan in de notatie van je taal (41,3 in plaats van 41.3).
+- Trainingskalender als strook van 8 weken, oudste links: per week het aantal tegen het weekdoel, per dag de kleur van de minuten. Datum, minuten en trainingen staan in de tooltip; een klik opent de dag. Een stip is een dag met alleen een activiteit uit Apple Health. Kalender en Plan deze week staan elk over de volle breedte.
+
 ## 2.50.1 — 2 december 2026
 - Het intensiteitsfiguur (Plan deze week, trainingsoverzicht, editor) heeft vaste blauwe trappen. In het donkere thema: hoe lichter het blauw, hoe meer sets een spiergroep krijgt. In het lichte thema: hoe voller het blauw, hoe meer (lichtblauw valt op wit weg).
 - Bij Plan deze week en in het trainingsoverzicht staat een legenda: geen, weinig, gemiddeld en veel sets (deze week of in deze training).

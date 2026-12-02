@@ -2045,4 +2045,10 @@ export default {
   'int.few': 'few',
   'int.mid': 'medium',
   'int.many': 'many',
+  // Overzicht: week bij de datum en de kalenderstrook (2.51)
+  'home.week': 'week {w}',
+  'cal.goalWeeks': 'weekly goal met in {n} of {of} weeks',
+  'cal.legend': 'Colour = minutes that day:',
+  'cal.click': 'click a day for the exercises',
+  'cal.dot': 'only an Apple Health activity',
 };

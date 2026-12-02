@@ -17,10 +17,17 @@
 <body>
 <header class="top">
   <div class="brand"><img src="logo.svg?v=__VERSION__" alt="" class="brand-logo" width="28" height="28">GymCoach <span class="sub" data-i18n="ui.top.voorGymMonster">voor Gym Monster</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="home" data-i18n="ui.tabs.overzicht">Overzicht</button>
+    <button class="tab" data-tab="plan" data-i18n="ui.tabs.plan">Plan</button>
+    <button class="tab" data-tab="goal" data-i18n="ui.tabs.doel">Doel</button>
+    <button class="tab" data-tab="body" data-i18n="ui.tabs.lichaam">Lichaam</button>
+    <button class="tab" data-tab="progress" data-i18n="ui.tabs.voortgang">Training</button>
+    <button class="tab" data-tab="stats" data-i18n="ui.tabs.statistieken">Terugkijken</button>
+    <button class="tab" data-tab="settings" data-i18n="ui.tabs.instellingen">Instellingen</button>
+  </nav>
   <div class="sync">
     <span id="syncStatus" class="muted">—</span>
-    <div id="topLang"></div>
-    <button id="themeBtn" class="btn ghost theme-btn" title="Thema wisselen" aria-label="Thema wisselen"></button>
     <button id="syncBtn" class="btn ghost" data-i18n="ui.top.sync">Sync</button>
     <button id="userBtn" class="btn ghost user-btn" aria-haspopup="dialog"><span class="avatar" id="avatar">?</span><span id="userName"></span></button>
   </div>
@@ -42,15 +49,7 @@
   </form>
 </div>
 
-<nav class="tabs" role="tablist">
-  <button class="tab active" data-tab="home" data-i18n="ui.tabs.overzicht">Overzicht</button>
-  <button class="tab" data-tab="plan" data-i18n="ui.tabs.plan">Plan</button>
-  <button class="tab" data-tab="goal" data-i18n="ui.tabs.doel">Doel</button>
-  <button class="tab" data-tab="body" data-i18n="ui.tabs.lichaam">Lichaam</button>
-  <button class="tab" data-tab="progress" data-i18n="ui.tabs.voortgang">Training</button>
-  <button class="tab" data-tab="stats" data-i18n="ui.tabs.statistieken">Terugkijken</button>
-  <button class="tab" data-tab="settings" data-i18n="ui.tabs.instellingen">Instellingen</button>
-</nav>
+
 
 <main>
   <section id="tab-home" class="panel active">
@@ -69,8 +68,8 @@
       <article class="card full hidden" id="goalTile"></article>
       <article class="card wide" id="strength"></article>
       <article class="card" id="prs"></article>
-      <article class="card half" id="heat"></article>
-      <article class="card half" id="weekPlan"></article>
+      <article class="card full" id="heat"></article>
+      <article class="card full" id="weekPlan"></article>
     </div>
   </section>
 

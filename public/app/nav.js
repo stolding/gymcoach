@@ -15,7 +15,7 @@ export function setTheme(next) {
   applyTheme(theme); toast(t('app.thema', { a: THEMES[theme][1] }));
   if (state) { renderHome(); if ($('#tab-progress').classList.contains('active')) renderProgress(); if ($('#tab-body').classList.contains('active')) renderBody(); if ($('#tab-goal').classList.contains('active')) drawGoalCharts(); }
 }
-$('#themeBtn').addEventListener('click', () => { const order = ['dark', 'light', 'auto']; setTheme(order[(order.indexOf(theme) + 1) % 3]); });
+$('#themeBtn')?.addEventListener('click', () => { const order = ['dark', 'light', 'auto']; setTheme(order[(order.indexOf(theme) + 1) % 3]); });
 
 // ---------- tabs ----------
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {

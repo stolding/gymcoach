@@ -135,7 +135,7 @@ dialog select { width: 100%; margin: .5rem 0 1rem; }
 
 /* ---------- overzicht ---------- */
 .hello { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
-.hello #today { text-transform: capitalize; }
+.hello #today::first-letter { text-transform: uppercase; }
 .tip { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r-m); padding: .55rem .8rem; font-size: var(--fs-s); max-width: 520px; }
 .dash { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: .25rem; }
 .dash .card { margin-top: 0; }
@@ -1348,6 +1348,47 @@ button.badge { cursor: pointer; font: inherit; font-size: var(--fs-xs); backgrou
   .tiles4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) { .td-title { font-size: var(--fs-xl); } .tiles4 { grid-template-columns: 1fr; } }
+
+/* Menubalk (2.51): logo, tabbladen en sync in één balk; taal en thema staan in het gebruikersvenster. */
+.top { gap: 1rem; padding: .55rem 1.25rem; justify-content: flex-start; }
+.top .brand { flex: none; }
+.top .brand .sub { display: none; }
+.top .tabs { position: static; flex: 1 1 auto; max-width: none; margin: 0; padding: 0; border: 0; background: none; gap: .2rem; }
+.top .tab { padding: .5rem .85rem; border: 0; border-radius: var(--r-m); font-weight: 500; }
+.top .tab:hover { background: var(--surface-2); }
+.top .tab.active { background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--accent); border-radius: var(--r-m); font-weight: 600; }
+.top .sync { flex: none; margin-left: auto; }
+.top #syncStatus { font-size: var(--fs-s); }
+.top #userName { display: none; }
+.top .user-btn { padding: .3rem; border-radius: 50%; }
+@media (max-width: 1100px) {
+  .top { flex-wrap: wrap; row-gap: .4rem; }
+  .top .tabs { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
+}
+/* Kracht: vier kolommen, de lijn onder het getal */
+.str-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 1.5rem; margin-top: .5rem; }
+.str { display: flex; flex-direction: column; gap: .15rem; }
+.str-num .mid { font-size: var(--fs-l); }
+.str .str-sp { width: 100%; height: 36px; margin-top: .35rem; }
+@media (max-width: 900px) { .str-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Trainingskalender als strook van 8 weken */
+.cal-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .9rem; margin-top: .9rem; }
+.cal-wk { min-width: 0; }
+.cal-wl { display: flex; justify-content: space-between; align-items: baseline; gap: .3rem; font-size: var(--fs-xs); color: var(--muted); margin-bottom: .35rem; white-space: nowrap; }
+.cal-wl .cs { font-size: var(--fs-xs); }
+.cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cday { position: relative; aspect-ratio: 1; border-radius: 4px; background: var(--surface-3); }
+.cday.l1 { background: color-mix(in srgb, var(--data) 35%, var(--surface)); }
+.cday.l2 { background: color-mix(in srgb, var(--data) 65%, var(--surface)); }
+.cday.l3 { background: var(--data); }
+.cday.fut { opacity: .35; }
+.cday.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.cday.click { cursor: pointer; }
+.cday.click:hover, .cday.click:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cday-act { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--ink); opacity: .7; }
+#heat .legend { margin-top: .8rem; }
+.cday-act-lg { position: static; display: inline-block; margin: 0 .1rem 0 .2rem; vertical-align: 1px; }
+@media (max-width: 900px) { .cal-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Beweging: kort en rustig; uit voor wie minder beweging vraagt. */
 dialog[open] { animation: dlg-in .18s var(--ease); }

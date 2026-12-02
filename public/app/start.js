@@ -40,7 +40,7 @@ export async function load() {
   setLang(resolveLang(state.settings?.lang || storedLang(), navigator.languages || [navigator.language]));
   applyI18n();
   // vlaggetjes in de menubalk: zelfde keuze als Instellingen → Training → Taal
-  langPicker($('#topLang'), { auto: true, value: state.settings?.lang || '', onPick: pickLang });
+  if ($('#topLang')) langPicker($('#topLang'), { auto: true, value: state.settings?.lang || '', onPick: pickLang });
   setDefaultFigure(figureFor(state.settings || {}));
   renderMe();
   renderSyncStatus(); renderPlan(); fillSettings(); renderWithingsSettings();

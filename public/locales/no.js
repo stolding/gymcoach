@@ -2045,4 +2045,10 @@ export default {
   'int.few': 'få',
   'int.mid': 'middels',
   'int.many': 'mange',
+  // Overzicht: week bij de datum en de kalenderstrook (2.51)
+  'home.week': 'uke {w}',
+  'cal.goalWeeks': 'ukemålet nådd {n} av {of} uker',
+  'cal.legend': 'Farge = minutter den dagen:',
+  'cal.click': 'klikk på en dag for øvelsene',
+  'cal.dot': 'bare en aktivitet fra Apple Health',
 };

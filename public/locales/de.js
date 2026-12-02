@@ -2045,4 +2045,10 @@ export default {
   'int.few': 'wenige',
   'int.mid': 'mittel',
   'int.many': 'viele',
+  // Overzicht: week bij de datum en de kalenderstrook (2.51)
+  'home.week': 'KW {w}',
+  'cal.goalWeeks': 'Wochenziel in {n} von {of} Wochen erreicht',
+  'cal.legend': 'Farbe = Minuten an dem Tag:',
+  'cal.click': 'Tag anklicken für die Übungen',
+  'cal.dot': 'nur eine Aktivität aus Apple Health',
 };

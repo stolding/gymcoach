@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.60.1 — 2 december 2026
+- Jaaroverzicht: "sinds 15 dec" kreeg geen jaartal en leek daardoor een datum in de toekomst. Nu "sinds 15 dec 2025". In het rapport krijgen datums uit een ander jaar (trainingen, records) ook het jaartal.
+
 ## 2.60.0 — 2 december 2026
 - Rapporten in één opmaak (ontwerp op het canvas). Op Voortgang staan nu twee knoppen: **Rapport (PDF)** en **Jaaroverzicht (PDF)**. Afdrukken is vervallen: dat drukte het scherm af, met knoppen, een lege kalender en 9 pagina's. Afdrukken doe je vanuit de PDF.
 - Rapport (nieuw, lib/report.js): kop met naam, periode en datum van maken; samenvatting met acht tegels, een alinea in gewone taal en de drie weekgrafieken; de trainingen van de periode met het verschil tegen de vorige keer; kracht per spiergroep en per oefening; sets per spiergroep tegen de richtlijn 6–12 met label; balans als zin; spiermassa en volume; activiteit uit Apple Health; patronen in volzinnen; records met een gewone datum. Het heette nog "Terugkijken", met een te kleine inhoud. Komma's, gewone datums en een pijl die werkt (het standaardlettertype van PDF kent geen pijl; die tekent GymCoach nu zelf).

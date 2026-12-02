@@ -5,6 +5,10 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.61.2 — 2 december 2026
+- Nieuw logo, meer het profiel van de Gym Monster: het scherm staat rechtop tussen de zijlijnen van de halter, met een losse lijn erboven. De zijlijnen en gewichten blijven op de stang gecentreerd, zodat het een halter blijft. `public/logo.svg`, de PNG-iconen en het app-icoon zijn opnieuw gemaakt.
+- iPhone-app 2.0.2: nieuw app-icoon, en hetzelfde logo bij inloggen, in Over GymCoach en in Instellingen.
+
 ## 2.61.1 — 2 december 2026
 - Brochure (nl, en, de) bijgewerkt: Voortgang met Rapport en Jaaroverzicht als PDF in plaats van Terugkijken en afdrukken; GymCoach Sync 2.0 in plaats van alleen-lezen; koppelen van Apple Health door in te loggen in de app; stappen van vandaag op Doel; uitleg (i) bij elke meting; polsgolfsnelheid komt van de weegschaal. Nieuwe pagina 13: Op de iPhone.
 - `tools/brochure-render.ps1` maakt de pagina-PNG's en de PDF's met Edge (Segoe UI).

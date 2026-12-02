@@ -5,6 +5,14 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.48.6 — 2 december 2026
+- Beveiliging: elke pagina krijgt een Content-Security-Policy. Scripts komen alleen van de eigen server; een inline script mag alleen met de nonce van dat verzoek. Geen frames, plugins of externe bronnen. Daarbij `Referrer-Policy: same-origin`.
+- De supersetletter van een oefening wordt overal ontsnapt (weekplan en editor). Een gedeeld sjabloon met een gemaakte letter kon zo HTML in het scherm van een andere gebruiker zetten. De server bewaart nu alleen letters en cijfers als supersetletter, bij het plan en bij sjablonen.
+- De twee inline `onclick`'s (naar Overzicht en naar Lichaam) zijn vervangen door `data-go-tab`.
+
+## 2.48.5 — 2 december 2026
+- De architectuurbeschrijving (`documentatie/ARCHITECTUUR.md`) is bijgewerkt. Daarin staan nu de vier talen, de modules voor spierherstel, weekverdeling, weekdagen, doel, activiteitsdoelen, gezondheidsscore, gezondheidsstatus, jaaroverzicht, telefoon en handleiding, de browsermodules voor hulpmiddelen, warming-up, weekringen en periodekeuze, de tabel `health_scores`, de nieuwe routes en de tests.
+
 ## 2.48.4 — 30 november 2026
 - Na een gedane training staat het werkelijke getal onder het geplande: tijd, volume, sets en oefeningen. De extra tegels ernaast zijn weg.
 

@@ -212,7 +212,7 @@ export function openEditor(key, ctx) {
     const hl = selMuscle && e.muscles?.[selMuscle] ? ' hl' : '';
     const mark = attr(spec, i);
     const head = `<div class="ed-exh">
-        <button type="button" class="ed-title" data-ed="open" ${mark} aria-expanded="${opened}"><b>${e.group ? `${e.group}${items.slice(0, i + 1).filter((x) => x.group === e.group).length} · ` : `${i + 1} · `}${esc(e.title)}</b>
+        <button type="button" class="ed-title" data-ed="open" ${mark} aria-expanded="${opened}"><b>${e.group ? `${esc(e.group)}${items.slice(0, i + 1).filter((x) => x.group === e.group).length} · ` : `${i + 1} · `}${esc(e.title)}</b>
           <span class="muted small">${esc(prim || side)}${sec.length ? ' · ' + esc(t('ed.secondary', { list: sec.join(', ') })) : ''}${e.type ? ' · ' + t(e.type === 'compound' ? 'ed.compound' : 'ed.isolation') : ''}${e.fixed ? ` · <span class="badge">${t('ed.fixed')}</span>` : ''}</span></button>
         <div class="ed-acts">
           <button type="button" class="btn ghost small" data-ed="move" ${mark} data-d="-1" aria-label="${t('ed.up')}" ${i === 0 ? 'disabled' : ''}>↑</button>
@@ -259,7 +259,7 @@ export function openEditor(key, ctx) {
       const rounds = Math.max(...grp.map((g) => g.sets.length));
       const rest = items[end].sets[0]?.rest ?? 60;
       html += `<div class="ed-ss"><div class="row between wrap gap"><b class="ed-ss-h">${esc(t('ss.head', { g: e.group, n: rounds, rest }))}</b>
-        <button type="button" class="btn ghost small" data-ed="ss-off" ${attr(spec, i)} data-g="${e.group}">${t('ss.off')}</button></div>
+        <button type="button" class="btn ghost small" data-ed="ss-off" ${attr(spec, i)} data-g="${esc(e.group)}">${t('ss.off')}</button></div>
         <div class="muted small">${t('ss.hint')}</div>
         ${grp.map((g, j) => exCard(g, start + j, specAt(start + j))).join('')}</div>`;
       i = end;

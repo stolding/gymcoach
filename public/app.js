@@ -390,7 +390,7 @@ function exerciseRows(s) {
   const ex = (s.exercises || []).map((e, i) => `
         <button type="button" class="row-item${exDone(s, e) ? ' ex-done' : ''}" data-open="ex" data-i="${i}">
           ${exDone(s, e) ? '<span class="ri-check" title="' + t('app.gedaan3') + '">✓</span>' : `<span class="ri-dot ${e.focus ? 'focus' : ''}" title="${e.focus ? t('app.focusDezeWeek') : ''}"></span>`}
-          <span class="ri-name">${e.group ? `<span class="badge ss">${e.group}${s.exercises.slice(0, i + 1).filter((x) => x.group === e.group).length}</span> ` : ''}${esc(e.title)}</span>
+          <span class="ri-name">${e.group ? `<span class="badge ss">${esc(e.group)}${s.exercises.slice(0, i + 1).filter((x) => x.group === e.group).length}</span> ` : ''}${esc(e.title)}</span>
           <span class="ri-sum">${e.sets?.length ? setsSummary(e) : '—'}${/^↑/.test(e.note || '') ? ' <span class="up">↑</span>' : /^↓/.test(e.note || '') ? ' <span class="down">↓</span>' : ''}</span>
           <span class="ri-chev" aria-hidden="true">›</span>
         </button>`).join('');
@@ -513,7 +513,7 @@ function renderPlan() {
   $('#coachBtn')?.classList.toggle('hidden', !coachOn);
   if (!plan || state.setup?.needed) {
     $('#planTitle').textContent = t('ui.plan.weekplan');
-    $('#planMeta').innerHTML = state.setup?.needed ? '' + t('app.nogGeenPlanDoorloop') + ' <a href="#" onclick="document.querySelector(\'.tab[data-tab=home]\').click();return false">' + t('ui.tabs.overzicht') + '</a>' + t('app.speedianceAccountJeVoorkeuren') + '' : t('app.nogGeenPlanKlik');
+    $('#planMeta').innerHTML = state.setup?.needed ? '' + t('app.nogGeenPlanDoorloop') + ' <a href="#" data-go-tab="home">' + t('ui.tabs.overzicht') + '</a>' + t('app.speedianceAccountJeVoorkeuren') + '' : t('app.nogGeenPlanKlik');
     $('#planOverview').innerHTML = ''; wrap.innerHTML = ''; return;
   }
   if (pastWeek) return renderPastWeek();
@@ -2475,7 +2475,7 @@ function renderHome() {
   const b = o.body;
   $('#tBody').innerHTML = `<div class="eyebrow">${t('ui.body.lichaamsgewicht')}</div>` + (b
     ? `<div class="big">${b.kg}<small> kg</small>${b.fat ? `<small> ${t('app.vet', { fat: b.fat })}</small>` : ''}</div><div class="row between"><div class="small">${b.slope == null ? '<span class="muted">' + t('app.teWeinigMetingen') + '</span>' : `<span class="${(o.goal === 'spieropbouw' ? b.slope >= 0 : b.slope <= 0) ? 'up' : 'down'}">${t('app.kgWeek', { a: b.slope > 0 ? '+' : '', slope: b.slope })}</span>`}</div>${spark(b.spark, { w: 90, h: 28, cls: 'sp b' })}</div>`
-    : `<div class="muted" style="margin-top:.5rem">${t('app.nogGeenMetingen')}</div><button class="btn small ghost" style="margin-top:.5rem" onclick="document.querySelector('.tab[data-tab=body]').click()">${t('app.gewichtInvoeren')}</button>`);
+    : `<div class="muted" style="margin-top:.5rem">${t('app.nogGeenMetingen')}</div><button class="btn small ghost" style="margin-top:.5rem" data-go-tab="body">${t('app.gewichtInvoeren')}</button>`);
 
   $('#strength').innerHTML = `<div class="eyebrow">${t('app.krachtGeschat1rmLaatste')}</div>` + (o.strength.length
     ? `<div class="str-grid">${o.strength.map((x) => `<div class="str"><div class="str-name">${esc(x.name)}</div><div class="row between"><div><span class="mid">${x.e1rm}</span> <span class="muted">kg</span><div class="small"><span class="${x.deltaPct >= 0 ? 'up' : 'down'}">${x.deltaPct >= 0 ? '▲' : '▼'} ${Math.abs(x.deltaPct)}%</span></div></div>${spark(x.spark)}</div></div>`).join('')}</div>`
@@ -4759,6 +4759,12 @@ $('#reviewPrint')?.addEventListener('click', () => {
   const done = () => { document.body.classList.remove('print-review'); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   window.print();
+});
+// Links en knoppen met data-go-tab openen dat tabblad (zonder inline onclick, vanwege de CSP).
+document.addEventListener('click', (ev) => {
+  const go = ev.target.closest?.('[data-go-tab]'); if (!go) return;
+  ev.preventDefault();
+  document.querySelector(`.tab[data-tab="${CSS.escape(go.dataset.goTab)}"]`)?.click();
 });
 $('#reviewPdf')?.addEventListener('click', () => { window.open('/api/stats/review.pdf?' + reviewQuery(), '_blank', 'noopener'); });
 $('#yearPdf')?.addEventListener('click', () => { window.open('/api/stats/year.pdf', '_blank', 'noopener'); });

@@ -1,5 +1,6 @@
 // GymCoach — lokaal trainingsdashboard voor de Speediance Gym Monster (meerdere gebruikers).
 import http from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -699,6 +700,7 @@ const routes = {
       for (const e of s.exercises) {
         if (!Array.isArray(e.sets) || !e.sets.length) e.sets = [{ reps: 10, weight: 5, mode: 1, rest: 60 }];
         e.fixed = !!e.fixed;
+        if (e.group != null) { const g = engine.cleanGroup(e.group); if (g) e.group = g; else delete e.group; }
         for (const set of e.sets) {
           set.reps = int(set.reps, 1, 30, 10);
           set.weight = Math.max(0.5, Math.round(+set.weight * 2) / 2 || 0.5);
@@ -1030,7 +1032,10 @@ const routes = {
     const cur = id ? store.getTemplate(id) : null;
     const keep = ['name', 'warmup', 'cooldown', 'exercises', 'estMinutes', 'muscles'];
     const bodyT = Object.fromEntries(keep.filter((k) => session[k] !== undefined).map((k) => [k, session[k]]));
-    for (const e of bodyT.exercises) { delete e.note; delete e.basis; delete e.restNote; }
+    for (const e of bodyT.exercises) {
+      delete e.note; delete e.basis; delete e.restNote;
+      if (e.group != null) { const g = engine.cleanGroup(e.group); if (g) e.group = g; else delete e.group; }
+    }
     return { template: store.saveTemplate({ id: tid, name: name || session.name || 'Training', shared: shared ?? cur?.shared ?? false, body: bodyT }) };
   },
   'PUT /api/templates/share': async (req) => {
@@ -1436,12 +1441,22 @@ async function send(res, out, req = null) {
     if (out.__binary.filename) h['content-disposition'] = `inline; filename="${out.__binary.filename.replace(/"/g, '')}"`;
     res.writeHead(200, h); return res.end(out.__binary.data);
   }
-  if (out?.__html) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(`<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;padding:2rem;background:#0f1012;color:#ecebe7">${out.__html}`); }
+  if (out?.__html) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(`<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;padding:2rem;background:#0f1012;color:#ecebe7">${withNonce(out.__html, res.cspNonce)}`); }
   // een plan altijd in de taal van de gebruiker (opgeslagen standaardteksten vertalen)
   if (out?.plan?.sessions) out = { ...out, plan: engine.localizePlan(out.plan) };
   res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   return res.end(JSON.stringify(out));
 }
+
+// Content-Security-Policy: scripts alleen van deze server, plus inline scripts met de nonce van dit verzoek.
+// Stijlen mogen inline (style="…" in de opgebouwde HTML). Geen externe bronnen, geen frames.
+const cspFor = (nonce) => [
+  "default-src 'self'", `script-src 'self' 'nonce-${nonce}'`, "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:", "media-src 'self' blob:", "connect-src 'self'", "font-src 'self'",
+  "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
+].join('; ');
+// Zet de nonce op elke <script>-tag zonder attributen in HTML die de server zelf maakt.
+const withNonce = (html, nonce) => (nonce ? html.replaceAll('<script>', `<script nonce="${nonce}">`) : html);
 
 const server = http.createServer((req, res) => store.runAnon(parseAccept(req.headers['accept-language']), () => handleRequest(req, res)));
 // Afhandeling van één verzoek; de talen van de browser staan in de context (voor meldingen in de juiste taal).
@@ -1449,6 +1464,9 @@ async function handleRequest(req, res) {
   const url = new URL(req.url, 'http://x');
   res.setHeader('x-content-type-options', 'nosniff');
   res.setHeader('x-frame-options', 'DENY');
+  res.cspNonce = randomBytes(16).toString('base64');
+  res.setHeader('content-security-policy', cspFor(res.cspNonce));
+  res.setHeader('referrer-policy', 'same-origin');
   try {
     const key = `${req.method} ${url.pathname}`;
     if (publicRoutes[key]) return send(res, await publicRoutes[key](req, url, res));
@@ -1472,7 +1490,7 @@ async function handleRequest(req, res) {
     if (!file.startsWith(path.join(ROOT, 'public'))) { res.writeHead(403); return res.end(); }
     let data = await readFile(file).catch(() => null);
     if (!data) { res.writeHead(404); return res.end('Niet gevonden'); }
-    if (rel === 'index.html') data = Buffer.from(data.toString('utf8').replaceAll('__VERSION__', VERSION));
+    if (rel === 'index.html') data = Buffer.from(withNonce(data.toString('utf8').replaceAll('__VERSION__', VERSION), res.cspNonce));
     // altijd even bij de server navragen (geen verouderde app na een update)
     res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'content-length': data.length, 'cache-control': 'no-cache' });
     res.end(req.method === 'HEAD' ? undefined : data);

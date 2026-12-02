@@ -120,7 +120,7 @@ export default [
     <ol>
       <li><b>Withings.</b> Ob die Waage verbunden ist und wann die letzte Messung war, mit Jetzt abrufen oder Withings verbinden, und Messung hinzufügen.</li>
       <li><b>Gesundheitsbewertung.</b> Dieselbe Bewertung wie in der Übersicht, auf einer festen Skala von 0 bis 10, mit den vier Teilen daneben. „Pro Messwert“ zeigt, was jeder Wert beiträgt.</li>
-      <li><b>Messwerte.</b> In drei Gruppen: Zusammensetzung (Gewicht, Fett % und Muskelmasse groß, mit ihrem Verlauf), Herz und Gefäße, und Kondition und Sonstiges. Das Etikett Gut, Achtung oder Beachten folgt den Richtwerten für dein Alter und Geschlecht. Klicke einen Messwert für die Grafik.</li>
+      <li><b>Messwerte.</b> In drei Gruppen: Zusammensetzung (Gewicht, Fett % und Muskelmasse groß, mit ihrem Verlauf), Herz und Gefäße, und Kondition und Sonstiges. Das Etikett Gut, Achtung oder Beachten folgt den Richtwerten für dein Alter und Geschlecht. Klicke einen Messwert für die Grafik. Das (i) bei jedem Messwert sagt, was es ist, woher es kommt und wie du es liest.</li>
       <li><b>Grafik.</b> Der Verlauf des gewählten Messwerts, mit den Richtwerten als Hintergrund. Ziehe über die Grafik, um hineinzuzoomen; Doppelklick oder die Datumsschaltfläche zeigt wieder den gewählten Zeitraum.</li>
       <li><b>Erholung.</b> Deine Trainingsminuten pro Woche gegenüber deinem Ruhepuls, über die letzten 8 Wochen, mit der Erholungsbewertung.</li>
       <li><b>Alle Messungen.</b> Jeder Wiegetag, eingeklappt.</li>

@@ -120,7 +120,7 @@ export default [
     <ol>
       <li><b>Withings.</b> Of de weegschaal gekoppeld is en wanneer de laatste meting was, met Nu ophalen of Withings koppelen, en Meting toevoegen.</li>
       <li><b>Gezondheidsscore.</b> Dezelfde score als op Overzicht, op een vaste schaal van 0 tot 10, met de vier onderdelen ernaast. “Per meting” toont wat elke waarde bijdraagt.</li>
-      <li><b>Metingen.</b> In drie groepen: samenstelling (gewicht, vet% en spiermassa groot, met hun verloop), hart en vaten, en conditie en overig. Het label Goed, Let op of Aandacht volgt de richtwaarden voor jouw leeftijd en geslacht. Klik een meting voor de grafiek.</li>
+      <li><b>Metingen.</b> In drie groepen: samenstelling (gewicht, vet% en spiermassa groot, met hun verloop), hart en vaten, en conditie en overig. Het label Goed, Let op of Aandacht volgt de richtwaarden voor jouw leeftijd en geslacht. Klik een meting voor de grafiek. De (i) bij elke meting vertelt wat het is, waar het vandaan komt en hoe je het leest.</li>
       <li><b>Grafiek.</b> Het verloop van de gekozen meting, met de richtwaarden als achtergrond. Sleep over de grafiek om in te zoomen; dubbelklik of de datumknop toont weer de gekozen periode.</li>
       <li><b>Herstel.</b> Je trainingsminuten per week tegen je rusthartslag, over de laatste 8 weken, met de herstelscore.</li>
       <li><b>Alle metingen.</b> Elke weegdag, ingeklapt.</li>

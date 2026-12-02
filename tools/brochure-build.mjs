@@ -1,8 +1,8 @@
 /**
  * Bron van de brochure (nl, en, de). Schrijft HTML; tools/brochure-render.ps1
- * maakt daar de pagina-PNG's en de drie PDF's van.
+ * maakt daar op Windows met Edge de pagina-PNG's en de drie PDF's van.
  *
- *   node tools/brochure-build.mjs
+ *   node tools/brochure-build.mjs; powershell -ExecutionPolicy Bypass -File tools/brochure-render.ps1
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -73,7 +73,7 @@ const copy = {
   nl: {
     foot: 'GymCoach · voorbeelddata',
     pages: [
-      (n) => page(n, 'versie 2.32.15', `
+      (n) => page(n, 'versie 2.61.1', `
         <div class="cover-top"><div class="brand"><img src="${logo}" alt="">GymCoach</div><span class="pill">voor de Speediance Gym Monster</span></div>
         <h1 style="font-size:40px;margin-top:28px">Je eigen AI-trainer.<br>Een plan dat met je meegroeit.</h1>
         <p class="lead">GymCoach leest je trainingen, maakt elke week een schema, volgt je doel en je gezondheidsscore, en zet het plan met één klik op het toestel. Je data blijft op jouw server.</p>
@@ -89,9 +89,9 @@ const copy = {
         <div class="grid3" style="margin-top:16px">
           <div class="card"><div class="ico">01</div><h2>Persoonlijk weekplan</h2><p>Op wat je de vorige keer echt tilde, en op spieren die nog moeten herstellen.</p></div>
           <div class="card"><div class="ico">02</div><h2>Doel en score</h2><p>Lichaam, kracht, stappen en activiteiten. De gezondheidsscore loopt van 0 tot 10.</p></div>
-          <div class="card"><div class="ico">03</div><h2>Thuis, en onderweg</h2><p>In de browser en alleen-lezen op de iPhone. De handleiding zit in de app.</p></div>
+          <div class="card"><div class="ico">03</div><h2>Thuis, en onderweg</h2><p>In de browser, en op de iPhone met GymCoach Sync: vandaag, je week en widgets.</p></div>
         </div>
-        <div class="card" style="margin-top:16px"><h2>Verder in deze brochure</h2><p>Het weekplan en de editor. Lichaam, Withings en Apple Health. Terugkijken, met afdrukken en PDF. Het rapport na elke training. Doel, gezondheidsscore en de handleiding. En hoe je het op je eigen server zet.</p></div>`),
+        <div class="card" style="margin-top:16px"><h2>Verder in deze brochure</h2><p>Het weekplan en de editor. Lichaam, Withings en Apple Health. Voortgang, met rapport en jaaroverzicht als PDF. Het rapport na elke training. Doel, gezondheidsscore en de handleiding. De iPhone-app. En hoe je het op je eigen server zet.</p></div>`),
       (n) => page(n, 'Wat GymCoach doet', `
         <div class="kicker">Van toestel naar plan</div>
         <h1>GymCoach doet het werk tussen twee trainingen.</h1>
@@ -155,25 +155,26 @@ const copy = {
         <div class="grid2" style="margin-top:12px">
           <div class="card"><h2>De kleur volgt de score</h2><p>Groener als de meting de gezondheidsscore omhoog trekt. Een BMI die naar 22 gaat wordt groener, ook als het getal daalt. Een rusthartslag die stijgt wordt roder, ook al is “hoger” hier geen vooruitgang.</p></div>
           <div class="card"><h2>Samenstelling</h2><p>Vet, spiermassa en de verdeling over armen, benen en romp. ECW/TBW is het water buiten de cellen gedeeld door al het lichaamswater; onder 0,40 is gebruikelijk. De cijfers komen van de Withings-weegschaal, zodra die is gekoppeld.</p></div>
-          <div class="card"><h2>Hart en conditie</h2><p>Rusthartslag, HRV, VO2max en polsgolfsnelheid uit Apple Health. Stappen en activiteiten van dezelfde iPhone vullen het doel van de week.</p></div>
-          <div class="card"><h2>Geen medisch oordeel</h2><p>De score en de kleuren zijn een samenvatting van je eigen metingen, om te zien of het de goede kant op gaat. Ze vervangen geen arts.</p></div>
-        </div>`),
-      (n) => page(n, 'Terugkijken', `
+          <div class="card"><h2>Hart en conditie</h2><p>Rusthartslag, HRV en VO2max van de Apple Watch, polsgolfsnelheid van de weegschaal. Stappen en activiteiten van dezelfde iPhone vullen het doel van de week.</p></div>
+          <div class="card"><h2>Uitleg bij elke meting</h2><p>Tik op de (i): wat de meting is, of die van de weegschaal, de Apple Watch of van GymCoach zelf komt, en hoe je hem leest. Bij BMI staat bijvoorbeeld dat veel spiermassa hem te hoog maakt.</p></div>
+        </div>
+        <p class="note">De score en de kleuren vatten je eigen metingen samen, om te zien of het de goede kant op gaat. Ze vervangen geen arts.</p>`),
+      (n) => page(n, 'Voortgang', `
         <div class="kicker">Cijfers over langere tijd</div>
-        <h1>Terugkijken: kracht, volume en herstel in één tab.</h1>
-        <p class="lead">Voorheen heette dit Analyse. Dezelfde grafieken, plus afdrukken en een PDF van de hele tab.</p>
+        <h1>Voortgang: één periode, vijf onderdelen.</h1>
+        <p class="lead">Kies een periode en alles volgt: samenvatting, trainingen, kracht, spiergroepen en activiteit. Twee knoppen zetten het op papier.</p>
         <div class="grid2">
-          <div class="card"><h2>Krachtindex</h2><p>100 is je start. De lijn is de mediaan van je sessies, zodat één uitschieter het beeld niet trekt. Een sessie die meer dan 15% van die mediaan afwijkt, telt niet mee.</p></div>
-          <div class="card"><h2>Volume en sets</h2><p>Totaal per week, per spiergroep, en of de week in balans is. Een spiergroep die achterblijft zie je terug in het volgende plan.</p></div>
-          <div class="card"><h2>Wanneer en herstel</h2><p>Op welke dagen je trainde, hoe lang je herstelde, en of de verbrande energie meeloopt met je gewicht.</p></div>
-          <div class="card"><h2>Kilometers en stappen</h2><p>Cardio en de stappenteller naast de krachttraining, uit Apple Health. Zo zie je de week zoals je die echt bewoog.</p></div>
-          <div class="card"><h2>Afdrukken en PDF</h2><p>De hele tab past op papier. Een blok dat niet meer op de pagina past, schuift in zijn geheel naar de volgende.</p></div>
-          <div class="card"><h2>Records</h2><p>Je zwaarste set per oefening, en wanneer die viel. Het trainingsrapport na afloop mailt dezelfde soort cijfers per sessie.</p></div>
+          <div class="card"><h2>Samenvatting</h2><p>De kerncijfers, trainingen, volume en minuten per week, en de jaren naast elkaar. Onder Trainingen het logboek en een kalender met je hele geschiedenis.</p></div>
+          <div class="card"><h2>Kracht</h2><p>Krachtindex per spiergroep; 100 is je start. De lijn volgt de mediaan, zodat één uitschieter het beeld niet trekt. Per oefening een geschatte 1RM en je records.</p></div>
+          <div class="card"><h2>Spiergroepen</h2><p>Sets per week tegen de richtlijn, de balans tussen duwen en trekken en tussen boven- en onderlichaam, en spiermassa naast volume.</p></div>
+          <div class="card"><h2>Activiteit</h2><p>Cardio, kilometers en stappen uit Apple Health, en op welke dagen en uren je traint.</p></div>
+          <div class="card"><h2>Rapport (PDF)</h2><p>De gekozen periode op papier: samenvatting, trainingen, kracht, spiergroepen, activiteit, patronen en records. Een tabel loopt netjes door op de volgende pagina.</p></div>
+          <div class="card"><h2>Jaaroverzicht (PDF)</h2><p>De laatste 52 weken op één A4: score, gewicht, trainingen en minuten per week, in dezelfde opmaak als het rapport.</p></div>
         </div>`),
       (n) => page(n, 'Na elke training', `
         <div class="kicker">In je mailbox</div>
         <h1>Je trainingsrapport, vanzelf na elke sessie.</h1>
-        <p class="lead">Zodra de training binnen is, maakt GymCoach een PDF en mailt die naar je toe. Of je opent hem in de app.</p>
+        <p class="lead">Zodra de training binnen is, maakt GymCoach een PDF en mailt die naar je toe. Of je opent hem in de app, ook op de iPhone, waar je de training een cijfer geeft.</p>
         <div class="grid2">
           <div class="card"><h2>Kerncijfers</h2><p>Duur, sets, volume, calorieën en hartslag, plus de figuur met de sets per spiergroep.</p></div>
           <div class="card"><h2>Vergeleken met de vorige keer</h2><p>Duur, volume, sets en hartslag tegenover het gemiddelde van de laatste vier keer dezelfde training.</p></div>
@@ -190,7 +191,7 @@ const copy = {
           <div class="card"><h2>Rust en sets</h2><p>Vrouwen krijgen in de standaard ongeveer 20% kortere rust en waar het past een set extra. De formules voor maximale hartslag verschillen per geslacht. Je kunt de rust ook zelf vastzetten.</p></div>
           <div class="card"><h2>Je eigen herstel</h2><p>Na een zware sessie wacht een spiergroep langer. Dat is jouw patroon, niet een tabel uit een boek. De week schuift de oefening naar een dag waarop die spier weer mee kan.</p></div>
           <div class="card"><h2>Taal</h2><p>Nederlands, Engels, Duits en Noors. De brochure zelf is er in het Nederlands, Engels en Duits.</p></div>
-          <div class="card"><h2>Handleiding</h2><p>Instellingen → Handleiding, en op de iPhone onder Meer. Koppelen, hoe er gemeten wordt, de gezondheidsscore, en elk scherm met een voorbeeld.</p></div>
+          <div class="card"><h2>Handleiding</h2><p>Instellingen → Handleiding, en op de iPhone achter het tandwiel. Koppelen, hoe er gemeten wordt, de gezondheidsscore, en elk scherm met een voorbeeld.</p></div>
         </div>
         <div class="card" style="margin-top:10px"><h2>Wat je zelf invult</h2><p>Geslacht, geboortedatum, lengte en eenheden staan bij Instellingen. Het stappendoel, de activiteiten en het lichaamsdoel staan op de tab Doel. De weegschaal koppel je eenmalig; daarna komen de metingen vanzelf.</p></div>`),
       (n) => page(n, 'Techniek', `
@@ -202,7 +203,7 @@ const copy = {
           <div class="card"><h2>Nodig</h2><ul><li>Speediance Gym Monster</li><li>Een Linux-server met Node 22.5+</li><li>Een browser op je laptop</li></ul></div>
           <div class="card"><h2>Optioneel</h2><ul><li>Withings-weegschaal</li><li>GymCoach Sync op de iPhone</li><li>Eigen mailbox (SMTP)</li><li>Claude, of een lokaal model</li></ul></div>
         </div>
-        <p class="note">De iPhone-app leest alleen: overzicht, plan, doel en lichaam. Koppelen van Apple Health gebruikt een aparte sleutel, niet je inlogsessie. De sleutel maak je in GymCoach; op de telefoon vul je het adres van de site in.</p>`),
+        <p class="note">GymCoach Sync logt in met je eigen account en koppelt Apple Health dan zelf, met een eigen sleutel naast die van Health Auto Export. Plan en doelen zet je op de computer; op de iPhone voer je een weging in, plan je een korte training en geef je een rapport een cijfer.</p>`),
       (n) => page(n, 'Doel', `
         <div class="kicker">Waar je naartoe werkt</div>
         <h1>Een doel voor lichaam, kracht, stappen en activiteiten.</h1>
@@ -210,7 +211,7 @@ const copy = {
         <div class="grid2">
           <div class="card"><h2>Lichaam</h2><p>Kies hoeveel kilo je wilt bewegen en in hoeveel weken. GymCoach trekt de rechte lijn en zet je wegingen ernaast. Vetpercentage en spiermassa kunnen mee, als je die invult.</p></div>
           <div class="card"><h2>Kracht per spiergroep</h2><p>Tot zes spiergroepen, met een percentage en een datum. Het plan kiest de oefeningen die daarbij horen. Je hoeft geen oefening voor oefening een doel te zetten.</p></div>
-          <div class="card"><h2>Stappen</h2><p>Een doel per dag. De iPhone levert het aantal via Apple Health, samen met de rest van de dagtotalen.</p></div>
+          <div class="card"><h2>Stappen</h2><p>Een doel per dag. Op Doel en op de iPhone zie je de stappen van vandaag, met je gemiddelde eronder. Bij gewicht en spiermassa staat de datum van de laatste meting.</p></div>
           <div class="card"><h2>Activiteiten</h2><p>Wandelen, zwemmen, padel: hoe vaak, hoe lang, en eventueel een afstand. GymCoach stelt doelen voor uit je laatste vier weken. Apple Health kleurt de balk als het gelukt is.</p></div>
           <div class="card"><h2>Eten</h2><p>De streefinname komt uit Mifflin-St Jeor, met je doel erin verwerkt, plus een hoeveelheid eiwit. Uurwaarden uit Apple Health worden opgeteld tot een dagtotaal.</p></div>
           <div class="card"><h2>Het schema blijft van jou</h2><p>Het plan kan meeschuiven met je doel, als je dat aanzet. Zet je het uit, dan blijft het schema zoals je het had, en volgt alleen de grafiek je lijn.</p></div>
@@ -225,20 +226,37 @@ const copy = {
         </div>
         <div class="grid2" style="margin-top:12px">
           <div class="card"><h2>De pijl is niet het doel</h2><p>Een getal dat stijgt is niet vanzelf goed. De kleur kijkt of die meting de score omhoog of omlaag trekt. Zo wordt een dalend vetpercentage groen en een stijgende rusthartslag rood.</p></div>
-          <div class="card"><h2>Op de iPhone</h2><p>Koppen per categorie, een icoon per meting, en een tabel met het verloop. Alleen lezen: wijzigen doe je op de site.</p></div>
+          <div class="card"><h2>Op de iPhone</h2><p>Dezelfde score op het tabblad Lichaam van GymCoach Sync, met koppen per categorie, en als widget op je toegangsscherm.</p></div>
         </div>
         <p class="note">De score is een hulpmiddel om je reeks metingen te volgen. Het is geen diagnose en geen advies van een arts.</p>`),
       (n) => page(n, 'Handleiding', `
         <div class="kicker">In de app, en op de iPhone</div>
         <h1>Uitleg bij elk scherm, met een voorbeeld.</h1>
-        <p class="lead">Instellingen → Handleiding. Op de iPhone staat hetzelfde onder Meer. De plaatjes zijn van een voorbeeldgebruiker, zodat je ziet wat elk blok toont.</p>
+        <p class="lead">Instellingen → Handleiding. Op de iPhone staat hetzelfde achter het tandwiel. De plaatjes zijn van een voorbeeldgebruiker, zodat je ziet wat elk blok toont.</p>
         <div class="grid2">
-          <div class="card"><h2>Nieuw: koppelen</h2><p>Withings: de beheerder maakt een app op developer.withings.com, daarna Koppel Withings. Apple Health: in GymCoach een koppelsleutel (begint met gch_), op de iPhone het adres van de site. Dat adres is niet het ingest-adres.</p></div>
-          <div class="card"><h2>De schermen</h2><p>Overzicht, Plan, Doel, Lichaam, Training, Terugkijken en Instellingen. Per tab een genummerde pagina en een close-up per blok, met wat je daar ziet.</p></div>
+          <div class="card"><h2>Koppelen</h2><p>Withings: de beheerder maakt een app op developer.withings.com, daarna Koppel Withings. Apple Health: log in op GymCoach Sync en de app koppelt zichzelf. Voor Health Auto Export maak je een koppelsleutel in GymCoach.</p></div>
+          <div class="card"><h2>De schermen</h2><p>Overzicht, Plan, Doel, Lichaam, Voortgang en Instellingen. Per tab een genummerde pagina en een close-up per blok, met wat je daar ziet.</p></div>
           <div class="card"><h2>Hoe er gemeten wordt</h2><p>Progressie, herstel, de gezondheidsscore en waar een cijfer vandaan komt. Dezelfde tekst als deze brochure, maar naast de knoppen die je echt gebruikt.</p></div>
-          <div class="card"><h2>Onderweg</h2><p>GymCoach Sync toont overzicht, plan, doel, lichaam en de score. Wijzigen, mail en de koppelingen doe je op de site. Zonder wifi thuis kan de health-sync wachten, als je dat zo instelt.</p></div>
+          <div class="card"><h2>Onderweg</h2><p>GymCoach Sync heeft vijf tabbladen: Vandaag, Week, Trainingen, Doel en Lichaam. Plan en doelen zet je op de site. De health-sync loopt over internet, ook buiten je wifi thuis.</p></div>
         </div>
         <p class="note">De handleiding volgt de taal van de app: Nederlands, Engels, Duits of Noors.</p>`),
+      (n) => page(n, 'Op de iPhone', `
+        <div class="kicker">GymCoach Sync</div>
+        <h1>Je dag in je broekzak.</h1>
+        <p class="lead">De iPhone-app hoort bij GymCoach. Je logt in met je eigen account; daarna gaan workouts, eten, stappen en hartslag vanzelf naar je server.</p>
+        <div class="mock">
+          <div class="row" style="justify-content:space-between;align-items:center"><div><div class="kicker">Vandaag · 18:00</div><b>Full Body A</b><div style="color:#9a9ca3;font-size:12px">12 oefeningen · ±45 min</div></div><span class="pill orange">Zet op Gym Monster</span></div>
+          <div class="tiles" style="margin-top:12px"><div class="tile"><span>Eten</span><b>1.640 kcal</b></div><div class="tile"><span>Stappen</span><b>6.120</b></div><div class="tile"><span>Week</span><b>2 / 3</b></div><div class="tile"><span>Score</span><b>6,3</b></div></div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="card"><h2>Vandaag</h2><p>Eten en stappen live uit Apple Health, de training van vandaag met Zet op Gym Monster, en na afloop het rapport om een cijfer te geven.</p></div>
+          <div class="card"><h2>Week</h2><p>De week als strook, met het herstel per training. Op een vrije dag voegt Kort een korte training toe voor de spiergroepen die achterlopen.</p></div>
+          <div class="card"><h2>Trainingen</h2><p>Het logboek van de Gym Monster en je wandelingen, met records en het rapport per training.</p></div>
+          <div class="card"><h2>Doel en Lichaam</h2><p>Dezelfde stand als op de computer. Een weging invoeren of een afwijkende weging afhandelen kan hier ook.</p></div>
+          <div class="card"><h2>Widgets</h2><p>Vandaag en Week op het beginscherm. Op het toegangsscherm losse ringen en balken voor eten, stappen, week, spieren, score en gewicht.</p></div>
+          <div class="card"><h2>Meldingen</h2><p>Het rapport na een training, een herinnering een uur ervoor, ’s avonds als je eiwit achterloopt, en bij een afwijkende weging. Per soort aan of uit.</p></div>
+        </div>
+        <p class="note">GymCoach Sync staat niet in de App Store. Je bouwt de app met je eigen Apple-ontwikkelaarsaccount via GitHub Actions; de handleiding staat in ios/README.md.</p>`),
     ],
   },
   en: {
@@ -248,7 +266,7 @@ const copy = {
 };
 
 const enPages = [
-  (n) => page(n, 'version 2.32.15', `
+  (n) => page(n, 'version 2.61.1', `
     <div class="cover-top"><div class="brand"><img src="${logo}" alt="">GymCoach</div><span class="pill">for the Speediance Gym Monster</span></div>
     <h1 style="font-size:40px;margin-top:28px">Your own AI trainer.<br>A plan that grows with you.</h1>
     <p class="lead">GymCoach reads your sessions, builds each week, tracks your goal and your health score, and sends the plan to the machine in one click. Your data stays on your server.</p>
@@ -264,9 +282,9 @@ const enPages = [
     <div class="grid3" style="margin-top:16px">
       <div class="card"><div class="ico">01</div><h2>A personal week</h2><p>Based on what you actually lifted, and on muscles that still need to recover.</p></div>
       <div class="card"><div class="ico">02</div><h2>Goal and score</h2><p>Body, strength, steps and activities. The health score runs from 0 to 10.</p></div>
-      <div class="card"><div class="ico">03</div><h2>At home, and away</h2><p>In the browser, and read-only on iPhone. The guide lives in the app.</p></div>
+      <div class="card"><div class="ico">03</div><h2>At home, and away</h2><p>In the browser, and on iPhone with GymCoach Sync: today, your week and widgets.</p></div>
     </div>
-    <div class="card" style="margin-top:16px"><h2>Also in this brochure</h2><p>The week plan and the editor. Body, Withings and Apple Health. Looking back, with print and PDF. The report after every session. Goal, health score and the guide. And how to run it on your own server.</p></div>`),
+    <div class="card" style="margin-top:16px"><h2>Also in this brochure</h2><p>The week plan and the editor. Body, Withings and Apple Health. Progress, with a report and a year overview as PDF. The report after every session. Goal, health score and the guide. The iPhone app. And how to run it on your own server.</p></div>`),
   (n) => page(n, 'What GymCoach does', `
     <div class="kicker">From machine to plan</div>
     <h1>GymCoach does the work between two sessions.</h1>
@@ -327,25 +345,26 @@ const enPages = [
     <div class="grid2" style="margin-top:12px">
       <div class="card"><h2>Colour follows the score</h2><p>Greener when the reading pulls the health score up. A BMI moving toward 22 turns greener even if the number falls. A rising resting heart rate turns redder, because higher is not progress here.</p></div>
       <div class="card"><h2>Composition</h2><p>Fat, muscle and the split across arms, legs and torso. ECW/TBW is the water outside the cells divided by all body water; below 0.40 is usual. The numbers come from the Withings scale once it is linked.</p></div>
-      <div class="card"><h2>Heart and fitness</h2><p>Resting heart rate, HRV, VO2max and pulse-wave velocity from Apple Health. Steps and activities from the same iPhone fill the week’s goal.</p></div>
-      <div class="card"><h2>Not a medical opinion</h2><p>The score and the colours summarise your own readings, so you can see the direction. They do not replace a doctor.</p></div>
-    </div>`),
-  (n) => page(n, 'Looking back', `
-    <div class="kicker">Numbers over a longer stretch</div>
-    <h1>Looking back: strength, volume and recovery on one tab.</h1>
-    <p class="lead">This tab used to be called Analysis. The same charts, plus print and a PDF of the whole tab.</p>
-    <div class="grid2">
-      <div class="card"><h2>Strength index</h2><p>100 is your start. The line is the median of your sessions, so one outlier does not drag the picture. A session more than 15% off that median is left out.</p></div>
-      <div class="card"><h2>Volume and sets</h2><p>Weekly totals, per muscle, and whether the week is balanced. A muscle that falls behind shows up in the next plan.</p></div>
-      <div class="card"><h2>When, and recovery</h2><p>Which days you trained, how long you recovered, and whether burned energy tracks your weight.</p></div>
-      <div class="card"><h2>Kilometres and steps</h2><p>Cardio and the step count beside the weights, from Apple Health. The week as you actually moved.</p></div>
-      <div class="card"><h2>Print and PDF</h2><p>The whole tab fits on paper. A block that no longer fits moves entirely onto the next page.</p></div>
-      <div class="card"><h2>Records</h2><p>Your heaviest set per exercise, and when it happened. The session report emails the same kind of numbers after each workout.</p></div>
-    </div>`),
-  (n) => page(n, 'After every session', `
+      <div class="card"><h2>Heart and fitness</h2><p>Resting heart rate, HRV and VO2max from the Apple Watch; pulse-wave velocity from the scale. Steps and activities from the same iPhone fill the week’s goal.</p></div>
+      <div class="card"><h2>An explanation for every reading</h2><p>Tap the (i): what the reading is, whether it comes from the scale, the Apple Watch or GymCoach itself, and how to read it. For BMI, for example, it says that a lot of muscle pushes it too high.</p></div>
+    </div>
+    <p class="note">The score and the colours summarise your own readings, so you can see the direction. They do not replace a doctor.</p>`),
+  (n) => page(n, 'Progress', `
+        <div class="kicker">Numbers over time</div>
+        <h1>Progress: one period, five sections.</h1>
+        <p class="lead">Pick a period and everything follows: summary, workouts, strength, muscle groups and activity. Two buttons put it on paper.</p>
+        <div class="grid2">
+          <div class="card"><h2>Summary</h2><p>The key numbers, workouts, volume and minutes per week, and the years side by side. Under Workouts, the log and a calendar with your whole history.</p></div>
+          <div class="card"><h2>Strength</h2><p>Strength index per muscle group; 100 is your start. The line follows the median, so one outlier does not drag the picture. Per exercise an estimated 1RM and your records.</p></div>
+          <div class="card"><h2>Muscle groups</h2><p>Sets per week against the guideline, the balance between push and pull and between upper and lower body, and muscle mass beside volume.</p></div>
+          <div class="card"><h2>Activity</h2><p>Cardio, kilometres and steps from Apple Health, and which days and hours you train.</p></div>
+          <div class="card"><h2>Report (PDF)</h2><p>The chosen period on paper: summary, workouts, strength, muscle groups, activity, patterns and records. A table carries on neatly onto the next page.</p></div>
+          <div class="card"><h2>Year overview (PDF)</h2><p>The last 52 weeks on one A4 page: score, weight, workouts and minutes per week, in the same layout as the report.</p></div>
+        </div>`),
+      (n) => page(n, 'After every session', `
     <div class="kicker">In your inbox</div>
     <h1>Your workout report, mailed after every session.</h1>
-    <p class="lead">Once the session has arrived, GymCoach builds a PDF and mails it to you. Or you open it in the app.</p>
+    <p class="lead">Once the session has arrived, GymCoach builds a PDF and mails it to you. Or open it in the app, also on iPhone, where you rate the session.</p>
     <div class="grid2">
       <div class="card"><h2>Headline numbers</h2><p>Duration, sets, volume, calories and heart rate, plus the figure with sets per muscle.</p></div>
       <div class="card"><h2>Compared with last time</h2><p>Duration, volume, sets and heart rate against the average of the last four times you did the same session.</p></div>
@@ -362,7 +381,7 @@ const enPages = [
       <div class="card"><h2>Rest and sets</h2><p>Women get about 20% shorter rest by default, and an extra set where it fits. Max-heart-rate formulas differ by sex. You can pin the rest yourself.</p></div>
       <div class="card"><h2>Your own recovery</h2><p>After a hard session a muscle waits longer. That is your pattern, not a table from a book. The week moves the exercise to a day when that muscle can work again.</p></div>
       <div class="card"><h2>Language</h2><p>Dutch, English, German and Norwegian. This brochure is in Dutch, English and German.</p></div>
-      <div class="card"><h2>Guide</h2><p>Settings → Guide, and on iPhone under More. Connecting, how readings are taken, the health score, and every screen with an example.</p></div>
+      <div class="card"><h2>Guide</h2><p>Settings → Guide, and on iPhone behind the gear. Connecting, how readings are taken, the health score, and every screen with an example.</p></div>
     </div>
     <div class="card" style="margin-top:10px"><h2>What you fill in</h2><p>Sex, date of birth, height and units live in Settings. The step goal, activities and body goal live on the Goal tab. Link the scale once; readings arrive on their own after that.</p></div>`),
   (n) => page(n, 'Technology', `
@@ -374,7 +393,7 @@ const enPages = [
       <div class="card"><h2>You need</h2><ul><li>A Speediance Gym Monster</li><li>A Linux server with Node 22.5+</li><li>A browser on your laptop</li></ul></div>
       <div class="card"><h2>Optional</h2><ul><li>A Withings scale</li><li>GymCoach Sync on iPhone</li><li>Your own mailbox (SMTP)</li><li>Claude, or a local model</li></ul></div>
     </div>
-    <p class="note">The iPhone app is read-only: overview, plan, goal and body. Linking Apple Health uses a separate key, not your login. You create the key in GymCoach; on the phone you enter the site address.</p>`),
+    <p class="note">GymCoach Sync signs in with your own account and then links Apple Health itself, with its own key next to Health Auto Export’s. Plan and goals are set on the computer; on iPhone you enter a weigh-in, plan a short session and rate a report.</p>`),
   (n) => page(n, 'Goal', `
     <div class="kicker">What you are working toward</div>
     <h1>A goal for body, strength, steps and activities.</h1>
@@ -382,7 +401,7 @@ const enPages = [
     <div class="grid2">
       <div class="card"><h2>Body</h2><p>Choose how many kilos to move and in how many weeks. GymCoach draws the straight line and plots your weigh-ins beside it. Fat percentage and muscle can join in if you set them.</p></div>
       <div class="card"><h2>Strength by muscle</h2><p>Up to six muscle groups, with a percentage and a date. The plan picks the exercises that belong to them. You do not set a goal exercise by exercise.</p></div>
-      <div class="card"><h2>Steps</h2><p>A target per day. The iPhone supplies the count through Apple Health, with the rest of the daily totals.</p></div>
+      <div class="card"><h2>Steps</h2><p>A target per day. Goal and the iPhone show today’s steps, with your average below. Weight and muscle mass show the date of the last reading.</p></div>
       <div class="card"><h2>Activities</h2><p>Walking, swimming, padel: how often, how long, and a distance if you want one. GymCoach suggests targets from your last four weeks. Apple Health fills the bar when you have done it.</p></div>
       <div class="card"><h2>Intake</h2><p>The calorie target comes from Mifflin-St Jeor, with your goal worked in, plus a protein amount. Hourly Apple Health values add up to one daily total.</p></div>
       <div class="card"><h2>The plan stays yours</h2><p>The plan can follow your goal when you turn that on. Leave it off and the plan stays as it was; only the chart follows your line.</p></div>
@@ -397,24 +416,41 @@ const enPages = [
     </div>
     <div class="grid2" style="margin-top:12px">
       <div class="card"><h2>The arrow is not the goal</h2><p>A rising number is not automatically good. Colour looks at whether that reading pulls the score up or down. A falling fat percentage turns green; a rising resting heart rate turns red.</p></div>
-      <div class="card"><h2>On iPhone</h2><p>A heading per category, an icon per reading, and a table of the trend. Read-only: you change things on the site.</p></div>
+      <div class="card"><h2>On iPhone</h2><p>The same score on the Body tab of GymCoach Sync, with a heading per category, and as a widget on your lock screen.</p></div>
     </div>
     <p class="note">The score helps you follow your own series of readings. It is not a diagnosis and not a doctor’s advice.</p>`),
   (n) => page(n, 'Guide', `
     <div class="kicker">In the app, and on iPhone</div>
     <h1>An explanation of every screen, with an example.</h1>
-    <p class="lead">Settings → Guide. On iPhone the same guide is under More. The pictures are a sample user, so you can see what each block shows.</p>
+    <p class="lead">Settings → Guide. On iPhone the same guide is behind the gear. The pictures are a sample user, so you can see what each block shows.</p>
     <div class="grid2">
-      <div class="card"><h2>New: connecting</h2><p>Withings: an admin creates an app at developer.withings.com, then Link Withings. Apple Health: create a pairing key in GymCoach (it starts with gch_), and on the iPhone enter the site address. That address is not the ingest address.</p></div>
-      <div class="card"><h2>The screens</h2><p>Overview, Plan, Goal, Body, Training, Looking back and Settings. Each tab has a numbered page and a close-up of every block, with what you see there.</p></div>
+      <div class="card"><h2>Connecting</h2><p>Withings: an admin creates an app at developer.withings.com, then Link Withings. Apple Health: sign in to GymCoach Sync and the app links itself. For Health Auto Export you create a pairing key in GymCoach.</p></div>
+      <div class="card"><h2>The screens</h2><p>Overview, Plan, Goal, Body, Progress and Settings. Each tab has a numbered page and a close-up of every block, with what you see there.</p></div>
       <div class="card"><h2>How it is measured</h2><p>Progression, recovery, the health score and where a number comes from. The same story as this brochure, next to the buttons you actually use.</p></div>
-      <div class="card"><h2>Away from home</h2><p>GymCoach Sync shows overview, plan, goal, body and the score. Editing, mail and the links stay on the site. Off home wifi, health sync can wait if you set it that way.</p></div>
+      <div class="card"><h2>Away from home</h2><p>GymCoach Sync has five tabs: Today, Week, Workouts, Goal and Body. Plan and goals are set on the site. Health sync runs over the internet, also away from your home wifi.</p></div>
     </div>
     <p class="note">The guide follows the app language: Dutch, English, German or Norwegian.</p>`),
+      (n) => page(n, 'On iPhone', `
+        <div class="kicker">GymCoach Sync</div>
+        <h1>Your day in your pocket.</h1>
+        <p class="lead">The iPhone app belongs with GymCoach. You sign in with your own account; workouts, food, steps and heart rate then reach your server on their own.</p>
+        <div class="mock">
+          <div class="row" style="justify-content:space-between;align-items:center"><div><div class="kicker">Today · 18:00</div><b>Full Body A</b><div style="color:#9a9ca3;font-size:12px">12 exercises · ±45 min</div></div><span class="pill orange">Put on Gym Monster</span></div>
+          <div class="tiles" style="margin-top:12px"><div class="tile"><span>Food</span><b>1,640 kcal</b></div><div class="tile"><span>Steps</span><b>6,120</b></div><div class="tile"><span>Week</span><b>2 / 3</b></div><div class="tile"><span>Score</span><b>6.3</b></div></div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="card"><h2>Today</h2><p>Food and steps live from Apple Health, today’s session with Put on Gym Monster, and afterwards the report to rate.</p></div>
+          <div class="card"><h2>Week</h2><p>The week as a strip, with recovery per session. On a free day, Short adds a short session for the muscle groups that are behind.</p></div>
+          <div class="card"><h2>Workouts</h2><p>The log from the Gym Monster and your walks, with records and the report for each session.</p></div>
+          <div class="card"><h2>Goal and Body</h2><p>The same standing as on the computer. You can also enter a weigh-in or handle a suspicious one here.</p></div>
+          <div class="card"><h2>Widgets</h2><p>Today and Week on the home screen. On the lock screen, separate rings and bars for food, steps, week, muscles, score and weight.</p></div>
+          <div class="card"><h2>Notifications</h2><p>The report after a session, a reminder an hour before, in the evening if your protein lags, and on a suspicious weigh-in. On or off per kind.</p></div>
+        </div>
+        <p class="note">GymCoach Sync is not in the App Store. You build it with your own Apple developer account via GitHub Actions; the guide is in ios/README.md.</p>`),
 ];
 
 const dePages = [
-  (n) => page(n, 'Version 2.32.15', `
+  (n) => page(n, 'Version 2.61.1', `
     <div class="cover-top"><div class="brand"><img src="${logo}" alt="">GymCoach</div><span class="pill">für die Speediance Gym Monster</span></div>
     <h1 style="font-size:38px;margin-top:28px">Dein eigener KI-Trainer.<br>Ein Plan, der mitwächst.</h1>
     <p class="lead">GymCoach liest deine Einheiten, baut jede Woche, verfolgt Ziel und Gesundheitsscore und schickt den Plan mit einem Klick aufs Gerät. Deine Daten bleiben auf deinem Server.</p>
@@ -430,9 +466,9 @@ const dePages = [
     <div class="grid3" style="margin-top:16px">
       <div class="card"><div class="ico">01</div><h2>Persönliche Woche</h2><p>Nach dem, was du wirklich gehoben hast, und nach Muskeln, die noch erholen müssen.</p></div>
       <div class="card"><div class="ico">02</div><h2>Ziel und Score</h2><p>Körper, Kraft, Schritte und Aktivitäten. Der Gesundheitsscore läuft von 0 bis 10.</p></div>
-      <div class="card"><div class="ico">03</div><h2>Zu Hause und unterwegs</h2><p>Im Browser und nur lesend auf dem iPhone. Die Anleitung steckt in der App.</p></div>
+      <div class="card"><div class="ico">03</div><h2>Zu Hause und unterwegs</h2><p>Im Browser und auf dem iPhone mit GymCoach Sync: heute, deine Woche und Widgets.</p></div>
     </div>
-    <div class="card" style="margin-top:16px"><h2>Weiter in dieser Broschüre</h2><p>Der Wochenplan und der Editor. Körper, Withings und Apple Health. Zurückblicken, mit Drucken und PDF. Der Bericht nach jeder Einheit. Ziel, Gesundheitsscore und die Anleitung. Und wie du es auf deinem eigenen Server laufen lässt.</p></div>`),
+    <div class="card" style="margin-top:16px"><h2>Weiter in dieser Broschüre</h2><p>Der Wochenplan und der Editor. Körper, Withings und Apple Health. Fortschritt, mit Bericht und Jahresübersicht als PDF. Der Bericht nach jeder Einheit. Ziel, Gesundheitsscore und die Anleitung. Die iPhone-App. Und wie du es auf deinem eigenen Server laufen lässt.</p></div>`),
   (n) => page(n, 'Was GymCoach tut', `
     <div class="kicker">Vom Gerät zum Plan</div>
     <h1>GymCoach arbeitet zwischen zwei Einheiten.</h1>
@@ -493,25 +529,26 @@ const dePages = [
     <div class="grid2" style="margin-top:12px">
       <div class="card"><h2>Die Farbe folgt dem Score</h2><p>Grüner, wenn der Wert den Gesundheitsscore nach oben zieht. Ein BMI Richtung 22 wird grüner, auch wenn die Zahl sinkt. Ein steigender Ruhepuls wird röter, denn höher ist hier kein Fortschritt.</p></div>
       <div class="card"><h2>Zusammensetzung</h2><p>Fett, Muskelmasse und die Verteilung auf Arme, Beine und Rumpf. ECW/TBW ist das Wasser außerhalb der Zellen geteilt durch das gesamte Körperwasser; unter 0,40 ist üblich. Die Zahlen kommen von der Withings-Waage, sobald sie verbunden ist.</p></div>
-      <div class="card"><h2>Herz und Kondition</h2><p>Ruhepuls, HRV, VO2max und Pulswellengeschwindigkeit aus Apple Health. Schritte und Aktivitäten desselben iPhones füllen das Wochenziel.</p></div>
-      <div class="card"><h2>Kein medizinisches Urteil</h2><p>Score und Farben fassen deine eigenen Messungen zusammen, damit du die Richtung siehst. Sie ersetzen keinen Arzt.</p></div>
-    </div>`),
-  (n) => page(n, 'Zurückblicken', `
-    <div class="kicker">Zahlen über längere Zeit</div>
-    <h1>Zurückblicken: Kraft, Volumen und Erholung in einem Tab.</h1>
-    <p class="lead">Früher hieß das Analyse. Dieselben Grafiken, plus Drucken und ein PDF des ganzen Tabs.</p>
-    <div class="grid2">
-      <div class="card"><h2>Kraftindex</h2><p>100 ist dein Start. Die Linie ist der Median deiner Einheiten, damit ein Ausreißer das Bild nicht zieht. Eine Einheit, die mehr als 15% von diesem Median abweicht, zählt nicht.</p></div>
-      <div class="card"><h2>Volumen und Sätze</h2><p>Summe pro Woche, pro Muskel, und ob die Woche im Gleichgewicht ist. Ein Muskel, der zurückbleibt, taucht im nächsten Plan auf.</p></div>
-      <div class="card"><h2>Wann und Erholung</h2><p>An welchen Tagen du trainiert hast, wie lange du erholt hast, und ob die verbrannte Energie mit dem Gewicht mitläuft.</p></div>
-      <div class="card"><h2>Kilometer und Schritte</h2><p>Cardio und der Schrittzähler neben dem Krafttraining, aus Apple Health. Die Woche, wie du sie wirklich bewegt hast.</p></div>
-      <div class="card"><h2>Drucken und PDF</h2><p>Der ganze Tab passt auf Papier. Ein Block, der nicht mehr auf die Seite passt, rutscht vollständig auf die nächste.</p></div>
-      <div class="card"><h2>Rekorde</h2><p>Dein schwerster Satz pro Übung, und wann er fiel. Der Bericht nach der Einheit mailt dieselbe Art Zahlen pro Sitzung.</p></div>
-    </div>`),
-  (n) => page(n, 'Nach jeder Einheit', `
+      <div class="card"><h2>Herz und Kondition</h2><p>Ruhepuls, HRV und VO2max von der Apple Watch, Pulswellengeschwindigkeit von der Waage. Schritte und Aktivitäten desselben iPhones füllen das Wochenziel.</p></div>
+      <div class="card"><h2>Erklärung zu jedem Messwert</h2><p>Tippe auf das (i): was der Wert ist, ob er von der Waage, der Apple Watch oder von GymCoach selbst kommt, und wie du ihn liest. Beim BMI steht zum Beispiel, dass viel Muskelmasse ihn zu hoch macht.</p></div>
+    </div>
+    <p class="note">Score und Farben fassen deine eigenen Messungen zusammen, damit du die Richtung siehst. Sie ersetzen keinen Arzt.</p>`),
+  (n) => page(n, 'Fortschritt', `
+        <div class="kicker">Zahlen über längere Zeit</div>
+        <h1>Fortschritt: ein Zeitraum, fünf Bereiche.</h1>
+        <p class="lead">Wähle einen Zeitraum, und alles folgt: Zusammenfassung, Einheiten, Kraft, Muskelgruppen und Aktivität. Zwei Knöpfe bringen es aufs Papier.</p>
+        <div class="grid2">
+          <div class="card"><h2>Zusammenfassung</h2><p>Die Kernzahlen, Einheiten, Volumen und Minuten pro Woche, und die Jahre nebeneinander. Unter Einheiten das Logbuch und ein Kalender mit deiner ganzen Geschichte.</p></div>
+          <div class="card"><h2>Kraft</h2><p>Kraftindex pro Muskelgruppe; 100 ist dein Start. Die Linie folgt dem Median, damit ein Ausreißer das Bild nicht zieht. Pro Übung ein geschätztes 1RM und deine Rekorde.</p></div>
+          <div class="card"><h2>Muskelgruppen</h2><p>Sätze pro Woche gegen die Richtlinie, das Gleichgewicht zwischen Drücken und Ziehen und zwischen Ober- und Unterkörper, und Muskelmasse neben Volumen.</p></div>
+          <div class="card"><h2>Aktivität</h2><p>Cardio, Kilometer und Schritte aus Apple Health, und an welchen Tagen und zu welchen Uhrzeiten du trainierst.</p></div>
+          <div class="card"><h2>Bericht (PDF)</h2><p>Der gewählte Zeitraum auf Papier: Zusammenfassung, Einheiten, Kraft, Muskelgruppen, Aktivität, Muster und Rekorde. Eine Tabelle läuft sauber auf der nächsten Seite weiter.</p></div>
+          <div class="card"><h2>Jahresübersicht (PDF)</h2><p>Die letzten 52 Wochen auf einer A4-Seite: Score, Gewicht, Einheiten und Minuten pro Woche, im selben Layout wie der Bericht.</p></div>
+        </div>`),
+      (n) => page(n, 'Nach jeder Einheit', `
     <div class="kicker">In deinem Postfach</div>
     <h1>Dein Trainingsbericht, von selbst nach jeder Einheit.</h1>
-    <p class="lead">Sobald die Einheit da ist, macht GymCoach ein PDF und schickt es dir. Oder du öffnest es in der App.</p>
+    <p class="lead">Sobald die Einheit da ist, macht GymCoach ein PDF und schickt es dir. Oder du öffnest es in der App, auch auf dem iPhone, wo du die Einheit bewertest.</p>
     <div class="grid2">
       <div class="card"><h2>Kennzahlen</h2><p>Dauer, Sätze, Volumen, Kalorien und Puls, plus die Figur mit den Sätzen pro Muskel.</p></div>
       <div class="card"><h2>Gegen das letzte Mal</h2><p>Dauer, Volumen, Sätze und Puls gegen den Schnitt der letzten vier Male derselben Einheit.</p></div>
@@ -528,7 +565,7 @@ const dePages = [
       <div class="card"><h2>Pause und Sätze</h2><p>Frauen bekommen standardmäßig etwa 20% kürzere Pausen und wo es passt einen Satz extra. Die Formeln für den Maximalpuls unterscheiden sich. Die Pause kannst du auch selbst festsetzen.</p></div>
       <div class="card"><h2>Deine Erholung</h2><p>Nach einer harten Einheit wartet eine Muskelgruppe länger. Das ist dein Muster, keine Tabelle aus einem Buch. Die Woche schiebt die Übung auf einen Tag, an dem der Muskel wieder kann.</p></div>
       <div class="card"><h2>Sprache</h2><p>Niederländisch, Englisch, Deutsch und Norwegisch. Die Broschüre gibt es auf Niederländisch, Englisch und Deutsch.</p></div>
-      <div class="card"><h2>Anleitung</h2><p>Einstellungen → Anleitung, und auf dem iPhone unter Mehr. Verbinden, wie gemessen wird, der Gesundheitsscore, und jeder Bildschirm mit einem Beispiel.</p></div>
+      <div class="card"><h2>Anleitung</h2><p>Einstellungen → Anleitung, und auf dem iPhone hinter dem Zahnrad. Verbinden, wie gemessen wird, der Gesundheitsscore, und jeder Bildschirm mit einem Beispiel.</p></div>
     </div>
     <div class="card" style="margin-top:10px"><h2>Was du selbst einträgst</h2><p>Geschlecht, Geburtsdatum, Größe und Einheiten stehen unter Einstellungen. Schrittziel, Aktivitäten und Körperziel stehen auf dem Tab Ziel. Die Waage verbindest du einmal; danach kommen die Messungen von selbst.</p></div>`),
   (n) => page(n, 'Technik', `
@@ -540,7 +577,7 @@ const dePages = [
       <div class="card"><h2>Nötig</h2><ul><li>Speediance Gym Monster</li><li>Ein Linux-Server mit Node 22.5+</li><li>Ein Browser auf dem Laptop</li></ul></div>
       <div class="card"><h2>Optional</h2><ul><li>Withings-Waage</li><li>GymCoach Sync auf dem iPhone</li><li>Eigenes Postfach (SMTP)</li><li>Claude oder ein lokales Modell</li></ul></div>
     </div>
-    <p class="note">Die iPhone-App liest nur: Übersicht, Plan, Ziel und Körper. Apple Health koppelt mit einem eigenen Schlüssel, nicht mit deiner Anmeldung. Den Schlüssel erstellst du in GymCoach; auf dem Telefon trägst du die Adresse der Seite ein.</p>`),
+    <p class="note">GymCoach Sync meldet sich mit deinem eigenen Konto an und koppelt Apple Health dann selbst, mit einem eigenen Schlüssel neben dem von Health Auto Export. Plan und Ziele legst du am Computer fest; auf dem iPhone trägst du eine Wägung ein, planst eine kurze Einheit und bewertest einen Bericht.</p>`),
   (n) => page(n, 'Ziel', `
     <div class="kicker">Worauf du hinarbeitest</div>
     <h1>Ein Ziel für Körper, Kraft, Schritte und Aktivitäten.</h1>
@@ -548,7 +585,7 @@ const dePages = [
     <div class="grid2">
       <div class="card"><h2>Körper</h2><p>Wähle, wie viele Kilo du bewegen willst und in wie vielen Wochen. GymCoach zieht die gerade Linie und setzt deine Wiegungen daneben. Fettanteil und Muskelmasse können mit, wenn du sie einträgst.</p></div>
       <div class="card"><h2>Kraft pro Muskelgruppe</h2><p>Bis zu sechs Muskelgruppen, mit einem Prozent und einem Datum. Der Plan wählt die passenden Übungen. Du musst nicht Übung für Übung ein Ziel setzen.</p></div>
-      <div class="card"><h2>Schritte</h2><p>Ein Ziel pro Tag. Das iPhone liefert die Zahl über Apple Health, zusammen mit den übrigen Tagessummen.</p></div>
+      <div class="card"><h2>Schritte</h2><p>Ein Ziel pro Tag. Ziel und das iPhone zeigen die Schritte von heute, mit deinem Durchschnitt darunter. Bei Gewicht und Muskelmasse steht das Datum der letzten Messung.</p></div>
       <div class="card"><h2>Aktivitäten</h2><p>Gehen, Schwimmen, Padel: wie oft, wie lange, und auf Wunsch eine Distanz. GymCoach schlägt Ziele aus deinen letzten vier Wochen vor. Apple Health färbt den Balken, wenn es geklappt hat.</p></div>
       <div class="card"><h2>Essen</h2><p>Die Zielaufnahme kommt aus Mifflin-St Jeor, mit deinem Ziel verrechnet, plus eine Proteinmenge. Stundenwerte aus Apple Health werden zu einer Tagessumme addiert.</p></div>
       <div class="card"><h2>Der Plan bleibt deiner</h2><p>Der Plan kann deinem Ziel folgen, wenn du das einschaltest. Lässt du es aus, bleibt der Plan wie er war, und nur die Grafik folgt deiner Linie.</p></div>
@@ -563,20 +600,37 @@ const dePages = [
     </div>
     <div class="grid2" style="margin-top:12px">
       <div class="card"><h2>Der Pfeil ist nicht das Ziel</h2><p>Eine steigende Zahl ist nicht von selbst gut. Die Farbe schaut, ob der Wert den Score nach oben oder unten zieht. Ein sinkender Fettanteil wird grün, ein steigender Ruhepuls rot.</p></div>
-      <div class="card"><h2>Auf dem iPhone</h2><p>Überschriften je Kategorie, ein Symbol je Messung, und eine Tabelle mit dem Verlauf. Nur lesen: ändern tust du auf der Seite.</p></div>
+      <div class="card"><h2>Auf dem iPhone</h2><p>Derselbe Score im Tab Körper von GymCoach Sync, mit Überschriften je Kategorie, und als Widget auf dem Sperrbildschirm.</p></div>
     </div>
     <p class="note">Der Score hilft, deine eigene Messreihe zu verfolgen. Er ist keine Diagnose und kein ärztlicher Rat.</p>`),
   (n) => page(n, 'Anleitung', `
     <div class="kicker">In der App und auf dem iPhone</div>
     <h1>Erklärung zu jedem Bildschirm, mit einem Beispiel.</h1>
-    <p class="lead">Einstellungen → Anleitung. Auf dem iPhone steht dasselbe unter Mehr. Die Bilder sind von einem Beispielnutzer, damit du siehst, was jeder Block zeigt.</p>
+    <p class="lead">Einstellungen → Anleitung. Auf dem iPhone steht dasselbe hinter dem Zahnrad. Die Bilder sind von einem Beispielnutzer, damit du siehst, was jeder Block zeigt.</p>
     <div class="grid2">
-      <div class="card"><h2>Neu: verbinden</h2><p>Withings: der Verwalter legt eine App auf developer.withings.com an, danach Withings verbinden. Apple Health: in GymCoach einen Kopplungsschlüssel (beginnt mit gch_), auf dem iPhone die Adresse der Seite. Das ist nicht die Ingest-Adresse.</p></div>
-      <div class="card"><h2>Die Bildschirme</h2><p>Übersicht, Plan, Ziel, Körper, Training, Zurückblicken und Einstellungen. Pro Tab eine nummerierte Seite und eine Nahaufnahme je Block, mit dem, was du dort siehst.</p></div>
+      <div class="card"><h2>Verbinden</h2><p>Withings: der Verwalter legt eine App auf developer.withings.com an, danach Withings verbinden. Apple Health: melde dich in GymCoach Sync an, dann koppelt sich die App selbst. Für Health Auto Export erstellst du in GymCoach einen Kopplungsschlüssel.</p></div>
+      <div class="card"><h2>Die Bildschirme</h2><p>Übersicht, Plan, Ziel, Körper, Fortschritt und Einstellungen. Pro Tab eine nummerierte Seite und eine Nahaufnahme je Block, mit dem, was du dort siehst.</p></div>
       <div class="card"><h2>Wie gemessen wird</h2><p>Steigerung, Erholung, der Gesundheitsscore und woher eine Zahl kommt. Dieselbe Geschichte wie diese Broschüre, neben den Knöpfen, die du wirklich benutzt.</p></div>
-      <div class="card"><h2>Unterwegs</h2><p>GymCoach Sync zeigt Übersicht, Plan, Ziel, Körper und den Score. Ändern, Mail und die Verbindungen bleiben auf der Seite. Ohne WLAN zu Hause kann der Health-Sync warten, wenn du das so einstellst.</p></div>
+      <div class="card"><h2>Unterwegs</h2><p>GymCoach Sync hat fünf Tabs: Heute, Woche, Einheiten, Ziel und Körper. Plan und Ziele legst du auf der Seite fest. Der Health-Sync läuft übers Internet, auch außerhalb deines WLANs zu Hause.</p></div>
     </div>
     <p class="note">Die Anleitung folgt der Sprache der App: Niederländisch, Englisch, Deutsch oder Norwegisch.</p>`),
+      (n) => page(n, 'Auf dem iPhone', `
+        <div class="kicker">GymCoach Sync</div>
+        <h1>Dein Tag in der Hosentasche.</h1>
+        <p class="lead">Die iPhone-App gehört zu GymCoach. Du meldest dich mit deinem eigenen Konto an; danach gehen Einheiten, Essen, Schritte und Puls von selbst an deinen Server.</p>
+        <div class="mock">
+          <div class="row" style="justify-content:space-between;align-items:center"><div><div class="kicker">Heute · 18:00</div><b>Full Body A</b><div style="color:#9a9ca3;font-size:12px">12 Übungen · ±45 min</div></div><span class="pill orange">Auf die Gym Monster</span></div>
+          <div class="tiles" style="margin-top:12px"><div class="tile"><span>Essen</span><b>1.640 kcal</b></div><div class="tile"><span>Schritte</span><b>6.120</b></div><div class="tile"><span>Woche</span><b>2 / 3</b></div><div class="tile"><span>Score</span><b>6,3</b></div></div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="card"><h2>Heute</h2><p>Essen und Schritte live aus Apple Health, die Einheit von heute mit Auf die Gym Monster, und danach der Bericht zum Bewerten.</p></div>
+          <div class="card"><h2>Woche</h2><p>Die Woche als Streifen, mit der Erholung pro Einheit. An einem freien Tag fügt Kurz eine kurze Einheit für die Muskelgruppen hinzu, die zurückliegen.</p></div>
+          <div class="card"><h2>Einheiten</h2><p>Das Logbuch der Gym Monster und deine Spaziergänge, mit Rekorden und dem Bericht pro Einheit.</p></div>
+          <div class="card"><h2>Ziel und Körper</h2><p>Derselbe Stand wie am Computer. Eine Wägung eintragen oder eine auffällige Wägung erledigen geht hier auch.</p></div>
+          <div class="card"><h2>Widgets</h2><p>Heute und Woche auf dem Home-Bildschirm. Auf dem Sperrbildschirm einzelne Ringe und Balken für Essen, Schritte, Woche, Muskeln, Score und Gewicht.</p></div>
+          <div class="card"><h2>Mitteilungen</h2><p>Der Bericht nach einer Einheit, eine Erinnerung eine Stunde vorher, abends wenn dein Eiweiß zurückliegt, und bei einer auffälligen Wägung. Pro Art an oder aus.</p></div>
+        </div>
+        <p class="note">GymCoach Sync ist nicht im App Store. Du baust die App mit deinem eigenen Apple-Entwicklerkonto über GitHub Actions; die Anleitung steht in ios/README.md.</p>`),
 ];
 
 copy.nl.pages = copy.nl.pages;
@@ -596,6 +650,7 @@ const names = [
   'brochure-10-doel',
   'brochure-11-score',
   'brochure-12-handleiding',
+  'brochure-13-iphone',
 ];
 
 for (const lang of ['nl', 'en', 'de']) {

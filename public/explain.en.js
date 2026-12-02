@@ -120,7 +120,7 @@ export default [
     <ol>
       <li><b>Withings.</b> Whether the scale is connected and when the last measurement was, with Fetch now or Connect Withings, and Add measurement.</li>
       <li><b>Health score.</b> The same score as on Overview, on a fixed scale from 0 to 10, with its four parts beside it. “Per measurement” shows what each value contributes.</li>
-      <li><b>Measurements.</b> In three groups: composition (weight, fat % and muscle mass large, with their trend), heart and vessels, and fitness and other. The label Good, Watch out or Attention follows the reference values for your age and sex. Click a measurement for the chart.</li>
+      <li><b>Measurements.</b> In three groups: composition (weight, fat % and muscle mass large, with their trend), heart and vessels, and fitness and other. The label Good, Watch out or Attention follows the reference values for your age and sex. Click a measurement for the chart. The (i) next to each measurement tells you what it is, where it comes from and how to read it.</li>
       <li><b>Chart.</b> The trend of the chosen measurement, with the reference values as background. Drag across the chart to zoom in; double-click or the date button shows the chosen period again.</li>
       <li><b>Recovery.</b> Your training minutes per week against your resting heart rate, over the last 8 weeks, with the recovery score.</li>
       <li><b>All measurements.</b> Every weighing day, collapsed.</li>

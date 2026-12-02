@@ -5,6 +5,11 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.61.1 — 2 december 2026
+- Brochure (nl, en, de) bijgewerkt: Voortgang met Rapport en Jaaroverzicht als PDF in plaats van Terugkijken en afdrukken; GymCoach Sync 2.0 in plaats van alleen-lezen; koppelen van Apple Health door in te loggen in de app; stappen van vandaag op Doel; uitleg (i) bij elke meting; polsgolfsnelheid komt van de weegschaal. Nieuwe pagina 13: Op de iPhone.
+- `tools/brochure-render.ps1` maakt de pagina-PNG's en de PDF's met Edge (Segoe UI).
+- README en handleiding in de app noemen de (i) bij elke meting op Lichaam.
+
 ## 2.61.0 — 2 december 2026
 - Lichaam: elke meting heeft nu een (i) met uitleg, niet alleen FFMI, VO2max, polsgolfsnelheid en ECW/TBW. Een venster zegt wat het is, waar het vandaan komt (weegschaal, Apple Watch of berekend) en hoe je het leest, in vier talen. De vier metingen met een eigen venster en richtlijnen houden dat venster.
 - Lange namen naast de (i) worden afgebroken in plaats van afgekapt ("Zenuwgezond-heid").

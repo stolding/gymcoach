@@ -169,7 +169,7 @@ Tests: `npm test` (of `node --test`). Syntaxcontrole van alles: `for f in server
 - **Commentaar**: elk bestand begint met een korte uitleg; elke functie heeft een regel commentaar erboven.
 - **Logo**: `public/logo.svg` is hetzelfde ontwerp als het app-icoon van GymCoach Sync; maak de PNG-iconen opnieuw als het logo verandert.
 - **README** in twee talen: `README.md` (Engels) en `README.nl.md` (Nederlands); wijzig ze samen. Schermafbeeldingen staan in `documentatie/afbeeldingen/app-*.png`.
-- **Brochure**: `documentatie/GymCoach-brochure.pdf` en de afbeeldingen per pagina in `documentatie/afbeeldingen/` (gebruikt in de README) samen bijwerken.
+- **Brochure**: bron in `tools/brochure-build.mjs` (nl, en, de). `node tools/brochure-build.mjs` schrijft de HTML; `tools/brochure-render.ps1` maakt daarvan op Windows met Edge de PDF's in `documentatie/` en de afbeeldingen per pagina in `documentatie/afbeeldingen/` (gebruikt in de README). Samen bijwerken.
 - **Licentie**: MIT, © A. Stoelwinder Holding B.V.
 - **lit-html**: nieuwe schermen of onderdelen bouw je met `html`/`render` uit `public/vendor/lit-html/lit-html.js`. Rekenwerk in een apart model zonder DOM (zoals `today-model.js`), zodat het met `node --test` te testen is. `unsafeHTML` alleen voor HTML die de app zelf maakt en al ontsnapt (bijv. `bodyMap`, de ring). Teken met `render()` in een eigen element en meng dat element niet met `innerHTML`.
 - **Modules in de browser**: `core.js` en `charts.js` importeren geen tabbladen; zo worden ze als eerste uitgevoerd. Een variabele uit een andere module is alleen-lezen: wijzig hem met zijn setter (`setState`, `setGoalView`, …). Code die bij het laden draait (top-level) gebruikt alleen wat al geladen is; de rest staat in functies.

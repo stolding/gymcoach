@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #101114; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #f3f1ec; }
+  .page {
+    width: 794px; height: 1123px; overflow: hidden; position: relative;
+    background: #101114; padding: 40px 42px 50px;
+    page-break-after: always; break-after: page;
+  }
+  .kicker { color: #ff7a2e; font-weight: 700; letter-spacing: .12em; font-size: 13px; text-transform: uppercase; }
+  h1 { font-size: 38px; line-height: 1.05; letter-spacing: -.02em; margin: 10px 0 12px; font-weight: 750; }
+  .lead { color: #b7b8be; font-size: 16.5px; line-height: 1.4; margin: 0 0 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .card { background: #1b1d22; border: 1px solid #2c2e34; border-radius: 14px; padding: 16px 16px; }
+  .card h2 { margin: 2px 0 6px; font-size: 16.5px; }
+  .card p, .card li { margin: 0; color: #c5c6cc; font-size: 13.5px; line-height: 1.4; }
+  .card ul { margin: 4px 0 0; padding-left: 16px; }
+  .card li { margin: 2px 0; }
+  .ico { color: #ff7a2e; font-size: 14px; }
+  footer {
+    position: absolute; left: 40px; right: 40px; bottom: 18px;
+    display: flex; justify-content: space-between; color: #8d8f96;
+    font-size: 11px; border-top: 1px solid #2a2c31; padding-top: 8px;
+  }
+  .mock { background: #17181c; border: 1px solid #2c2e34; border-radius: 16px; padding: 14px; }
+  .row { display: flex; gap: 10px; }
+  .pill { background: #26282e; border-radius: 999px; padding: 3px 8px; font-size: 11px; color: #d7d8de; }
+  .orange { color: #ff7a2e; }
+  .bar { height: 7px; background: #2a2c31; border-radius: 99px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: #ff7a2e; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tile { background: #1b1d22; border-radius: 10px; padding: 8px; }
+  .tile b { display: block; font-size: 16px; }
+  .tile span { color: #9a9ca3; font-size: 10px; }
+  .cover-top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+  .brand img { width: 28px; height: 28px; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.mini td { padding: 5px 0; border-bottom: 1px solid #2a2c31; }
+  table.mini td:last-child { text-align: right; color: #ff7a2e; }
+  .note { margin-top: 10px; color: #9a9ca3; font-size: 12px; }
+  .steps { display: flex; gap: 8px; margin-top: 12px; }
+  .step { flex: 1; background: #1b1d22; border-radius: 12px; padding: 10px; }
+  .step b { display: block; color: #ff7a2e; font-size: 12px; }
+  .step span { font-size: 12px; color: #d7d8de; }
+  @page { size: 210mm 297mm; margin: 0; }
+</style></head><body><section class="page">
+        <div class="kicker">GymCoach Sync</div>
+        <h1>Your day in your pocket.</h1>
+        <p class="lead">The iPhone app belongs with GymCoach. You sign in with your own account; workouts, food, steps and heart rate then reach your server on their own.</p>
+        <div class="mock">
+          <div class="row" style="justify-content:space-between;align-items:center"><div><div class="kicker">Today · 18:00</div><b>Full Body A</b><div style="color:#9a9ca3;font-size:12px">12 exercises · ±45 min</div></div><span class="pill orange">Put on Gym Monster</span></div>
+          <div class="tiles" style="margin-top:12px"><div class="tile"><span>Food</span><b>1,640 kcal</b></div><div class="tile"><span>Steps</span><b>6,120</b></div><div class="tile"><span>Week</span><b>2 / 3</b></div><div class="tile"><span>Score</span><b>6.3</b></div></div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="card"><h2>Today</h2><p>Food and steps live from Apple Health, today’s session with Put on Gym Monster, and afterwards the report to rate.</p></div>
+          <div class="card"><h2>Week</h2><p>The week as a strip, with recovery per session. On a free day, Short adds a short session for the muscle groups that are behind.</p></div>
+          <div class="card"><h2>Workouts</h2><p>The log from the Gym Monster and your walks, with records and the report for each session.</p></div>
+          <div class="card"><h2>Goal and Body</h2><p>The same standing as on the computer. You can also enter a weigh-in or handle a suspicious one here.</p></div>
+          <div class="card"><h2>Widgets</h2><p>Today and Week on the home screen. On the lock screen, separate rings and bars for food, steps, week, muscles, score and weight.</p></div>
+          <div class="card"><h2>Notifications</h2><p>The report after a session, a reminder an hour before, in the evening if your protein lags, and on a suspicious weigh-in. On or off per kind.</p></div>
+        </div>
+        <p class="note">GymCoach Sync is not in the App Store. You build it with your own Apple developer account via GitHub Actions; the guide is in ios/README.md.</p><footer><span>On iPhone</span><span>13</span></footer></section></body></html>

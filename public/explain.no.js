@@ -120,7 +120,7 @@ export default [
     <ol>
       <li><b>Withings.</b> Om vekten er tilkoblet og når siste måling var, med Hent nå eller Koble til Withings, og Legg til måling.</li>
       <li><b>Helsepoengsum.</b> Samme poengsum som på Oversikt, på en fast skala fra 0 til 10, med de fire delene ved siden av. «Per måling» viser hva hver verdi bidrar med.</li>
-      <li><b>Målinger.</b> I tre grupper: sammensetning (vekt, fett % og muskelmasse store, med utviklingen), hjerte og kar, og kondisjon og annet. Etiketten Bra, Obs eller Viktig følger referanseverdiene for alder og kjønn. Klikk en måling for grafen.</li>
+      <li><b>Målinger.</b> I tre grupper: sammensetning (vekt, fett % og muskelmasse store, med utviklingen), hjerte og kar, og kondisjon og annet. Etiketten Bra, Obs eller Viktig følger referanseverdiene for alder og kjønn. Klikk en måling for grafen. (i) ved hver måling forteller hva det er, hvor det kommer fra og hvordan du leser det.</li>
       <li><b>Graf.</b> Utviklingen for valgt måling, med referanseverdiene som bakgrunn. Dra over grafen for å zoome inn; dobbeltklikk eller datoknappen viser valgt periode igjen.</li>
       <li><b>Restitusjon.</b> Treningsminuttene dine per uke mot hvilepulsen, over de siste 8 ukene, med restitusjonspoengsummen.</li>
       <li><b>Alle målinger.</b> Hver veiedag, sammenslått.</li>

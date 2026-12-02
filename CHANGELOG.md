@@ -5,6 +5,15 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.52.0 — 2 december 2026
+- Nieuw tabblad Plan. Bovenaan een weekstrook van maandag tot zondag: per dag de trainingen met hun status, of Rust; vandaag is omlijnd. Sleep een training naar een andere dag om hem te verplaatsen. Trainingen zonder dag en buitentrainingen staan eronder.
+- Status per training: Concept, Op toestel, Gewijzigd (na het zetten) of Gedaan.
+- Zet de week op Gym Monster: één knop voor alle concepten en gewijzigde trainingen; de bevestiging noemt ze. Nieuw voorstel staat onder ⋯; AI-coach advies is een gewone knop. Grotere pijlen voor de week.
+- Spiergroepen deze week: het figuur toont de sets in blauw met de legenda (zoals de staven). Standaard de top 8 met "toon alle". Achter de staven de richtlijnband van 6–12 sets. Vermoeidheid staat alleen als label bij spiergroepen die vermoeid zijn.
+- Trainingskaarten tonen de oefeningen meteen (sets × herhalingen · kg, ↑ bij zwaarder) en zijn zo hoog als hun inhoud. Eén hoofdknop (Zet op Gym Monster, Opnieuw op toestel of Bekijk training) en Bewerken; Vastzetten, Terugzetten, AI-advies, Controleer, Vervangen en Wissen staan in het menu ⋯ (Wissen in rood, onderaan). Het lichaamsfiguur per kaart is weg; het staat in het trainingsoverzicht.
+- Sjablonen en programma’s op je Gym Monster staan ingeklapt onder Beheer.
+- De weekstrook en de kaarten zijn gebouwd met lit-html (`public/app/plan-view.js`); de gegevens komen uit `public/app/plan-model.js` (met tests). Een gekozen spiergroep tekent de kaarten opnieuw in plaats van de pagina achteraf aan te passen.
+
 ## 2.51.0 — 2 december 2026
 - Menubalk: logo, tabbladen en Sync in één balk. De syncstatus is kort (vandaag alleen de tijd; de volledige datum in de tooltip). Taal en thema kies je in het gebruikersvenster (klik op je avatar); op een smal scherm staan de tabbladen onder het logo.
 - Overzicht: achter de datum staat de week ("Woensdag 2 december · week 49"); alleen de eerste letter is een hoofdletter.

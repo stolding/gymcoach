@@ -14,6 +14,8 @@ import { activityEditor, bindActivityEditor, goalView } from './goal.js';
 import { weekdaysShort } from './review.js';
 import { edCtx, loadTemplates, openSessionMaker } from './templates.js';
 import { load } from './start.js';
+import { renderSessionCards, renderWeekStrip } from './plan-view.js';
+import { isOutdoor, isoMonday, muscleRows, pushTargets, sessionStatus, weekStrip } from './plan-model.js';
 
 // Kleur van een advies: omhoog, omlaag of neutraal.
 export function noteClass(n = '') { return n.startsWith('↑') ? 'up' : n.startsWith('↓') ? 'down' : ''; }
@@ -25,23 +27,6 @@ export const FOCUS_WORDS = {
   billen: ['bil', 'glute'], benen: ['been', 'benen', 'quad', 'hamstring', 'kuit'],
 };
 const setsSummary = (e) => `${e.sets.length} × ${e.sets[0]?.reps} · ${e.sets[0]?.weight} kg`;
-// Oefeningen, warming-up en cooldown. Dezelfde lijst staat ingeklapt op de kaart en in de hover.
-function exerciseRows(s) {
-  const warm = s.warmup && (s.warmup.mobility.length + s.warmup.cable.length)
-    ? `<button type="button" class="row-item wc" data-open="warm"><span class="ri-dot warm"></span><span class="ri-name">${t('ed.warmup')}</span><span class="ri-sum">${t('app.oef6Min', { a: s.warmup.mobility.length + s.warmup.cable.length })}</span><span class="ri-chev" aria-hidden="true">›</span></button>`
-    : '';
-  const ex = (s.exercises || []).map((e, i) => `
-        <button type="button" class="row-item${exDone(s, e) ? ' ex-done' : ''}" data-open="ex" data-i="${i}">
-          ${exDone(s, e) ? '<span class="ri-check" title="' + t('app.gedaan3') + '">✓</span>' : `<span class="ri-dot ${e.focus ? 'focus' : ''}" title="${e.focus ? t('app.focusDezeWeek') : ''}"></span>`}
-          <span class="ri-name">${e.group ? `<span class="badge ss">${esc(e.group)}${s.exercises.slice(0, i + 1).filter((x) => x.group === e.group).length}</span> ` : ''}${esc(e.title)}</span>
-          <span class="ri-sum">${e.sets?.length ? setsSummary(e) : '—'}${/^↑/.test(e.note || '') ? ' <span class="up">↑</span>' : /^↓/.test(e.note || '') ? ' <span class="down">↓</span>' : ''}</span>
-          <span class="ri-chev" aria-hidden="true">›</span>
-        </button>`).join('');
-  const cool = s.cooldown?.length
-    ? `<button type="button" class="row-item wc" data-open="cool"><span class="ri-dot cool"></span><span class="ri-name">${t('ed.cooldown')}</span><span class="ri-sum">${t('app.stretchesMin', { n: s.cooldown.length, a: coolMin(s.cooldown) })}</span><span class="ri-chev" aria-hidden="true">›</span></button>`
-    : '';
-  return warm + ex + cool;
-}
 const MAX_MUSCLE = () => Math.max(1, ...Object.values(state.plan?.muscles || {}));
 
 // ---------- vorige weken ----------
@@ -157,7 +142,7 @@ export function renderPlan() {
   if (!plan || state.setup?.needed) {
     $('#planTitle').textContent = t('ui.plan.weekplan');
     $('#planMeta').innerHTML = state.setup?.needed ? '' + t('app.nogGeenPlanDoorloop') + ' <a href="#" data-go-tab="home">' + t('ui.tabs.overzicht') + '</a>' + t('app.speedianceAccountJeVoorkeuren') + '' : t('app.nogGeenPlanKlik');
-    $('#planOverview').innerHTML = ''; wrap.innerHTML = ''; return;
+    $('#planOverview').innerHTML = ''; renderSessionCards(wrap, []); $('#weekStrip').classList.add('hidden'); updateWeekPush(); return;
   }
   if (pastWeek) return renderPastWeek();
   $('#planTitle').textContent = t('app.week3', { w: planIso(plan).w, y: planIso(plan).y });
@@ -168,11 +153,70 @@ export function renderPlan() {
   $('#planMeta').innerHTML = t('app.perWeekBron', { a: GOAL[plan.goal] || plan.goal, daysPerWeek: plan.daysPerWeek, b: esc(String(plan.source || '').replace('regels', t('app.src.rules'))) }) + (plan.deload ? ' · <span class="badge warn"' + (plan.deloadReason === 'recovery' ? ` title="${t('sig.deloadEarly')}"` : '') + '>' + t('app.deloadWeek') + (plan.deloadReason === 'recovery' ? ' · ' + t('sig.deloadEarlyShort') : '') + '</span>' : '')
     + (nDone ? ` · <span class="badge ok">${t('app.vanGedaan', { nDone, nGym: nPlan, a: nDone >= nPlan ? t('app.weekCompleet') : '' })}</span>` : '');
 
+  renderStrip();
   renderWeekMap();
+  updateWeekPush();
+}
 
+// Weekstrook ma–zo boven het plan: per dag de trainingen met hun status; slepen verplaatst een training naar een andere dag.
+function renderStrip() {
+  const plan = state.plan, el = $('#weekStrip');
+  if (!plan || !el) return;
+  el.classList.remove('hidden');
+  renderWeekStrip(el, weekStrip(plan, doneOf, planIso(plan)), {
+    drag: !pastWeek,
+    open: (key) => {
+      const card = document.querySelector(`#sessions .session[data-key="${CSS.escape(key)}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card?.classList.remove('flash'); void card?.offsetWidth; card?.classList.add('flash');
+    },
+    drop: async (key, weekday) => {
+      const s = state.plan?.sessions?.find((x) => x.key === key);
+      if (!s || pastWeek) return;
+      const slot = Number.isInteger(Number(s.slot)) ? Number(s.slot) : 4;
+      if (Number(s.weekday) === weekday && s.weekday !== '' && s.weekday != null) return;
+      try { state.plan = (await api('POST', '/api/plan/when', { key, weekday, slot })).plan; renderPlan(); } catch (e) { toast(e.message, true); }
+    },
+  });
+}
+
+// Knop "Zet de week op Gym Monster": alleen als er nog concepten of gewijzigde trainingen zijn.
+function updateWeekPush() {
+  const btn = $('#weekPushBtn'); if (!btn) return;
+  const n = state.plan && !pastWeek && !state.setup?.needed ? pushTargets(state.plan, doneOf).length : 0;
+  btn.classList.toggle('hidden', !n);
+  btn.textContent = t('plan.pushWeek', { n });
+}
+$('#weekPushBtn')?.addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
+  const list = pushTargets(state.plan, doneOf);
+  if (!list.length) return;
+  if (!await askConfirm(t('plan.pushWeekConfirm', { n: list.length, names: list.map((x) => progName(state.plan, x)).join(', ') }), { okText: t('app.zetOpToestel') })) return;
+  let n = 0;
+  try {
+    for (const x of list) {
+      toast(t('plan.pushWeekBusy', { name: x.name, i: n + 1, n: list.length }));
+      await api('POST', '/api/plan/push', { sessionKey: x.key, dryRun: false });
+      n++;
+    }
+  } finally {
+    if (n) toast(t('plan.pushWeekDone', { n, total: list.length }), n < list.length);
+    await load();
+  }
+}));
+
+// Dag, datum en dagdeel van een training in de week van het plan.
+function sessionDay(s, plan) {
+  const name = weekdayName(s?.weekday);
+  if (!name) return t('plan.noDay');
+  const { y, w } = planIso(plan);
+  const d = isoMonday(y, w); d.setDate(d.getDate() + Number(s.weekday));
+  const slot = slotText(s?.slot);
+  return `${name} ${d.toLocaleDateString(localeOf(), { day: 'numeric', month: 'short' }).replace('.', '')}${slot ? ' · ' + slot : ''}`;
+}
+// Gegevens voor één trainingskaart (plan-view.js tekent hem). selMuscle licht oefeningen van die spiergroep uit.
+function sessionCard(s, plan) {
   const slotBtns = `<button class="btn ghost" data-act="replace">${t('ed.replace')}</button><button class="btn ghost" data-act="remove">${t('ed.removeFromPlan')}</button>`;
-  wrap.innerHTML = plan.sessions.map((s) => s.outdoor ? `
-    <article class="card session outdoor${outdoorCardClass(s)}" data-key="${esc(s.key)}">
+  if (isOutdoor(s)) return { key: s.key, outdoorClass: outdoorCardClass(s), outdoorHtml: `
       <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${weekdayBadge(s)}${esc(s.name)}</h3><div class="muted small">${outdoorMeta(s)}</div></div>
         <div class="out-ico" aria-hidden="true">${ACT[s.activity]?.[2] || '🚶‍♂️🚴'}</div></header>
       <p class="small">${esc(s.advice || '')}</p>
@@ -181,32 +225,67 @@ export function renderPlan() {
       ${outdoorMeters(s)}
       <p class="muted small">${t('app.geenProgrammaVoorDe')}</p>
       ${outdoorActBanners(s)}
-      <footer>${slotBtns}</footer>
-    </article>` : `
-    <article class="card session${doneOf(s) ? ' done' : ''}${exOpen.has(s.key) ? '' : ' ex-shut'}" data-key="${esc(s.key)}">
-      <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${weekdayBadge(s)}${esc(s.name)}${s.locked ? ` <span class="badge lock-on" title="${t('ed.locked')}">🔒 ${t('ed.badgeLocked')}</span>` : ''}${s.edited ? ` <span class="badge">${t('ed.badgeEdited')}</span>` : ''}${s.custom ? ` <span class="badge custom">${t('ed.badgeCustom')}</span>` : ''}${s.short ? ` <span class="badge">${t('app.shortBadge')}</span>` : ''}${s.lightened ? ` <span class="badge" title="${t('sig.lightenedHint')}">${t('sig.lightened')}</span>` : ''}</h3><div class="muted small">${t('app.minOefeningen', { estMinutes: s.estMinutes, n: s.exercises.length, a: s.type && s.type !== 'eigen' && plan.goal === 'gemengd' ? ` · <span class="badge">${esc(DAY_SHORT[s.type] || s.type)}</span>` : s.type === 'circuit' ? ' · <span class="badge">' + t('app.cardioCircuit') + '</span>' : '', b: doneOf(s) ? '' : s.pushedAt ? '· <span class="badge ok">' + t('app.opToestel') + '</span>' : s.changedAfterPush ? '· <span class="badge warn">' + t('app.gewijzigdOpnieuwOpToestel') + '</span>' : '' })}</div></div>
-        <div class="head-side">${accessoryIcons(s)}<div class="mini-map">${bodyMap(s.muscles || {}, { height: 92, labels: false, title: s.name })}</div></div>${exerciseRows(s) ? `<div class="ex-pop">${exerciseRows(s)}</div>` : ''}</header>
-      ${whenPick(s)}
-      ${(s.shifts || []).map((sh) => `<p class="small shift">${esc(t('plan.shift', { title: sh.title, from: sh.from, muscle: t('bm.' + sh.muscle), pct: fatiguePoints(sh.pct) }))}</p>`).join('')}
-      ${exerciseRows(s) ? `<button type="button" class="ex-fold-btn" data-act="fold" aria-expanded="${exOpen.has(s.key) ? 'true' : 'false'}">${t('app.exList')}<span class="ri-chev" aria-hidden="true">›</span></button><div class="ex-fold">${exerciseRows(s)}</div>` : ''}
-      ${doneBanner(s)}
-      <footer>${doneOf(s) ? `
-        <button class="btn accent" data-act="view">${t('app.bekijkTraining')}</button>
-        <button class="btn ghost" data-act="edit">${t('ed.edit')}</button>
-        <button class="btn ghost" data-act="lock" title="${s.locked ? t('ed.unlockHint') : t('ed.lockHint')}">${s.locked ? t('ed.unlock') : t('ed.lock')}</button>
-        ${s.edited ? `<button class="btn ghost" data-act="revert">${t('ed.reset')}</button>` : ''}
-        <button class="btn ghost" data-act="push">${t('app.opnieuwOpToestel')}</button>
-        ${slotBtns}` : `
-        <button class="btn ghost" data-act="edit">${t('ed.edit')}</button>
-        <button class="btn ghost" data-act="lock" title="${s.locked ? t('ed.unlockHint') : t('ed.lockHint')}">${s.locked ? t('ed.unlock') : t('ed.lock')}</button>
-        ${s.edited ? `<button class="btn ghost" data-act="revert">${t('ed.reset')}</button>` : ''}
-        ${slotBtns}
-        ${state.settings.ai?.provider && state.settings.ai.provider !== 'none' ? `<button class="btn ghost" data-act="coach" title="${t('app.laatDeAiCoach')}">${t('app.aiAdvies')}</button>` : ''}
-        <button class="btn ghost" data-act="dry">${t('app.controleer')}</button>
-        <button class="btn accent" data-act="push">${t('app.zetOpGymMonster')}</button>`}
-      </footer>
-    </article>`).join('');
-  highlightSessions();
+      <footer>${slotBtns}</footer>` };
+  const done = doneOf(s);
+  const status = sessionStatus(s, done);
+  const coachOn = !!(state.settings?.ai?.provider && state.settings.ai.provider !== 'none');
+  const badges = [];
+  if (s.locked) badges.push({ cls: 'lock-on', label: '🔒 ' + t('ed.badgeLocked'), title: t('ed.locked') });
+  if (s.edited) badges.push({ label: t('ed.badgeEdited') });
+  if (s.custom) badges.push({ cls: 'custom', label: t('ed.badgeCustom') });
+  if (s.short) badges.push({ label: t('app.shortBadge') });
+  if (s.lightened) badges.push({ label: t('sig.lightened'), title: t('sig.lightenedHint') });
+  if (s.type && s.type !== 'eigen' && plan.goal === 'gemengd') badges.push({ label: DAY_SHORT[s.type] || s.type });
+  else if (s.type === 'circuit') badges.push({ label: t('app.cardioCircuit') });
+  // uitlichting van de gekozen spiergroep
+  let mhSets = 0;
+  const mh = (e) => {
+    if (!selMuscle) return {};
+    const w = e?.muscles?.[selMuscle] || 0;
+    if (!w) return { mh: 'dim' };
+    mhSets += e.sets.length * w;
+    return { mh: w >= 1 ? 'primary' : 'secondary', tag: t(w >= 1 ? 'plan.primary' : 'plan.secondary') };
+  };
+  const rows = [];
+  const nWarm = s.warmup ? (s.warmup.mobility?.length || 0) + (s.warmup.cable?.length || 0) : 0;
+  if (nWarm) rows.push({ kind: 'warm', name: t('ed.warmup'), sum: t('app.oef6Min', { a: nWarm }), ...(selMuscle ? { mh: 'dim' } : {}) });
+  (s.exercises || []).forEach((e, i) => rows.push({
+    kind: 'ex', i, name: e.title, done: exDone(s, e), focus: !!e.focus,
+    group: e.group ? `${e.group}${s.exercises.slice(0, i + 1).filter((x) => x.group === e.group).length}` : '',
+    sum: e.sets?.length ? setsSummary(e) : '—', dir: /^↑/.test(e.note || '') ? 'up' : /^↓/.test(e.note || '') ? 'down' : '', ...mh(e),
+  }));
+  if (s.cooldown?.length) rows.push({ kind: 'cool', name: t('ed.cooldown'), sum: t('app.stretchesMin', { n: s.cooldown.length, a: coolMin(s.cooldown) }), ...(selMuscle ? { mh: 'dim' } : {}) });
+  const sets = (s.exercises || []).reduce((n, e) => n + (e.sets?.length || 0), 0);
+  const lockItem = { act: 'lock', label: s.locked ? t('ed.unlock') : t('ed.lock'), title: s.locked ? t('ed.unlockHint') : t('ed.lockHint') };
+  const tail = [{ sep: true }, { act: 'replace', label: t('ed.replace') }, { act: 'remove', label: t('ed.removeFromPlan'), danger: true }];
+  const menu = [lockItem, ...(s.edited ? [{ act: 'revert', label: t('ed.reset') }] : [])];
+  let primary;
+  if (status === 'done') { primary = { act: 'view', label: t('app.bekijkTraining') }; menu.push({ act: 'push', label: t('app.opnieuwOpToestel') }); }
+  else {
+    primary = status === 'device' ? { act: 'push', label: t('app.opnieuwOpToestel') }
+      : status === 'changed' ? { act: 'push', label: t('app.opnieuwOpToestelZetten'), accent: true }
+      : { act: 'push', label: t('app.zetOpGymMonster'), accent: true };
+    if (coachOn) menu.push({ act: 'coach', label: t('app.aiAdvies'), title: t('app.laatDeAiCoach') });
+    menu.push({ act: 'dry', label: t('app.controleer') });
+  }
+  const card = {
+    key: s.key, status, dayText: sessionDay(s, plan), name: s.name, badges,
+    meta: [t('app.min3', { estMinutes: s.estMinutes }), t('app.oefeningen', { count: (s.exercises || []).length }), t('today.sets', { n: sets })].join(' · '),
+    accHtml: accessoryIcons(s), whenHtml: whenPick(s),
+    shifts: (s.shifts || []).map((sh) => t('plan.shift', { title: sh.title, from: sh.from, muscle: t('bm.' + sh.muscle), pct: fatiguePoints(sh.pct) })),
+    rows, doneHtml: doneBanner(s), primary, menu: [...menu, ...tail],
+  };
+  if (selMuscle) {
+    card.mhNone = mhSets === 0;
+    card.mhSum = mhSets ? t('app.mhSets', { n: fmtNum(mhSets), m: lc(MUSCLE_LABELS[selMuscle] || selMuscle) }) : t('app.mhNone', { m: lc(MUSCLE_LABELS[selMuscle] || selMuscle) });
+  }
+  return card;
+}
+// Tekent de trainingskaarten van deze week.
+function renderSessions() {
+  const plan = state.plan, wrap = $('#sessions');
+  if (!plan || pastWeek || !wrap) return;
+  renderSessionCards(wrap, plan.sessions.map((s) => sessionCard(s, plan)));
 }
 
 // Zelfde telling als "4 van 5 gedaan": kracht uit het plan én een wandeling die deze week binnen is.
@@ -369,6 +448,7 @@ function outdoorActBanners(s) {
 }
 
 let selMuscle = null;
+let allMuscles = false; // alle spiergroepen tonen in plaats van de top 8
 // Herstelpercentages voor het weekfiguur. Onbekend is uitgerust (100). Vermoeidheid mag boven 100.
 function weekRecoveryScores(plan) {
   const known = new Map((state.muscleRecovery?.muscles || []).map((m) => [m.key, Number(m.pct)]));
@@ -406,9 +486,10 @@ function fatigueLabel(pct) {
 function renderWeekMap() {
   const plan = state.plan;
   if (!plan) return;
-  const top = Object.entries(plan.muscles || {}).sort((a, b) => b[1] - a[1]);
   if (selMuscle && !plan.muscles?.[selMuscle]) selMuscle = null;
   const fatigue = weekRecoveryScores(plan);
+  // top 8 (of alle), met de richtlijnband 6–12 sets; vermoeidheid alleen waar die er is
+  const mr = muscleRows(plan.muscles, fatigue, { all: allMuscles || !!selMuscle });
   const fatOf = (k) => (k in fatigue ? ` · ${esc(fatigueLabel(fatigue[k]))}` : '');
   let detail = '';
   if (selMuscle) {
@@ -420,17 +501,19 @@ function renderWeekMap() {
     detail = `<div class="msel"><div class="row between"><b>${t('app.setsDezeWeek', { a: esc(MUSCLE_LABELS[selMuscle]), b: Math.round(plan.muscles[selMuscle] * 10) / 10 })}${fatOf(selMuscle)}</b><button class="btn small ghost" data-clear>${t('app.allesTonen')}</button></div><ul>${rows.join('')}</ul></div>`;
   }
   $('#planOverview').innerHTML = `<div class="card week-map">
-    <div class="wm-fig">${bodyMap(fatigue, { height: 340, title: t('app.spiergroepenDezeWeek'), selected: selMuscle, figure: figureFor(state.settings || {}), scale: 'recovery', caption: (k, pct) => `${MUSCLE_LABELS[k]}: ${fatigueLabel(pct)}` })}
-      <div class="muted small" style="text-align:center">${t('app.klikOpEenSpiergroep')}</div></div>
+    <div class="wm-fig">${bodyMap(plan.muscles || {}, { height: 340, title: t('app.spiergroepenDezeWeek'), selected: selMuscle, figure: figureFor(state.settings || {}) })}
+      ${intensityLegend()}
+      <div class="muted small wm-hint">${t('app.klikOpEenSpiergroep')}</div></div>
     <div class="wm-info">
-      <div class="eyebrow">${t('ui.stats.dezeWeek')}</div>
+      <div class="eyebrow">${t('app.spiergroepenDezeWeek')}</div>
       ${plan.focus?.length ? `<div class="chips-inline">${plan.focus.map((f) => `<span class="chip on">${esc(FOCUS_LABELS[f] || f)}</span>`).join('')}</div>` : '<div class="muted small">' + t('app.geenFocusGekozenEvenwichtig') + '</div>'}
       ${plan.wish ? `<div class="wish">“${esc(plan.wish)}”</div>` : ''}
-      <div class="eyebrow" style="margin-top:.8rem">${t('app.setsPerSpiergroepIncl')}</div>
-      <div class="mbars">${top.map(([k, v]) => `<button class="mbar ${selMuscle === k ? 'on' : selMuscle ? 'off' : ''}" data-m="${k}" aria-pressed="${selMuscle === k}"><span>${esc(MUSCLE_LABELS[k] || k)}</span><div class="ht"><div class="hf" style="width:${(v / top[0][1]) * 100}%"></div></div><b>${Math.round(v * 10) / 10}${fatOf(k)}</b></button>`).join('')}</div>
+      <div class="row between wrap gap wm-bars-head"><div class="eyebrow" style="margin:0">${t('app.setsPerSpiergroepIncl')}${mr.total > 8 && !allMuscles ? ' · ' + t('plan.topN', { n: 8 }) : ''}</div>
+        <span class="muted small">${t('plan.band')}${mr.total > 8 ? ` · <button type="button" class="linklike" data-allm>${allMuscles ? t('plan.showTop', { n: 8 }) : t('plan.showAll', { n: mr.total })}</button>` : ''}</span></div>
+      <div class="mbars">${mr.rows.map((r) => `<button class="mbar ${selMuscle === r.key ? 'on' : selMuscle ? 'off' : ''}" data-m="${r.key}" aria-pressed="${selMuscle === r.key}"><span>${esc(MUSCLE_LABELS[r.key] || r.key)}</span><div class="ht mband-ht"><i class="mband" style="left:${mr.band.left}%;width:${mr.band.width}%"></i><div class="hf" style="width:${r.w}%"></div></div><b>${fmtNum(r.sets)}</b><span class="mfat">${r.fatigue ? `<span class="fat-pill">${esc(t('rec.fatiguePct', { n: r.fatigue }))}</span>` : ''}</span></button>`).join('')}</div>
       ${detail}
       ${balanceHtml(plan)}
-      <p class="muted small">${t('rec.legend')}</p>
+      ${plan.balance?.rows?.length ? `<p class="muted small">${t('rec.legend')}</p>` : ''}
     </div></div>`;
   highlightSessions();
   bindWhenDrop();
@@ -622,49 +705,13 @@ async function setRecoveryBars(mode) {
   }
 }
 
-// gekozen spiergroep ook in de trainingskaarten uitlichten (primair sterk, secundair licht, rest gedimd)
-function highlightSessions() {
-  const plan = state.plan; if (!plan) return;
-  document.querySelectorAll('#sessions .session').forEach((card) => {
-    const s = plan.sessions.find((x) => x.key === card.dataset.key); if (!s) return;
-    let sets = 0;
-    card.querySelectorAll('.ex-fold .row-item').forEach((row) => {
-      row.classList.remove('mh-primary', 'mh-secondary', 'mh-dim');
-      row.querySelector('.mh-tag')?.remove();
-      const twin = card.querySelector(row.dataset.open === 'ex'
-        ? `.ex-pop .row-item[data-open="ex"][data-i="${row.dataset.i}"]`
-        : `.ex-pop .row-item[data-open="${row.dataset.open}"]`);
-      if (!selMuscle) {
-        if (twin) { twin.classList.remove('mh-primary', 'mh-secondary', 'mh-dim'); twin.querySelector('.mh-tag')?.remove(); }
-        return;
-      }
-      const e = row.dataset.open === 'ex' ? s.exercises[+row.dataset.i] : null;
-      const w = e?.muscles?.[selMuscle] || 0;
-      if (!w) row.classList.add('mh-dim');
-      else {
-        sets += e.sets.length * w;
-        row.classList.add(w >= 1 ? 'mh-primary' : 'mh-secondary');
-        row.querySelector('.ri-name').insertAdjacentHTML('beforeend', ` <span class="mh-tag">${w >= 1 ? 'primair' : 'secundair'}</span>`);
-      }
-      if (twin) {
-        twin.classList.remove('mh-primary', 'mh-secondary', 'mh-dim');
-        twin.querySelector('.mh-tag')?.remove();
-        twin.classList.add(...[...row.classList].filter((c) => c.startsWith('mh-')));
-        const tag = row.querySelector('.mh-tag');
-        if (tag) twin.querySelector('.ri-name').insertAdjacentHTML('beforeend', tag.outerHTML);
-      }
-    });
-    const mm = card.querySelector('.mini-map');
-    if (mm) mm.innerHTML = bodyMap(s.muscles || {}, { height: 92, labels: false, title: s.name, selected: selMuscle });
-    card.querySelector('.mh-sum')?.remove();
-    card.classList.toggle('mh-none', !!selMuscle && sets === 0);
-    if (selMuscle) card.querySelector('header > div').insertAdjacentHTML('beforeend', `<div class="mh-sum small">${sets ? t('app.mhSets', { n: fmtNum(sets), m: esc(lc(MUSCLE_LABELS[selMuscle] || selMuscle)) }) : t('app.mhNone', { m: esc(lc(MUSCLE_LABELS[selMuscle] || selMuscle)) })}</div>`);
-  });
-}
+// gekozen spiergroep ook in de trainingskaarten uitlichten (primair sterk, secundair licht, rest gedimd): de kaarten opnieuw tekenen
+function highlightSessions() { renderSessions(); }
 $('#planOverview').addEventListener('click', (ev) => {
   const modeBtn = ev.target.closest('[data-wb-mode]');
   if (modeBtn) { setRecoveryBars(modeBtn.dataset.wbMode); return; }
   if (ev.target.closest('[data-clear]')) { selMuscle = null; renderWeekMap(); return; }
+  if (ev.target.closest('[data-allm]')) { allMuscles = !allMuscles; renderWeekMap(); return; }
   const j = ev.target.closest('[data-jump]');
   if (j) {
     const [key, i] = j.dataset.jump.split('|');
@@ -909,6 +956,7 @@ $('#sessions').addEventListener('click', async (ev) => {
   }
   const btn = ev.target.closest('button[data-act]');
   if (!btn) return;
+  btn.closest('details')?.removeAttribute('open');
   const act = btn.dataset.act;
   if (act === 'fold') {
     const shut = card.classList.toggle('ex-shut');
@@ -1007,3 +1055,12 @@ export function renderCoach(c) {
     const r = await api('POST', '/api/coach/dismiss'); state.meta.coach = r.coach; renderCoach(r.coach);
   }));
 }
+
+// Open menu's (⋯ op een kaart en in de kop van Plan) sluiten bij een klik ernaast of met Escape.
+document.addEventListener('click', (ev) => {
+  document.querySelectorAll('details.s2-more[open], details.more-menu[open]').forEach((d) => { if (!d.contains(ev.target)) d.removeAttribute('open'); });
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') document.querySelectorAll('details.s2-more[open], details.more-menu[open]').forEach((d) => d.removeAttribute('open'));
+});
+$('#genBtn')?.addEventListener('click', () => $('#genBtn').closest('details')?.removeAttribute('open'));

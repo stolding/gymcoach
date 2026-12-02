@@ -81,21 +81,29 @@
       </div>
       <div class="row gap wrap cur-only">
         <button id="newSessBtn" class="btn" data-i18n="ui.plan.nieuweTraining">+ Nieuwe training</button>
-        <button id="genBtn" class="btn" data-i18n="ui.plan.nieuwVoorstel">Nieuw voorstel</button>
-        <button id="coachBtn" class="btn accent" data-i18n="ui.plan.aiCoachAdvies">AI-coach advies</button>
+        <button id="coachBtn" class="btn" data-i18n="ui.plan.aiCoachAdvies">AI-coach advies</button>
+        <button id="weekPushBtn" class="btn accent hidden"></button>
+        <details class="more-menu">
+          <summary class="btn" data-i18n-aria-label="plan.more" data-i18n-title="plan.more">⋯</summary>
+          <div class="menu-pop"><button id="genBtn" class="s2-mi" data-i18n="ui.plan.nieuwVoorstel">Nieuw voorstel</button></div>
+        </details>
       </div>
     </div>
     <div id="pastWeek" class="hidden"></div>
     <div id="coachPanel" class="card coach hidden"></div>
+    <div id="weekStrip" class="card ws2 cur-only hidden"></div>
     <div id="planOverview" class="cur-only"></div>
     <div id="sessions" class="sessions cur-only"></div>
-    <div id="tplCard" class="card cur-only"></div>
-    <div class="card cur-only">
-      <div class="row between wrap gap"><div><h2 style="margin:0" data-i18n="ui.plan.programmasOpJeGym">Programma’s op je Gym Monster</h2>
-        <div class="muted small" data-i18n="ui.plan.ruimOudeGymcoachTrainingen">Ruim oude GymCoach-trainingen op je account en toestel op.</div></div>
-        <button class="btn" id="programsLoad" data-i18n="ui.plan.toonProgrammas">Toon programma’s</button></div>
-      <div id="programsBox" style="margin-top:.8rem"></div>
-    </div>
+    <details class="manage cur-only">
+      <summary class="manage-sum" data-i18n="plan.manage">Beheer: sjablonen en programma’s op je Gym Monster</summary>
+      <div id="tplCard" class="card cur-only"></div>
+      <div class="card cur-only">
+        <div class="row between wrap gap"><div><h2 style="margin:0" data-i18n="ui.plan.programmasOpJeGym">Programma’s op je Gym Monster</h2>
+          <div class="muted small" data-i18n="ui.plan.ruimOudeGymcoachTrainingen">Ruim oude GymCoach-trainingen op je account en toestel op.</div></div>
+          <button class="btn" id="programsLoad" data-i18n="ui.plan.toonProgrammas">Toon programma’s</button></div>
+        <div id="programsBox" style="margin-top:.8rem"></div>
+      </div>
+    </details>
   </section>
 
   <section id="tab-stats" class="panel">

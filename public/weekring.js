@@ -54,7 +54,7 @@ export function weekRingCircles(done, target) {
   return shown.map((lap, i) => {
     const { r, sw } = layout[i];
     const mix = weekRingColorMix(lap.lap);
-    const stroke = mix ? `color-mix(in srgb, var(--accent) ${100 - mix}%, white)` : 'var(--accent)';
+    const stroke = mix ? `color-mix(in srgb, var(--data) ${100 - mix}%, white)` : 'var(--data)';
     const track = `<circle cx="65" cy="65" r="${r}" class="ring-bg" style="stroke-width:${sw}"/>`;
     if (lap.frac >= 1) {
       return track + `<circle cx="65" cy="65" r="${r}" class="ring-fg" style="stroke:${stroke};stroke-width:${sw}"/>`;

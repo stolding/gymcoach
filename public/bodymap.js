@@ -132,11 +132,11 @@ export function recoveryFill(pct) {
   if (f <= 0) return 'var(--ok)';
   if (f <= 75) {
     const t = Math.round((f / 75) * 100);
-    return `color-mix(in oklab, var(--accent) ${t}%, var(--ok))`;
+    return `color-mix(in oklab, var(--attn) ${t}%, var(--ok))`;
   }
   if (f <= 100) {
     const t = Math.round(((f - 75) / 25) * 100);
-    return `color-mix(in oklab, var(--warn) ${t}%, var(--accent))`;
+    return `color-mix(in oklab, var(--warn) ${t}%, var(--attn))`;
   }
   return 'var(--warn)';
 }

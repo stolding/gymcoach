@@ -17,6 +17,7 @@ const files = [
   ...readdirSync(path.join(ROOT, 'lib')).filter((f) => f.endsWith('.js')).map((f) => 'lib/' + f),
   // explain.en.js, terms.nl.js e.d. zijn al per taal en tellen niet mee
   ...readdirSync(path.join(ROOT, 'public')).filter((f) => /\.(js|html)$/.test(f) && f !== 'i18n.js' && !/\.[a-z]{2}\.js$/.test(f)).map((f) => 'public/' + f),
+  ...readdirSync(path.join(ROOT, 'public/app')).filter((f) => f.endsWith('.js')).map((f) => 'public/app/' + f),
 ];
 const src = Object.fromEntries(files.map((f) => [f, readFileSync(path.join(ROOT, f), 'utf8')]));
 const nl = DICTS.nl;

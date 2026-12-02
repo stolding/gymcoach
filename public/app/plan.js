@@ -1,0 +1,1004 @@
+// GymCoach — Tabblad Plan: weekplan, vorige weken, dagindeling, programma's op het toestel, trainingsoverzicht en de AI-coach.
+// Deel van de app in de browser; public/app.js start alles.
+import { bodyMap, MUSCLE_LABELS, figureFor, recoveryFill, fatiguePoints } from '../bodymap.js';
+import { openEditor, plannedVolume } from '../editor.js';
+import { t, t as tx, tmap, localeOf, fmtNum } from '../i18n.js';
+import { askConfirm, askText } from '../dialogs.js';
+import { ACCESSORY_ICON, sessionAccessoryKeys } from '../accessories.js';
+import { $, ACT, ACT_GOAL_EASY, ACT_GOAL_IDS, DAY_SHORT, GOAL, api, busy, esc, planIso, planLabel, progName, state, toast } from './core.js';
+import { coolMin, openExercise, openWarmCool } from './exercise.js';
+import { periodStart } from './stats.js';
+import { openWorkouts } from './workouts.js';
+import { lc } from './body.js';
+import { activityEditor, bindActivityEditor, goalView } from './goal.js';
+import { weekdaysShort } from './review.js';
+import { edCtx, loadTemplates, openSessionMaker } from './templates.js';
+import { load } from './start.js';
+
+// Kleur van een advies: omhoog, omlaag of neutraal.
+export function noteClass(n = '') { return n.startsWith('↑') ? 'up' : n.startsWith('↓') ? 'down' : ''; }
+
+export const FOCUS_LABELS = tmap({ armen: '§app.focuslabels.armen', borst: '§app.focuslabels.borst', schouders: '§app.focuslabels.schouders', bovenrug: '§app.focuslabels.bovenrug', onderrug: '§app.focuslabels.onderrug', core: '§app.focuslabels.core', billen: '§app.focuslabels.billen', benen: '§app.focuslabels.benen' });
+export const FOCUS_WORDS = {
+  armen: ['arm', 'biceps', 'triceps'], borst: ['borst', 'pecs', 'chest'], schouders: ['schouder', 'delt'],
+  bovenrug: ['bovenrug', 'rug', 'lats', 'trapez'], onderrug: ['onderrug', 'lage rug'], core: ['buik', 'core', 'abs', 'romp'],
+  billen: ['bil', 'glute'], benen: ['been', 'benen', 'quad', 'hamstring', 'kuit'],
+};
+const setsSummary = (e) => `${e.sets.length} × ${e.sets[0]?.reps} · ${e.sets[0]?.weight} kg`;
+// Oefeningen, warming-up en cooldown. Dezelfde lijst staat ingeklapt op de kaart en in de hover.
+function exerciseRows(s) {
+  const warm = s.warmup && (s.warmup.mobility.length + s.warmup.cable.length)
+    ? `<button type="button" class="row-item wc" data-open="warm"><span class="ri-dot warm"></span><span class="ri-name">${t('ed.warmup')}</span><span class="ri-sum">${t('app.oef6Min', { a: s.warmup.mobility.length + s.warmup.cable.length })}</span><span class="ri-chev" aria-hidden="true">›</span></button>`
+    : '';
+  const ex = (s.exercises || []).map((e, i) => `
+        <button type="button" class="row-item${exDone(s, e) ? ' ex-done' : ''}" data-open="ex" data-i="${i}">
+          ${exDone(s, e) ? '<span class="ri-check" title="' + t('app.gedaan3') + '">✓</span>' : `<span class="ri-dot ${e.focus ? 'focus' : ''}" title="${e.focus ? t('app.focusDezeWeek') : ''}"></span>`}
+          <span class="ri-name">${e.group ? `<span class="badge ss">${esc(e.group)}${s.exercises.slice(0, i + 1).filter((x) => x.group === e.group).length}</span> ` : ''}${esc(e.title)}</span>
+          <span class="ri-sum">${e.sets?.length ? setsSummary(e) : '—'}${/^↑/.test(e.note || '') ? ' <span class="up">↑</span>' : /^↓/.test(e.note || '') ? ' <span class="down">↓</span>' : ''}</span>
+          <span class="ri-chev" aria-hidden="true">›</span>
+        </button>`).join('');
+  const cool = s.cooldown?.length
+    ? `<button type="button" class="row-item wc" data-open="cool"><span class="ri-dot cool"></span><span class="ri-name">${t('ed.cooldown')}</span><span class="ri-sum">${t('app.stretchesMin', { n: s.cooldown.length, a: coolMin(s.cooldown) })}</span><span class="ri-chev" aria-hidden="true">›</span></button>`
+    : '';
+  return warm + ex + cool;
+}
+const MAX_MUSCLE = () => Math.max(1, ...Object.values(state.plan?.muscles || {}));
+
+// ---------- vorige weken ----------
+// Het tabblad Plan kan terugbladeren naar bewaarde weekplannen: per training gepland tegenover gedaan, per oefening.
+const nlNum = (n) => Number(n || 0).toLocaleString(localeOf(), { maximumFractionDigits: 1 });
+export let pastWeek = null;       // null = deze week, anders "2026-W44"
+const exOpen = new Set(); // kaarten waarvan de oefeningenlijst open staat
+let weekList = null;       // [{ week, planned, done, … }] uit het archief, nieuwste eerst
+let pastData = null;       // het rapport van de bekeken week
+
+// Haalt de lijst met bewaarde weken op (één keer per bezoek aan Plan).
+export async function loadWeekList() {
+  try { weekList = (await api('GET', '/api/plan/weeks')).weeks; } catch { weekList = []; }
+  updateWeekNav();
+}
+// Zet de pijltjes aan of uit: terug als er een oudere week is, vooruit als je niet in deze week zit.
+function updateWeekNav() {
+  const cur = state.plan ? planLabel(state.plan) : null;
+  const at = pastWeek || cur;
+  const older = (weekList || []).filter((w) => w.week < at && w.week !== cur);
+  $('#wkPrev').disabled = !older.length;
+  $('#wkNext').disabled = !pastWeek;
+}
+// Naar een andere week; null = terug naar deze week.
+async function gotoWeek(week) {
+  const cur = state.plan ? planLabel(state.plan) : null;
+  pastWeek = week && week !== cur ? week : null;
+  document.querySelectorAll('#tab-plan .cur-only').forEach((el) => el.classList.toggle('hidden', !!pastWeek));
+  $('#pastWeek').classList.toggle('hidden', !pastWeek);
+  if (pastWeek) { $('#coachPanel').classList.add('hidden'); $('#pastWeek').innerHTML = '<div class="card muted">' + t('pk.loading') + '</div>'; try { pastData = await api('GET', '/api/plan/week?w=' + pastWeek); } catch (e) { pastData = null; toast(e.message, true); } }
+  else { pastData = null; renderCoach(state.meta?.coach || null); }
+  renderPlan();
+}
+$('#wkPrev').addEventListener('click', () => {
+  const cur = state.plan ? planLabel(state.plan) : null, at = pastWeek || cur;
+  const prev = (weekList || []).find((w) => w.week < at && w.week !== cur);
+  if (prev) gotoWeek(prev.week);
+});
+$('#wkNext').addEventListener('click', () => {
+  const cur = state.plan ? planLabel(state.plan) : null;
+  const next = [...(weekList || [])].reverse().find((w) => w.week > pastWeek && w.week !== cur);
+  gotoWeek(next ? next.week : null);
+});
+
+// Sets kort opschrijven: "3 × 10 × 20 kg" als ze gelijk zijn, anders "10×20 · 8×22 kg".
+function setsShort(sets) {
+  if (!sets?.length) return '—';
+  const same = sets.every((x) => x.reps === sets[0].reps && x.weight === sets[0].weight);
+  const kg = (w) => nlNum(w);
+  return same ? `${sets.length} × ${sets[0].reps} × ${kg(sets[0].weight)} kg` : sets.map((x) => `${x.reps}×${kg(x.weight)}`).join(' · ') + ' kg';
+}
+const PW_STATUS = tmap({ ok: ['ok', '✓', '§app.pwstatus.ok'], less: ['less', '↓', '§app.pwstatus.less'], more: ['more', '↑', '§app.pwstatus.more'], missed: ['missed', '–', '§app.pwstatus.missed'] });
+
+// Toont een vorige week: samenvatting en per training de oefeningen, gepland tegenover gedaan.
+function renderPastWeek() {
+  const [y, w] = pastWeek.split('-W');
+  $('#planTitle').textContent = t('app.week2', { a: +w, y });
+  updateWeekNav();
+  const d = pastData;
+  if (!d) { $('#planMeta').textContent = ''; $('#pastWeek').innerHTML = '<div class="card muted">' + t('app.geenPlanBewaardVoor') + '</div>'; return; }
+  const sm = d.summary;
+  $('#planMeta').innerHTML = `${t('app.terugkijken')} <span class="badge">${t('app.alleenBekijken')}</span> · <a href="#" id="pwBack">${t('app.naarDezeWeek')}</a>`;
+  const card = (s) => {
+    const dn = s.done;
+    const when = dn ? new Date(dn.date + 'T12:00:00').toLocaleDateString(localeOf(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+    const rows = s.exercises.map((e) => {
+      const [cls, ico, tip] = dn ? PW_STATUS[e.status] : ['none', '', t('app.nietGedaan')];
+      return `<tr class="pw-${cls}"><td>${e.group ? `<span class="badge ss">${esc(e.group)}</span> ` : ''}${esc(e.title)}</td><td class="pw-n">${setsShort(e.planned)}</td><td class="pw-n">${dn ? setsShort(e.done) : ''}</td><td class="pw-st" title="${tip}" data-tip="${tip}">${ico}</td></tr>`;
+    }).join('') + s.extra.map((e) => `<tr class="pw-extra"><td>${esc(e.title)} <span class="muted small">${t('app.nietGepland')}</span></td><td class="pw-n">—</td><td class="pw-n">${setsShort(e.done)}</td><td class="pw-st" data-tip="${t('app.extraGedaan')}">+</td></tr>`).join('');
+    return `<article class="card pw-card ${dn ? 'pw-done' : 'pw-skip'}" data-key="${esc(s.key)}">
+      <header class="row between wrap gap"><div><h3 style="margin:0">${esc(s.name)}${s.custom ? ` <span class="badge custom">${t('ed.badgeCustom')}</span>` : ''}</h3>
+        <div class="small ${dn ? '' : 'muted'}">${dn ? `<span class="badge ok">${t('app.gedaan', { a: esc(when) })}</span> ${dn.minutes ? t('app.min6', { minutes: dn.minutes }) : ''}${dn.volume ? `${nlNum(dn.volume)} kg` : ''}` : '<span class="badge warn">' + t('app.nietGedaan') + '</span>'}</div></div>
+        <div class="row gap wrap">${dn ? '<button type="button" class="btn ghost small" data-pw="view">' + t('app.rapport') + '</button>' : ''}
+          <button type="button" class="btn ghost small" data-pw="copy">${t('app.kopieerNaarDezeWeek')}</button>
+          <button type="button" class="btn ghost small" data-pw="tpl">${t('ed.asTemplate')}</button></div></header>
+      ${s.exercises.length || s.extra.length ? `<table class="pw-tbl"><colgroup><col><col class="pw-cn"><col class="pw-cn"><col class="pw-cs"></colgroup><thead><tr><td>${t('app.oefening')}</td><td class="pw-n">${t('app.gepland')}</td><td class="pw-n">${t('app.gedaan2')}</td><td></td></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted small">' + t('app.geenOefeningen') + '</p>'}
+    </article>`;
+  };
+  $('#pastWeek').innerHTML = `<div class="card pw-sum">
+      <div class="pw-tiles">
+        <div><span class="eyebrow">${t('tp.title')}</span><b>${t('app.van', { done: sm.done, planned: sm.planned })}</b></div>
+        <div><span class="eyebrow">${t('app.setsGehaald')}</span><b>${t('app.van2', { doneSets: sm.doneSets, plannedSets: sm.plannedSets })}</b></div>
+        <div><span class="eyebrow">${t('ed.volume')}</span><b>${nlNum(sm.volume)} kg</b></div>
+        <div><span class="eyebrow">${t('app.tijd')}</span><b>${sm.minutes} min</b></div>
+      </div>
+      <div class="muted small pw-legend"><span class="pw-ok">${t('app.gehaald')}</span><span class="pw-less">${t('app.minderDanGepland')}</span><span class="pw-more">${t('app.meer')}</span><span class="pw-missed">${t('app.nietGedaan2')}</span></div>
+    </div>
+    <div class="pw-grid">${d.sessions.map(card).join('')}</div>`;
+  $('#pwBack')?.addEventListener('click', (ev) => { ev.preventDefault(); gotoWeek(null); });
+  $('#pastWeek').querySelectorAll('.pw-card').forEach((c) => {
+    const s = d.sessions.find((x) => x.key === c.dataset.key);
+    const src = d.plan?.sessions.find((x) => x.key === s.key);
+    c.querySelector('[data-pw=view]')?.addEventListener('click', () => openWorkouts([s.done.id]));
+    c.querySelector('[data-pw=copy]').addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
+      try {
+        const r = await api('POST', '/api/plan/session', { mode: 'copy', week: pastWeek, from: s.key, name: s.name });
+        state.plan = r.plan; toast(t('app.staatNuOokIn', { name: s.name })); gotoWeek(null);
+      } catch (e) { toast(e.message, true); }
+    }));
+    c.querySelector('[data-pw=tpl]').addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
+      const name = await askText(t('ed.tplName'), s.name); if (!name || !src) return;
+      try { await api('POST', '/api/templates', { name, session: src }); toast(t('ed.tplSaved', { name })); loadTemplates(); } catch (e) { toast(e.message, true); }
+    }));
+  });
+}
+
+// Tabblad Plan: weekoverzicht, spierkaart, trainingen en knoppen.
+export function renderPlan() {
+  const plan = state.plan;
+  const wrap = $('#sessions');
+  const coachOn = !!(state.settings?.ai?.provider && state.settings.ai.provider !== 'none');
+  $('#coachBtn')?.classList.toggle('hidden', !coachOn);
+  if (!plan || state.setup?.needed) {
+    $('#planTitle').textContent = t('ui.plan.weekplan');
+    $('#planMeta').innerHTML = state.setup?.needed ? '' + t('app.nogGeenPlanDoorloop') + ' <a href="#" data-go-tab="home">' + t('ui.tabs.overzicht') + '</a>' + t('app.speedianceAccountJeVoorkeuren') + '' : t('app.nogGeenPlanKlik');
+    $('#planOverview').innerHTML = ''; wrap.innerHTML = ''; return;
+  }
+  if (pastWeek) return renderPastWeek();
+  $('#planTitle').textContent = t('app.week3', { w: planIso(plan).w, y: planIso(plan).y });
+  updateWeekNav();
+  // Een wandeling of andere activiteit telt mee zodra er deze week een bijpassende binnenkomst is.
+  const nPlan = plan.sessions.length;
+  const nDone = plan.sessions.filter((x) => (x.outdoor || x.type === 'buiten') ? outdoorActs(x).length > 0 : doneOf(x)).length;
+  $('#planMeta').innerHTML = t('app.perWeekBron', { a: GOAL[plan.goal] || plan.goal, daysPerWeek: plan.daysPerWeek, b: esc(String(plan.source || '').replace('regels', t('app.src.rules'))) }) + (plan.deload ? ' · <span class="badge warn"' + (plan.deloadReason === 'recovery' ? ` title="${t('sig.deloadEarly')}"` : '') + '>' + t('app.deloadWeek') + (plan.deloadReason === 'recovery' ? ' · ' + t('sig.deloadEarlyShort') : '') + '</span>' : '')
+    + (nDone ? ` · <span class="badge ok">${t('app.vanGedaan', { nDone, nGym: nPlan, a: nDone >= nPlan ? t('app.weekCompleet') : '' })}</span>` : '');
+
+  renderWeekMap();
+
+  const slotBtns = `<button class="btn ghost" data-act="replace">${t('ed.replace')}</button><button class="btn ghost" data-act="remove">${t('ed.removeFromPlan')}</button>`;
+  wrap.innerHTML = plan.sessions.map((s) => s.outdoor ? `
+    <article class="card session outdoor${outdoorCardClass(s)}" data-key="${esc(s.key)}">
+      <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${weekdayBadge(s)}${esc(s.name)}</h3><div class="muted small">${outdoorMeta(s)}</div></div>
+        <div class="out-ico" aria-hidden="true">${ACT[s.activity]?.[2] || '🚶‍♂️🚴'}</div></header>
+      <p class="small">${esc(s.advice || '')}</p>
+      ${outdoorDone(s)}
+      ${outdoorGoalLine(s)}
+      ${outdoorMeters(s)}
+      <p class="muted small">${t('app.geenProgrammaVoorDe')}</p>
+      ${outdoorActBanners(s)}
+      <footer>${slotBtns}</footer>
+    </article>` : `
+    <article class="card session${doneOf(s) ? ' done' : ''}${exOpen.has(s.key) ? '' : ' ex-shut'}" data-key="${esc(s.key)}">
+      <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${weekdayBadge(s)}${esc(s.name)}${s.locked ? ` <span class="badge lock-on" title="${t('ed.locked')}">🔒 ${t('ed.badgeLocked')}</span>` : ''}${s.edited ? ` <span class="badge">${t('ed.badgeEdited')}</span>` : ''}${s.custom ? ` <span class="badge custom">${t('ed.badgeCustom')}</span>` : ''}${s.short ? ` <span class="badge">${t('app.shortBadge')}</span>` : ''}${s.lightened ? ` <span class="badge" title="${t('sig.lightenedHint')}">${t('sig.lightened')}</span>` : ''}</h3><div class="muted small">${t('app.minOefeningen', { estMinutes: s.estMinutes, n: s.exercises.length, a: s.type && s.type !== 'eigen' && plan.goal === 'gemengd' ? ` · <span class="badge">${esc(DAY_SHORT[s.type] || s.type)}</span>` : s.type === 'circuit' ? ' · <span class="badge">' + t('app.cardioCircuit') + '</span>' : '', b: doneOf(s) ? '' : s.pushedAt ? '· <span class="badge ok">' + t('app.opToestel') + '</span>' : s.changedAfterPush ? '· <span class="badge warn">' + t('app.gewijzigdOpnieuwOpToestel') + '</span>' : '' })}</div></div>
+        <div class="head-side">${accessoryIcons(s)}<div class="mini-map">${bodyMap(s.muscles || {}, { height: 92, labels: false, title: s.name })}</div></div>${exerciseRows(s) ? `<div class="ex-pop">${exerciseRows(s)}</div>` : ''}</header>
+      ${whenPick(s)}
+      ${(s.shifts || []).map((sh) => `<p class="small shift">${esc(t('plan.shift', { title: sh.title, from: sh.from, muscle: t('bm.' + sh.muscle), pct: fatiguePoints(sh.pct) }))}</p>`).join('')}
+      ${exerciseRows(s) ? `<button type="button" class="ex-fold-btn" data-act="fold" aria-expanded="${exOpen.has(s.key) ? 'true' : 'false'}">${t('app.exList')}<span class="ri-chev" aria-hidden="true">›</span></button><div class="ex-fold">${exerciseRows(s)}</div>` : ''}
+      ${doneBanner(s)}
+      <footer>${doneOf(s) ? `
+        <button class="btn accent" data-act="view">${t('app.bekijkTraining')}</button>
+        <button class="btn ghost" data-act="edit">${t('ed.edit')}</button>
+        <button class="btn ghost" data-act="lock" title="${s.locked ? t('ed.unlockHint') : t('ed.lockHint')}">${s.locked ? t('ed.unlock') : t('ed.lock')}</button>
+        ${s.edited ? `<button class="btn ghost" data-act="revert">${t('ed.reset')}</button>` : ''}
+        <button class="btn ghost" data-act="push">${t('app.opnieuwOpToestel')}</button>
+        ${slotBtns}` : `
+        <button class="btn ghost" data-act="edit">${t('ed.edit')}</button>
+        <button class="btn ghost" data-act="lock" title="${s.locked ? t('ed.unlockHint') : t('ed.lockHint')}">${s.locked ? t('ed.unlock') : t('ed.lock')}</button>
+        ${s.edited ? `<button class="btn ghost" data-act="revert">${t('ed.reset')}</button>` : ''}
+        ${slotBtns}
+        ${state.settings.ai?.provider && state.settings.ai.provider !== 'none' ? `<button class="btn ghost" data-act="coach" title="${t('app.laatDeAiCoach')}">${t('app.aiAdvies')}</button>` : ''}
+        <button class="btn ghost" data-act="dry">${t('app.controleer')}</button>
+        <button class="btn accent" data-act="push">${t('app.zetOpGymMonster')}</button>`}
+      </footer>
+    </article>`).join('');
+  highlightSessions();
+}
+
+// Zelfde telling als "4 van 5 gedaan": kracht uit het plan én een wandeling die deze week binnen is.
+export function planRingCount() {
+  const plan = state.plan;
+  const gym = state.overview?.week?.done || 0;
+  if (!plan?.sessions?.length) return { done: gym };
+  const done = plan.sessions.filter((x) => (x.outdoor || x.type === 'buiten') ? outdoorActs(x).length > 0 : doneOf(x)).length;
+  return { done };
+}
+// training uit het plan die deze week al gedaan is
+const normName = (x) => String(x || '').toLowerCase().replace(/[（(].*?[)）]/g, '').replace(/[^a-z0-9]+/g, '');
+export const doneOf = (s) => state.planDone?.[s.key] || null;
+const exDone = (s, e) => { const d = doneOf(s); return !!(d && (d.exercises ? d.exercises.includes(normName(e.title)) : true)); };
+// Groene balk "Gedaan" bij een training die deze week al is gedaan.
+function doneBanner(s) {
+  const d = doneOf(s); if (!d) return '';
+  const day = new Date(d.date + 'T12:00:00').toLocaleDateString(localeOf(), { weekday: 'short', day: 'numeric', month: 'short' });
+  const facts = [d.minutes ? `${d.minutes} min` : null, d.volume ? `${d.volume.toLocaleString(localeOf())} kg` : null, d.kcal ? `${d.kcal} kcal` : null].filter(Boolean).join(' · ');
+  return `<div class="done-banner"><span class="done-check">✓</span><div><b>${t('app.gedaanOp', { a: esc(day) })}</b>${facts ? `<div class="small">${esc(facts)}</div>` : ''}</div></div>`;
+}
+
+// cardio buiten: activiteiten van deze week die bij deze training horen
+const BROAD_ACT = new Set(['racket', 'teamsport', 'water', 'wintersport', 'vechtsport', 'dans', 'overig', 'kracht', 'yoga', 'hiit', 'elliptical']);
+function outdoorActs(s) {
+  const week = (state.activities || []).filter((a) => a.date >= periodStart('week'));
+  if (!s?.activity) return week.filter((a) => ['wandelen', 'fietsen', 'hardlopen'].includes(a.type));
+  if (s.activityLabel && BROAD_ACT.has(s.activity)) {
+    const want = normName(s.activityLabel);
+    return week.filter((a) => normName(a.label) === want || normName(a.name).includes(want));
+  }
+  return week.filter((a) => a.type === s.activity);
+}
+function outdoorBadge(s) {
+  return s?.activityLabel || ACT[s?.activity]?.[0] || DAY_SHORT.buiten;
+}
+function outdoorTotals(s) {
+  const acts = outdoorActs(s);
+  const min = Math.round(acts.reduce((n, a) => n + (Number(a.minutes) || 0), 0));
+  const km = Math.round(acts.reduce((n, a) => n + (Number(a.km) || 0), 0) * 10) / 10;
+  return { acts, min, km };
+}
+// Zonder binnenkomst blijft de planning staan. Mét binnenkomst staan minuten en kilometers in de kop en in het overzicht.
+// Gehaald: dichte groene rand. Al bezig maar het weekdoel nog open: gestippelde oranje rand.
+function outdoorCardClass(s) {
+  const o = outdoorTotals(s);
+  if (!o.acts.length) return '';
+  const open = goalsForCard(s).some((g) => {
+    const leftTimes = Math.max(0, g.times - o.acts.length);
+    const leftMin = Math.max(0, g.times * g.minutes - o.min);
+    const leftKm = g.km ? Math.max(0, Number(g.km) - o.km) : 0;
+    return leftTimes > 0 || leftMin > 0 || leftKm > 0.05;
+  });
+  return open ? ' partial' : ' done';
+}
+function outdoorDone(s) {
+  if (outdoorTotals(s).acts.length) return '';
+  const name = outdoorBadge(s);
+  return '<p class="muted small">' + (s?.activity ? t('app.dezeWeekNogGeenAct', { name: esc(name) }) : t('app.dezeWeekNogGeen')) + '</p>';
+}
+function outdoorMeta(s) {
+  const badge = `<span class="badge">${esc(outdoorBadge(s))}</span>`;
+  const goals = goalsForCard(s);
+  if (goals.length === 1 && goals[0].times > 0 && goals[0].minutes > 0) {
+    return `${esc(t('goal.form.proposalLine', { times: goals[0].times, min: goals[0].minutes, km: '' }))} ${badge}`;
+  }
+  return `${t('app.min', { estMinutes: s.estMinutes })} ${badge}`;
+}
+export function actGoalName(id) { return id === 'padel' ? t('nt.act.padel') : (ACT[id]?.[0] || id); }
+export function actGoalText(p) {
+  if (!p) return '';
+  const km = p.km ? t('goal.form.proposalKm', { km: Number(p.km).toLocaleString(localeOf()) }) : '';
+  return t('goal.form.proposalLine', { times: p.times, min: p.minutes, km });
+}
+export function fixedActId(session) {
+  if (!session?.outdoor && session?.type !== 'buiten') return '';
+  if (normName(session.activityLabel) === 'padel') return 'padel';
+  if (session.activity && ACT_GOAL_IDS.includes(session.activity)) return session.activity;
+  return '';
+}
+export function goalsForCard(session) {
+  const all = goalView?.activityGoals || [];
+  const id = fixedActId(session);
+  if (id) return all.filter((g) => g.id === id);
+  if (session?.outdoor || session?.type === 'buiten') return all.filter((g) => ACT_GOAL_EASY.includes(g.id));
+  return [];
+}
+function outdoorGoalLine(s) {
+  return goalsForCard(s).map((g) => `<p class="small">${esc(t('goal.form.yourWeek', { name: actGoalName(g.id), a: actGoalText(g) }))}</p>`).join('');
+}
+function actNum(n, unit) {
+  const v = Number(n) || 0;
+  return unit === 'km' ? v.toLocaleString(localeOf(), { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString(localeOf());
+}
+function actMeter(label, done, goal, unit) {
+  const d = Math.max(0, Number(done) || 0);
+  const g = Math.max(0, Number(goal) || 0);
+  if (!(g > 0)) return '';
+  const slack = unit === 'km' ? 0.05 : 0.5;
+  const over = d > g + slack;
+  const scale = Math.max(d, g);
+  const planPct = (Math.min(d, g) / scale) * 100;
+  const extraPct = over ? ((d - g) / scale) * 100 : 0;
+  const extraBit = over ? (unit === '×' ? actNum(d - g, unit) + '×' : actNum(d - g, unit) + ' ' + unit) : '';
+  const pair = unit === '×' ? `${actNum(d, unit)}× / ${actNum(g, unit)}×` : `${actNum(d, unit)} / ${actNum(g, unit)} ${unit}`;
+  const right = pair + (extraBit ? ' · ' + t('app.actExtra', { a: extraBit }) : '');
+  return `<div class="act-meter"><div class="row between"><span>${esc(label)}</span><span>${esc(right)}</span></div>
+    <div class="act-track" role="img" aria-label="${esc(t('app.actMeter', { label, done: actNum(d, unit), goal: actNum(g, unit), unit: unit === '×' ? '×' : unit }))}"><span class="act-plan ${d + slack >= g ? 'ok' : 'mid'}" style="width:${planPct}%"></span><span class="act-extra" style="width:${extraPct}%"></span></div></div>`;
+}
+function outdoorMeters(s) {
+  const o = outdoorTotals(s);
+  return goalsForCard(s).map((g) => {
+    const rows = [
+      actMeter(t('app.actTimes'), o.acts.length, g.times, '×'),
+      g.minutes > 0 && g.times > 0 ? actMeter(t('app.actMin'), o.min, g.times * g.minutes, 'min') : '',
+      g.km ? actMeter(t('app.afstand'), o.km, g.km, 'km') : '',
+    ].join('');
+    return rows ? `<div class="act-meters">${rows}</div>` : '';
+  }).join('');
+}
+function actWhen(date) {
+  return new Date(date + 'T12:00:00').toLocaleDateString(localeOf(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function actFacts(a) {
+  return [
+    a.minutes ? `${Math.round(a.minutes)} min` : null,
+    a.km ? `${Number(a.km).toLocaleString(localeOf(), { maximumFractionDigits: 1 })} km` : null,
+    a.kcal ? `${Math.round(a.kcal)} kcal` : null,
+  ].filter(Boolean).join(' · ');
+}
+// Wat Apple Health deze week al binnenkreeg, op dezelfde balk als een gedane gymtraining.
+function outdoorDoneBanners(s) {
+  return [...outdoorTotals(s).acts]
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.start || '').localeCompare(String(b.start || '')))
+    .map((a) => {
+      const facts = actFacts(a);
+      return `<div class="done-banner"><span class="done-check">✓</span><div><b>${t('app.gedaanOp', { a: esc(actWhen(a.date)) })}</b>${facts ? `<div class="small">${esc(facts)}</div>` : ''}</div></div>`;
+    }).join('');
+}
+// Wat er nog ontbreekt tot het weekdoel: keren, minuten en kilometers.
+function outdoorRemainBanners(s) {
+  const o = outdoorTotals(s);
+  const goals = goalsForCard(s);
+  return goals.map((g) => {
+    const leftTimes = Math.max(0, g.times - o.acts.length);
+    const leftMin = Math.max(0, g.times * g.minutes - o.min);
+    const leftKm = g.km ? Math.max(0, Math.round((Number(g.km) - o.km) * 10) / 10) : 0;
+    const bits = [];
+    if (leftTimes) bits.push(`${leftTimes}×`);
+    if (leftMin) bits.push(`${leftMin} min`);
+    if (leftKm) bits.push(`${leftKm.toLocaleString(localeOf(), { maximumFractionDigits: 1 })} km`);
+    if (!bits.length) return '';
+    const title = goals.length > 1 ? t('app.resterendFor', { name: actGoalName(g.id) }) : t('app.resterend');
+    return `<div class="remain-banner"><span class="remain-mark" aria-hidden="true">–</span><div><b>${esc(title)}</b><div class="small">${esc(bits.join(' · '))}</div></div>`;
+  }).join('');
+}
+function outdoorActBanners(s) {
+  const html = outdoorDoneBanners(s) + outdoorRemainBanners(s);
+  return html ? `<div class="session-status">${html}</div>` : '';
+}
+
+let selMuscle = null;
+// Herstelpercentages voor het weekfiguur. Onbekend is uitgerust (100). Vermoeidheid mag boven 100.
+function weekRecoveryScores(plan) {
+  const known = new Map((state.muscleRecovery?.muscles || []).map((m) => [m.key, Number(m.pct)]));
+  const block = nowGridBlock(plan);
+  if (block != null) {
+    for (const row of plan.balance.rows) {
+      const n = Number(row.blocks[block]);
+      if (Number.isFinite(n)) known.set(row.key, n);
+    }
+  }
+  const scores = {};
+  for (const k of new Set([...Object.keys(plan.muscles || {}), ...known.keys()])) {
+    const n = known.get(k);
+    scores[k] = Number.isFinite(n) ? n : 100;
+  }
+  return scores;
+}
+function nowGridBlock(plan) {
+  const rows = plan?.balance?.rows;
+  if (!rows?.[0]?.blocks?.length) return null;
+  const hours = Number(plan.balance.blockHours) || 6;
+  const per = Math.max(1, Math.round(24 / hours));
+  const now = new Date();
+  const day = (now.getDay() + 6) % 7;
+  const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const block = day * per + Math.min(per - 1, Math.floor(h / hours));
+  return block < rows[0].blocks.length ? block : null;
+}
+function fatigueLabel(pct) {
+  const fresh = recoveryReading(pct);
+  const f = Math.round((100 - fresh) * 10) / 10;
+  return t('rec.fatiguePct', { n: fmtNum(f, { maximumFractionDigits: 1 }) });
+}
+// Spierkaart en sets per spiergroep van het weekplan (klikbaar per spiergroep).
+function renderWeekMap() {
+  const plan = state.plan;
+  if (!plan) return;
+  const top = Object.entries(plan.muscles || {}).sort((a, b) => b[1] - a[1]);
+  if (selMuscle && !plan.muscles?.[selMuscle]) selMuscle = null;
+  const fatigue = weekRecoveryScores(plan);
+  const fatOf = (k) => (k in fatigue ? ` · ${esc(fatigueLabel(fatigue[k]))}` : '');
+  let detail = '';
+  if (selMuscle) {
+    const rows = [];
+    for (const s of plan.sessions) s.exercises.forEach((e, i) => {
+      const w = e.muscles?.[selMuscle];
+      if (w) rows.push(`<li><button class="linklike" data-jump="${esc(s.key)}|${i}"><b>${esc(s.name)}</b> · ${esc(e.title)}</button> <span class="muted">${t('app.sets', { n: e.sets.length, a: w < 1 ? t('app.secundair') : '' })}</span></li>`);
+    });
+    detail = `<div class="msel"><div class="row between"><b>${t('app.setsDezeWeek', { a: esc(MUSCLE_LABELS[selMuscle]), b: Math.round(plan.muscles[selMuscle] * 10) / 10 })}${fatOf(selMuscle)}</b><button class="btn small ghost" data-clear>${t('app.allesTonen')}</button></div><ul>${rows.join('')}</ul></div>`;
+  }
+  $('#planOverview').innerHTML = `<div class="card week-map">
+    <div class="wm-fig">${bodyMap(fatigue, { height: 340, title: t('app.spiergroepenDezeWeek'), selected: selMuscle, figure: figureFor(state.settings || {}), scale: 'recovery', caption: (k, pct) => `${MUSCLE_LABELS[k]}: ${fatigueLabel(pct)}` })}
+      <div class="muted small" style="text-align:center">${t('app.klikOpEenSpiergroep')}</div></div>
+    <div class="wm-info">
+      <div class="eyebrow">${t('ui.stats.dezeWeek')}</div>
+      ${plan.focus?.length ? `<div class="chips-inline">${plan.focus.map((f) => `<span class="chip on">${esc(FOCUS_LABELS[f] || f)}</span>`).join('')}</div>` : '<div class="muted small">' + t('app.geenFocusGekozenEvenwichtig') + '</div>'}
+      ${plan.wish ? `<div class="wish">“${esc(plan.wish)}”</div>` : ''}
+      <div class="eyebrow" style="margin-top:.8rem">${t('app.setsPerSpiergroepIncl')}</div>
+      <div class="mbars">${top.map(([k, v]) => `<button class="mbar ${selMuscle === k ? 'on' : selMuscle ? 'off' : ''}" data-m="${k}" aria-pressed="${selMuscle === k}"><span>${esc(MUSCLE_LABELS[k] || k)}</span><div class="ht"><div class="hf" style="width:${(v / top[0][1]) * 100}%"></div></div><b>${Math.round(v * 10) / 10}${fatOf(k)}</b></button>`).join('')}</div>
+      ${detail}
+      ${balanceHtml(plan)}
+      <p class="muted small">${t('rec.legend')}</p>
+    </div></div>`;
+  highlightSessions();
+  bindWhenDrop();
+  bindWhenDrag();
+  watchNowLine();
+}
+
+// Herstel als balk door de week. Alleen aanwezig als de week als één plan is gemaakt.
+function weekdayName(n) {
+  const d = Number(n);
+  if (!Number.isInteger(d) || d < 0 || d > 6) return '';
+  return new Date(2026, 0, 5 + d).toLocaleDateString(localeOf(), { weekday: 'short' }).replace('.', '');
+}
+export const DAY_SLOTS = [[6, 9], [9, 12], [12, 15], [15, 18], [18, 21], [21, 24]];
+const slotText = (n) => { const s = DAY_SLOTS[Number(n)]; return s ? `${s[0]}\u2013${s[1]}` : ''; };
+function whenPick(s) {
+  if (s?.outdoor || s?.type === 'buiten' || s?.weekday != null && s.weekday !== '') return '';
+  const names = weekdaysShort();
+  return `<div class="when-pick">
+    <select data-when="day" aria-label="${t('app.placeDay')}"><option value="">${t('app.placeDay')}</option>${names.map((name, d) => `<option value="${d}">${esc(name)}</option>`).join('')}</select>
+    <select data-when="slot" aria-label="${t('app.placeTime')}">${DAY_SLOTS.map((sl, n) => `<option value="${n}"${n === 4 ? ' selected' : ''}>${sl[0]}\u2013${sl[1]}</option>`).join('')}</select>
+    <span class="muted small">${t('app.placeHint')}</span>
+  </div>`;
+}
+function accessoryIcons(s) {
+  const keys = sessionAccessoryKeys(s);
+  if (!keys.length) return '';
+  const names = keys.map((k) => t('acc.' + k));
+  return `<div class="acc-icos" title="${esc(names.join(', '))}" aria-label="${esc(t('app.accessories') + ': ' + names.join(', '))}">${keys.map((k) => `<span class="acc-ico">${ACCESSORY_ICON[k] || ''}</span>`).join('')}</div>`;
+}
+
+function weekdayBadge(s) {
+  if (s?.outdoor || s?.type === 'buiten') return `<span class="badge">${esc(t('ui.stats.dezeWeek'))}</span> `;
+  const name = weekdayName(s?.weekday);
+  if (!name) return '';
+  const slot = slotText(s?.slot);
+  return `<span class="badge">${esc(name)}${slot ? ` ${esc(slot)}` : ''}</span> `;
+}
+// Een kolom is 6 uur en bevat twee dagdelen. Het bolletje houdt zijn helft van de kolom.
+function slotInColumn(dayBlock, fromSlot) {
+  const start = dayBlock * 6;
+  const found = [];
+  DAY_SLOTS.forEach((s, i) => { if (s[0] >= start && s[0] < start + 6) found.push(i); });
+  if (!found.length) return 0;
+  const half = Number(fromSlot) % 2 === 1 ? 1 : 0;
+  return found[Math.min(half, found.length - 1)];
+}
+// Herstelpercentage zoals het binnenkomt. Alleen de balkhoogte blijft binnen 0–100; het getal niet.
+export function recoveryReading(pct) {
+  const n = Number(pct);
+  return Number.isFinite(n) ? Math.round(n * 10) / 10 : 0;
+}
+// Zelfde kleur als het figuur. Elke vermoeidheid kleurt mee, ook een meewerkende spier.
+function weekGridFill(pct) {
+  return recoveryFill(pct);
+}
+const WB_GRAD = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><defs><linearGradient id="wbGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--attn)"/><stop offset="1" stop-color="var(--ok)"/></linearGradient></defs><rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="url(#wbGrad)"/></svg>';
+const WB_STACK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="9" width="13" height="5.5" rx="1.2" fill="var(--attn)"/><rect x="1.5" y="1.5" width="13" height="6.5" rx="1.2" fill="var(--ok)"/></svg>';
+function balanceHtml(plan) {
+  const b = plan.balance;
+  if (!b?.rows?.length || !b?.rows[0]?.blocks) return '';
+  const mix = state.settings?.recoveryBars === 'stack' ? 'stack' : 'gradient';
+  const perDay = (b.blockHours ? 24 / b.blockHours : 4);
+  const head = `<div class="wb-days">${[0, 1, 2, 3, 4, 5, 6].map((d) => `<span data-drop-day="${d}">${esc(weekdayName(d))}</span>`).join('')}</div>`;
+  const body = b.rows.map((row) => {
+    const days = [];
+    for (let d = 0; d < 7; d++) {
+      const segs = row.blocks.slice(d * perDay, (d + 1) * perDay).map((pct, j) => {
+        const block = d * perDay + j;
+        const hit = (row.hits || []).find((h) => h.block === block);
+        const jump = hit ? ` data-jump="${esc(hit.key)}|${hit.i}"` : '';
+        const dot = hit ? `<i class="wb-dot ${hit.role === 'prime' ? 'prime' : ''}"${pastWeek ? '' : ` draggable="true" data-drag="${esc(hit.key)}" title="${esc(t('app.dragWhen'))}"`}></i>` : '';
+        const fresh = recoveryReading(pct);
+        const fatigue = 100 - fresh;
+        const barFresh = Math.max(0, Math.min(100, fresh));
+        const inner = mix === 'stack' ? `<span class="wb-stack"><i class="wb-fresh" style="height:${barFresh}%"></i><i class="wb-tired" style="height:${100 - barFresh}%;background:${weekGridFill(fresh)}"></i></span>` : '';
+        const paint = mix === 'stack' ? '' : ` style="background:${weekGridFill(fresh)}"`;
+        const label = t('rec.fatiguePct', { n: fmtNum(fatigue, { maximumFractionDigits: 1 }) });
+        const tip = hit ? `${hit.name} · ${label}` : label;
+        const drop = ` data-drop-block="${block}"`;
+        return `<span class="wb-seg ${mix}${hit ? ' has-hit' : ''}" title="${esc(tip)}"${paint}${jump}${drop}>${inner}${dot}</span>`;
+      }).join('');
+      days.push(`<span class="wb-day">${segs}</span>`);
+    }
+    return `<div class="wb-line"><span class="wb-name">${esc(t('bm.' + row.key))}</span><span class="wb-track">${days.join('')}</span></div>`;
+  }).join('');
+  const modeBtn = (id, icon) => `<button type="button" class="wb-mode-btn${mix === id ? ' on' : ''}" data-wb-mode="${id}" title="${esc(t(id === 'stack' ? 'plan.balanceStack' : 'plan.balanceGradient'))}" aria-pressed="${mix === id}" aria-label="${esc(t(id === 'stack' ? 'plan.balanceStack' : 'plan.balanceGradient'))}">${icon}</button>`;
+  return `<div class="wb"><div class="wb-top"><div class="eyebrow">${t('plan.balanceTitle')}</div><div class="wb-mode" role="group" aria-label="${esc(t('plan.balanceMode'))}">${modeBtn('gradient', WB_GRAD)}${modeBtn('stack', WB_STACK)}</div></div><div class="wb-bar"><div class="wb-line wb-head"><span></span>${head}</div>${body}<i class="wb-now" hidden title="${esc(t('plan.balanceNow'))}"></i></div><p class="muted small">${t(mix === 'stack' ? 'plan.balanceStack' : 'plan.balanceGradient')} ${t('plan.balanceHint')} ${t('plan.balanceNowLine')} ${t('plan.balanceDays')}</p></div>`;
+}
+// Waar de klok nu staat: juiste dag, juist blok van 6 uur, en de plek binnen dat blok.
+function placeNowLine() {
+  const bar = document.querySelector('#planOverview .wb-bar');
+  const line = bar?.querySelector('.wb-now');
+  const days = bar?.querySelector('.wb-track')?.querySelectorAll(':scope > .wb-day');
+  if (!bar || !line || !days?.length) return;
+  const now = new Date();
+  const day = (now.getDay() + 6) % 7;
+  const blockHours = Number(state.plan?.balance?.blockHours) || 6;
+  const per = Math.max(1, Math.round(24 / blockHours));
+  const hours = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const block = Math.min(per - 1, Math.floor(hours / blockHours));
+  const into = Math.min(1, Math.max(0, (hours - block * blockHours) / blockHours));
+  const seg = days[day]?.children[block];
+  const head = bar.querySelector('.wb-days');
+  const tracks = bar.querySelectorAll('.wb-track');
+  const last = tracks[tracks.length - 1];
+  if (!seg || !head || !last) { line.hidden = true; return; }
+  const barBox = bar.getBoundingClientRect();
+  const segBox = seg.getBoundingClientRect();
+  const top = head.getBoundingClientRect().top - barBox.top;
+  const bottom = last.getBoundingClientRect().bottom - barBox.top;
+  line.hidden = false;
+  line.style.left = `${segBox.left - barBox.left + segBox.width * into}px`;
+  line.style.top = `${top}px`;
+  line.style.height = `${Math.max(0, bottom - top)}px`;
+}
+let nowLineObs = null;
+function watchNowLine() {
+  const bar = document.querySelector('#planOverview .wb-bar');
+  if (!bar) return;
+  placeNowLine();
+  nowLineObs?.disconnect();
+  nowLineObs = new ResizeObserver(() => placeNowLine());
+  nowLineObs.observe(bar);
+}
+function bindWhenDrag() {
+  document.querySelectorAll('[data-drag]').forEach((el) => {
+    el.addEventListener('dragstart', (ev) => {
+      ev.stopPropagation();
+      ev.dataTransfer.setData('text/plain', el.dataset.drag);
+      ev.dataTransfer.effectAllowed = 'move';
+      el.classList.add('dragging');
+    });
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      document.querySelectorAll('.wb-over').forEach((n) => n.classList.remove('wb-over'));
+    });
+    el.addEventListener('click', (ev) => ev.stopPropagation());
+    el.addEventListener('keydown', (ev) => ev.stopPropagation());
+  });
+}
+function bindWhenDrop() {
+  document.querySelectorAll('[data-drop-day], [data-drop-block]').forEach((el) => {
+    el.addEventListener('dragover', (ev) => { ev.preventDefault(); el.classList.add('wb-over'); if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move'; });
+    el.addEventListener('dragleave', () => el.classList.remove('wb-over'));
+    el.addEventListener('drop', (ev) => { ev.preventDefault(); el.classList.remove('wb-over'); dropWhen(ev, el); });
+  });
+}
+async function dropWhen(ev, el) {
+  const key = ev.dataTransfer?.getData('text/plain');
+  const s = state.plan?.sessions?.find((x) => x.key === key);
+  if (!s || pastWeek) return;
+  let weekday;
+  let slot;
+  if (el.dataset.dropBlock != null) {
+    const block = +el.dataset.dropBlock;
+    const per = state.plan?.balance?.blockHours ? Math.round(24 / state.plan.balance.blockHours) : 4;
+    weekday = Math.floor(block / per);
+    const fromSlot = Number.isInteger(Number(s.slot)) ? Number(s.slot) : 4;
+    slot = slotInColumn(block % per, fromSlot);
+  } else {
+    weekday = +el.dataset.dropDay;
+    slot = Number.isInteger(Number(s.slot)) ? Number(s.slot) : 4;
+  }
+  if (Number(s.weekday) === weekday && Number(s.slot ?? 4) === slot) return;
+  try {
+    state.plan = (await api('POST', '/api/plan/when', { key, weekday, slot })).plan;
+    renderPlan();
+  } catch (e) { toast(e.message, true); }
+}
+async function setRecoveryBars(mode) {
+  const next = mode === 'stack' ? 'stack' : 'gradient';
+  if ((state.settings?.recoveryBars === 'stack' ? 'stack' : 'gradient') === next) return;
+  const prev = state.settings.recoveryBars;
+  state.settings.recoveryBars = next;
+  renderWeekMap();
+  try {
+    const r = await api('PUT', '/api/settings', { recoveryBars: next });
+    state.settings = r.settings;
+  } catch (e) {
+    state.settings.recoveryBars = prev;
+    renderWeekMap();
+    toast(e.message, true);
+  }
+}
+
+// gekozen spiergroep ook in de trainingskaarten uitlichten (primair sterk, secundair licht, rest gedimd)
+function highlightSessions() {
+  const plan = state.plan; if (!plan) return;
+  document.querySelectorAll('#sessions .session').forEach((card) => {
+    const s = plan.sessions.find((x) => x.key === card.dataset.key); if (!s) return;
+    let sets = 0;
+    card.querySelectorAll('.ex-fold .row-item').forEach((row) => {
+      row.classList.remove('mh-primary', 'mh-secondary', 'mh-dim');
+      row.querySelector('.mh-tag')?.remove();
+      const twin = card.querySelector(row.dataset.open === 'ex'
+        ? `.ex-pop .row-item[data-open="ex"][data-i="${row.dataset.i}"]`
+        : `.ex-pop .row-item[data-open="${row.dataset.open}"]`);
+      if (!selMuscle) {
+        if (twin) { twin.classList.remove('mh-primary', 'mh-secondary', 'mh-dim'); twin.querySelector('.mh-tag')?.remove(); }
+        return;
+      }
+      const e = row.dataset.open === 'ex' ? s.exercises[+row.dataset.i] : null;
+      const w = e?.muscles?.[selMuscle] || 0;
+      if (!w) row.classList.add('mh-dim');
+      else {
+        sets += e.sets.length * w;
+        row.classList.add(w >= 1 ? 'mh-primary' : 'mh-secondary');
+        row.querySelector('.ri-name').insertAdjacentHTML('beforeend', ` <span class="mh-tag">${w >= 1 ? 'primair' : 'secundair'}</span>`);
+      }
+      if (twin) {
+        twin.classList.remove('mh-primary', 'mh-secondary', 'mh-dim');
+        twin.querySelector('.mh-tag')?.remove();
+        twin.classList.add(...[...row.classList].filter((c) => c.startsWith('mh-')));
+        const tag = row.querySelector('.mh-tag');
+        if (tag) twin.querySelector('.ri-name').insertAdjacentHTML('beforeend', tag.outerHTML);
+      }
+    });
+    const mm = card.querySelector('.mini-map');
+    if (mm) mm.innerHTML = bodyMap(s.muscles || {}, { height: 92, labels: false, title: s.name, selected: selMuscle });
+    card.querySelector('.mh-sum')?.remove();
+    card.classList.toggle('mh-none', !!selMuscle && sets === 0);
+    if (selMuscle) card.querySelector('header > div').insertAdjacentHTML('beforeend', `<div class="mh-sum small">${sets ? t('app.mhSets', { n: fmtNum(sets), m: esc(lc(MUSCLE_LABELS[selMuscle] || selMuscle)) }) : t('app.mhNone', { m: esc(lc(MUSCLE_LABELS[selMuscle] || selMuscle)) })}</div>`);
+  });
+}
+$('#planOverview').addEventListener('click', (ev) => {
+  const modeBtn = ev.target.closest('[data-wb-mode]');
+  if (modeBtn) { setRecoveryBars(modeBtn.dataset.wbMode); return; }
+  if (ev.target.closest('[data-clear]')) { selMuscle = null; renderWeekMap(); return; }
+  const j = ev.target.closest('[data-jump]');
+  if (j) {
+    const [key, i] = j.dataset.jump.split('|');
+    const row = document.querySelector(`#sessions .session[data-key="${CSS.escape(key)}"] .ex-fold .row-item[data-open="ex"][data-i="${i}"]`);
+    if (row) {
+      const card = row.closest('.session');
+      card.classList.remove('ex-shut');
+      exOpen.add(key);
+      card.querySelector('.ex-fold-btn')?.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.remove('mh-flash'); void row.offsetWidth; row.classList.add('mh-flash');
+    }
+    return;
+  }
+  const t = ev.target.closest('[data-m]'); if (!t) return;
+  const m = t.dataset.m;
+  if (!state.plan?.muscles?.[m]) return;
+  selMuscle = selMuscle === m ? null : m;
+  renderWeekMap();
+});
+
+// ---------- programma's op het toestel ----------
+let programs = null;
+// Haalt de programma's op het toestel op.
+async function loadPrograms(btn) {
+  const box = $('#programsBox');
+  box.innerHTML = '<span class="muted">' + t('app.programmaSOphalenBij') + '</span>';
+  try { programs = (await api('GET', '/api/programs')).programs; renderPrograms(); }
+  catch (e) { box.innerHTML = `<span class="down">${esc(e.message)}</span>`; }
+}
+// Lijst met programma's op het toestel, met opruimen van oude GymCoach-programma's.
+function renderPrograms() {
+  const box = $('#programsBox');
+  if (!programs.length) { box.innerHTML = '<span class="muted">' + t('app.geenEigenProgrammaS') + '</span>'; return; }
+  const cur = state.plan ? `GC ${planLabel(state.plan)} ` : null;
+  box.innerHTML = `<div class="row between wrap gap"><span class="muted">${t('app.programmaSVanGymcoach', { n: programs.length, a: programs.filter((p) => p.gymcoach).length })}</span>
+    <div class="row gap wrap"><button class="btn small ghost" data-p="old">${t('app.selecteerOudeGymcoachProgramma')}</button><button class="btn small ghost" data-p="none">${t('app.nietsSelecteren')}</button></div></div>
+    <div class="tablewrap"><table class="progtable"><thead><tr><th></th><th>${t('nt.name')}</th><th>${t('app.aangemaakt')}</th><th class="num">${t('ed.exercises')}</th></tr></thead><tbody>
+    ${programs.map((p) => `<tr><td><input type="checkbox" class="pchk" value="${esc(p.id)}" aria-label="${t('app.selectItem', { name: esc(p.name) })}"></td>
+      <td>${esc(p.name)} ${p.gymcoach ? `<span class="badge ${cur && p.name.startsWith(cur) ? 'ok' : ''}">${cur && p.name.startsWith(cur) ? t('app.huidigeWeek') : 'GymCoach'}</span>` : ''}</td>
+      <td class="muted">${p.created ? esc(new Date(p.created).toLocaleString(localeOf(), { dateStyle: 'short', timeStyle: 'short' })) : '—'}</td>
+      <td class="num">${p.exercises ?? '—'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row gap end" style="margin-top:.6rem"><button class="btn danger" data-p="del">${t('app.verwijderGeselecteerde')}</button></div>`;
+}
+$('#programsBox').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-p]'); if (!b) return;
+  const cur = state.plan ? `GC ${planLabel(state.plan)} ` : '\u0000';
+  const boxes = [...document.querySelectorAll('.pchk')];
+  if (b.dataset.p === 'old') boxes.forEach((c) => { const p = programs.find((x) => String(x.id) === c.value); c.checked = !!p?.gymcoach && !p.name.startsWith(cur); });
+  if (b.dataset.p === 'none') boxes.forEach((c) => { c.checked = false; });
+  if (b.dataset.p === 'del') {
+    const ids = boxes.filter((c) => c.checked).map((c) => c.value);
+    if (!ids.length) { toast(t('app.selecteerEerstEenOf'), true); return; }
+    const names = programs.filter((p) => ids.includes(String(p.id))).map((p) => '• ' + p.name);
+    if (!await askConfirm(t('app.dezeProgrammaSDefinitief', { n: ids.length, a: names.slice(0, 15).join('\n'), b: names.length > 15 ? t('app.enNog', { a: names.length - 15 }) : '' }), { danger: true, okText: t('tp.delete') })) return;
+    await busy(b, async () => {
+      const r = await api('POST', '/api/programs/delete', { ids });
+      toast(t('app.verwijderd', { n: r.done.length, a: r.failed.length ? t('app.mislukt', { n: r.failed.length, error: r.failed[0].error }) : '' }), r.failed.length > 0);
+      await loadPrograms();
+    });
+  }
+});
+$('#programsLoad').addEventListener('click', (ev) => busy(ev.currentTarget, () => loadPrograms()));
+
+let saveTimer;
+// Bewaart het plan kort na een wijziging (debounce).
+export function savePlanSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try { state.plan = (await api('PUT', '/api/plan', state.plan)).plan; renderPlan(); toast(t('app.opgeslagen')); } catch (e) { toast(e.message, true); }
+  }, 300);
+}
+
+// Gepland volume van een training, dezelfde rekening als de editor: beide handgrepen tellen mee.
+function sessionVolume(s) {
+  return plannedVolume(s.exercises, state.volFactors);
+}
+const sessionSets = (s) => (s.exercises || []).reduce((n, e) => n + (e.sets?.length || 0), 0);
+// Vermoeidheid van de spieren in deze training. Alleen spieren met afgeronde sets hebben een percentage.
+function sessionFatigue(s) {
+  const known = new Map((state.muscleRecovery?.muscles || []).map((m) => [m.key, m.pct]));
+  const scores = {};
+  const rows = Object.entries(s.muscles || {}).filter(([, v]) => v > 0).map(([k, load]) => {
+    const pct = known.has(k) ? known.get(k) : null;
+    if (pct != null) scores[k] = pct;
+    return { k, pct, load };
+  });
+  rows.sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101) || b.load - a.load);
+  return { scores, rows };
+}
+// Huidige herstel plus de geplande sets. Een gewone set kost setCost punten op de hoofdspier, hetzelfde als lib/muscleRecovery.js.
+function sessionAfter(s, done) {
+  const cost = Number(state.muscleRecovery?.setCost) > 0 ? Number(state.muscleRecovery.setCost) : 12;
+  const known = new Map((state.muscleRecovery?.muscles || []).map((m) => [m.key, m.pct]));
+  const scores = {};
+  const rows = Object.entries(s.muscles || {}).filter(([, v]) => v > 0).map(([k, load]) => {
+    const now = known.has(k) ? known.get(k) : null;
+    // al gedaan: die sets zitten al in de huidige stand; anders aftrekken van 100% als de spier nog geen historie heeft
+    const pct = done ? now : Math.round(Math.min(100, (now == null ? 100 : now) - cost * load));
+    if (pct != null) scores[k] = pct;
+    return { k, pct, load };
+  });
+  rows.sort((a, b) => (a.pct ?? 101) - (b.pct ?? 101) || b.load - a.load);
+  return { scores, rows };
+}
+// Gekozen spiergroep in het trainingsoverzicht, zodat een klik de rest dimt.
+let planPick = { key: null, muscle: null };
+// Overzicht van één training: spieren en intensiteit, vermoeidheid, tijd en volume, en de oefeningen.
+export function openSession(session) {
+  const dlg = $('#planDlg');
+  if (!dlg || !session) return;
+  const vol = sessionVolume(session);
+  const sets = sessionSets(session);
+  const done = session.outdoor ? null : doneOf(session);
+  const tile = (label, value, sub, actual) => `<div><div class="eyebrow">${esc(label)}</div><div class="mid">${esc(String(value))}</div>${sub ? `<div class="muted small">${esc(sub)}</div>` : ''}${actual != null && actual !== '' ? `<div class="real">${esc(String(actual))}</div><div class="muted small">${esc(t('app.werkelijk'))}</div>` : ''}</div>`;
+  const outdoor = session.outdoor ? outdoorTotals(session) : null;
+  const actGoal = session.outdoor ? (goalsForCard(session)[0] || null) : null;
+  const tiles = outdoor ? [
+    tile(t('app.tijd'), session.estMinutes != null ? `${session.estMinutes} min` : '—', t('app.gepland'), outdoor.acts.length ? `${outdoor.min} min` : null),
+    ...(actGoal?.km ? [tile(t('app.afstand'), `${Number(actGoal.km).toLocaleString(localeOf())} km`, t('app.gepland'), outdoor.km ? `${outdoor.km.toLocaleString(localeOf())} km` : null)] : []),
+    ...(actGoal ? [tile(t('goal.title'), actGoalText(actGoal), t('goal.form.perWeek'))] : []),
+  ] : [
+    tile(t('app.tijd'), session.estMinutes != null ? `${session.estMinutes} min` : '—', t('app.gepland'), done?.minutes ? `${done.minutes} min` : null),
+    tile(t('ed.volume'), vol ? `${Math.round(vol).toLocaleString(localeOf())} kg` : '—', t('app.gepland'), done?.volume ? `${Number(done.volume).toLocaleString(localeOf())} kg` : null),
+    tile(t('ed.sets'), sets || '—', done?.sets != null ? t('app.gepland') : '', done?.sets != null ? String(done.sets) : null),
+    tile(t('ed.exercises'), (session.exercises || []).length, Array.isArray(done?.exercises) ? t('app.gepland') : '', Array.isArray(done?.exercises) ? String(done.exercises.length) : null),
+  ];
+  const muscles = Object.entries(session.muscles || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const fat = sessionFatigue(session);
+  const after = sessionAfter(session, done);
+  const fatBy = new Map(fat.rows.map((r) => [r.k, r.pct]));
+  const afterBy = new Map(after.rows.map((r) => [r.k, r.pct]));
+  if (planPick.key !== session.key) planPick = { key: session.key, muscle: null };
+  if (planPick.muscle && !muscles.some(([k]) => k === planPick.muscle)) planPick.muscle = null;
+  const pick = planPick.muscle;
+  const fig = figureFor(state.settings || {});
+  // rest is herstel (100 = uitgerust). De balk toont vermoeidheid; boven 100 punten blijft het vak rood en het getal loopt door.
+  const splitCell = (rest) => {
+    if (rest == null) return '<div class="cell"><div class="ht split"></div><b>—</b></div>';
+    const fresh = recoveryReading(rest);
+    const fatigue = fatiguePoints(fresh);
+    const barFresh = Math.max(0, Math.min(100, fresh));
+    const barTired = 100 - barFresh;
+    const full = t('rec.fatiguePct', { n: fatigue });
+    const cut = full.lastIndexOf(' ');
+    const pct = cut < 0 ? full : full.slice(0, cut);
+    const word = cut < 0 ? '' : full.slice(cut + 1);
+    return `<div class="cell fat"><div class="ht split"><div class="hf tired" style="width:${barTired}%;background:${recoveryFill(fresh)}"></div><div class="hf fresh" style="width:${barFresh}%"></div></div><b class="fat-read"><span class="fat-pct">${esc(pct)}</span>${word ? `<span class="fat-word">${esc(word)}</span>` : ''}</b></div>`;
+  };
+  const figs = muscles.length ? `<div class="plan-board">
+    <div class="plan-row figs">
+      <span></span>
+      <div class="plan-fig">
+        <div class="eyebrow">${esc(t('ui.plan.intensity'))}</div>
+        ${bodyMap(session.muscles || {}, { height: 168, title: t('ui.plan.intensity'), figure: fig, selected: pick })}
+        <p class="muted small">${esc(t('ui.plan.intensityNote'))}</p>
+        <div class="legend"><span class="sq m1"></span>${t('app.licht')} <span class="sq m2"></span>${t('app.gemiddeld')} <span class="sq m3"></span>${t('app.veel')}</div>
+      </div>
+      <div class="plan-fig">
+        <div class="eyebrow">${esc(t('ui.plan.fatigue'))}</div>
+        ${bodyMap(fat.scores, { height: 168, title: t('ui.plan.fatigue'), figure: fig, scale: 'recovery', selected: pick })}
+        <p class="muted small">${esc(t('ui.plan.fatigueNote'))}</p>
+      </div>
+      <div class="plan-fig">
+        <div class="eyebrow">${esc(t('ui.plan.after'))}</div>
+        ${bodyMap(after.scores, { height: 168, title: t('ui.plan.after'), figure: fig, scale: 'recovery', selected: pick })}
+        <p class="muted small">${esc(t(done ? 'ui.plan.afterDone' : 'ui.plan.afterNote'))}</p>
+      </div>
+    </div>
+    ${muscles.map(([k, v]) => `<button type="button" class="plan-row${pick === k ? ' on' : pick ? ' off' : ''}" data-m="${esc(k)}" aria-pressed="${pick === k}">
+        <span>${esc(MUSCLE_LABELS[k] || k)}</span>
+        <div class="cell"><div class="ht"><div class="hf" style="width:${(v / muscles[0][1]) * 100}%"></div></div><b>${fmtNum(v)}</b></div>
+        ${splitCell(fatBy.has(k) ? fatBy.get(k) : null)}
+        ${splitCell(afterBy.has(k) ? afterBy.get(k) : null)}
+      </button>`).join('')}
+  </div>` : '';
+  const rows = session.outdoor ? `<p class="small">${esc(session.advice || '')}</p>${outdoorDone(session)}${outdoorActBanners(session)}${activityEditor(session)}` : `
+    ${session.warmup && (session.warmup.mobility.length + session.warmup.cable.length) ? `<button type="button" class="row-item wc" data-open="warm"><span class="ri-dot warm"></span><span class="ri-name">${t('ed.warmup')}</span><span class="ri-sum">${t('app.oef6Min', { a: session.warmup.mobility.length + session.warmup.cable.length })}</span><span class="ri-chev" aria-hidden="true">›</span></button>` : ''}
+    ${(session.exercises || []).map((e, i) => `<button type="button" class="row-item${exDone(session, e) ? ' ex-done' : ''}" data-open="ex" data-i="${i}">
+        ${exDone(session, e) ? '<span class="ri-check" title="' + t('app.gedaan3') + '">✓</span>' : `<span class="ri-dot ${e.focus ? 'focus' : ''}"></span>`}
+        <span class="ri-name">${e.group ? `<span class="badge ss">${esc(e.group)}</span> ` : ''}${esc(e.title)}</span>
+        <span class="ri-sum">${e.sets?.length ? setsSummary(e) : '—'}</span>
+        <span class="ri-chev" aria-hidden="true">›</span>
+      </button>`).join('')}
+    ${session.cooldown?.length ? `<button type="button" class="row-item wc" data-open="cool"><span class="ri-dot cool"></span><span class="ri-name">${t('ed.cooldown')}</span><span class="ri-sum">${t('app.stretchesMin', { n: session.cooldown.length, a: coolMin(session.cooldown) })}</span><span class="ri-chev" aria-hidden="true">›</span></button>` : ''}`;
+  dlg.innerHTML = `<form method="dialog" class="exd">
+    <div class="exd-head"><div><div class="eyebrow">${esc(t('ui.plan.weekplan'))}</div><h2>${esc(session.name)}</h2></div>
+      <button value="close" class="btn ghost small" aria-label="${t('pk.close')}">✕</button></div>
+    <div class="wo-tiles">${tiles.join('')}</div>
+    ${figs}
+    <div>${rows}</div>
+  </form>`;
+  bindActivityEditor(dlg, session);
+  dlg.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.open === 'ex') openExercise(session, +b.dataset.i);
+    else openWarmCool(session, b.dataset.open);
+  }));
+  if (!dlg.dataset.bound) {
+    dlg.dataset.bound = '1';
+    dlg.addEventListener('click', (ev) => {
+      const hit = ev.target.closest('[data-m]');
+      if (!hit || ev.target.closest('[data-open]')) return;
+      const key = hit.dataset.m;
+      const s = state.plan?.sessions?.find((x) => x.key === planPick.key);
+      if (!key || !s || !(s.muscles?.[key] > 0)) return;
+      planPick.muscle = planPick.muscle === key ? null : key;
+      const top = dlg.scrollTop;
+      openSession(s);
+      dlg.scrollTop = top;
+    });
+  }
+  if (!dlg.open) dlg.showModal();
+}
+$('#sessions').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  const head = ev.target.closest('header[data-open="plan"]');
+  if (!head || ev.target !== head) return;
+  ev.preventDefault();
+  head.click();
+});
+$('#sessions').addEventListener('change', async (ev) => {
+  const sel = ev.target.closest('[data-when]');
+  if (!sel) return;
+  const card = sel.closest('.session');
+  const session = state.plan?.sessions?.find((s) => s.key === card?.dataset.key);
+  const day = card?.querySelector('[data-when="day"]')?.value;
+  const slot = card?.querySelector('[data-when="slot"]')?.value;
+  if (!session || day === '' || day == null) return;
+  try {
+    state.plan = (await api('POST', '/api/plan/when', { key: session.key, weekday: +day, slot: +slot })).plan;
+    renderPlan();
+  } catch (e) { toast(e.message, true); }
+});
+$('#sessions').addEventListener('click', async (ev) => {
+  const card = ev.target.closest('.session'); if (!card) return;
+  const session = state.plan.sessions.find((s) => s.key === card.dataset.key);
+  const open = ev.target.closest('[data-open]');
+  if (open) {
+    if (open.dataset.open === 'plan') { openSession(session); return; }
+    if (open.dataset.open === 'ex') openExercise(session, +open.dataset.i);
+    else openWarmCool(session, open.dataset.open);
+    return;
+  }
+  const btn = ev.target.closest('button[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  if (act === 'fold') {
+    const shut = card.classList.toggle('ex-shut');
+    if (shut) exOpen.delete(session.key); else exOpen.add(session.key);
+    btn.setAttribute('aria-expanded', shut ? 'false' : 'true');
+    return;
+  }
+  if (act === 'view') { const d = doneOf(session); if (d) openWorkouts([d.id]); return; }
+  if (act === 'coach') { coachRequest(btn, { session: session.key }); return; }
+  if (act === 'remove') {
+    if (!await askConfirm(t('ed.removeFromPlanConfirm', { name: session.name }))) return;
+    try { state.plan = (await api('DELETE', '/api/plan/session?key=' + encodeURIComponent(session.key))).plan; renderPlan(); } catch (e) { toast(e.message, true); }
+    return;
+  }
+  if (act === 'replace') { openSessionMaker({ replaceKey: session.key }); return; }
+  if (act === 'lock' || act === 'revert') {
+    if (act === 'revert' && !await askConfirm(t('ed.resetConfirm'))) return;
+    const p = JSON.parse(JSON.stringify(state.plan));
+    const i = p.sessions.findIndex((x) => x.key === session.key);
+    if (act === 'lock') p.sessions[i].locked = !p.sessions[i].locked;
+    else {
+      const o = p.sessions[i].original; if (!o) return;
+      const was = p.sessions[i];
+      p.sessions[i] = { ...o, locked: false };
+      if (was.pushedAt || was.changedAfterPush) p.sessions[i].changedAfterPush = true;
+    }
+    try { state.plan = (await api('PUT', '/api/plan', p)).plan; renderPlan(); toast(act === 'lock' ? (state.plan.sessions[i].locked ? t('ed.lockedToast') : t('ed.unlockedToast')) : t('ed.revertedToast')); } catch (e) { toast(e.message, true); }
+    return;
+  }
+  if (act === 'edit') {
+    openEditor(session.key, edCtx());
+    return;
+  }
+  if (act === 'push' && !await askConfirm(t('app.alsProgrammaOpJe', { a: progName(state.plan, session) }), { okText: t('app.zetOpToestel') })) return;
+  await busy(btn, async () => {
+    const r = await api('POST', '/api/plan/push', { sessionKey: session.key, dryRun: act === 'dry' });
+    if (act === 'dry') {
+      if (r.weekPlan) { state.plan = r.weekPlan; renderPlan(); }
+      const n = r.plan.exercises.length, a = r.plan.exercises.reduce((s, e) => s + e.sets.length, 0);
+      toast(t(r.sorted ? 'app.controleSorted' : 'app.controleOkOefeningenSets', { n, a }));
+    }
+    else { toast(t('app.opJeGymMonster', { name: r.plan.name })); await load(); }
+  });
+});
+
+// Vraag de AI-coach om advies: voor het hele plan, of met { session } voor één training.
+function coachRequest(btn, payload = {}) {
+  if (!(state.settings?.ai?.provider && state.settings.ai.provider !== 'none')) return;
+  return busy(btn, async () => {
+    const p = $('#coachPanel');
+    p.classList.remove('hidden'); p.innerHTML = '<span class="muted">' + t('app.coachDenktNa') + '</span>';
+    p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    try { const c = await api('POST', '/api/coach', payload); if (state.meta) state.meta.coach = c; renderCoach(c); }
+    catch (e) { p.innerHTML = `<span class="muted">${esc(e.message)}</span>`; throw e; }
+  });
+}
+$('#coachBtn').addEventListener('click', (ev) => coachRequest(ev.currentTarget));
+
+// Paneel met het advies van de AI-coach en de voorgestelde aanpassingen.
+export function renderCoach(c) {
+  const p = $('#coachPanel');
+  if (!c) { p.classList.add('hidden'); p.innerHTML = ''; return; }
+  p.classList.remove('hidden');
+  // al afgehandeld: alleen een korte regel, het advies is nog terug te lezen
+  if (c.done) {
+    const when = new Date(c.doneAt || c.at).toLocaleString(localeOf(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    p.innerHTML = `<div class="row between wrap gap"><div class="small"><b>${t('ui.settings.aiCoach')}</b> ${t('app.op', { a: c.done === 'applied' ? t('app.adviesToegepast', { n: c.applied }) : t('app.adviesGenegeerd'), b: esc(when) })}</div>
+      <button type="button" class="btn ghost small" id="coachShow">${t('app.toonAdvies')}</button></div><div class="advice hidden" id="coachText" style="margin-top:.6rem">${esc(c.advice)}</div>`;
+    p.classList.add('coach-done');
+    $('#coachShow').addEventListener('click', (ev) => { const t = $('#coachText'); t.classList.toggle('hidden'); ev.currentTarget.textContent = t.classList.contains('hidden') ? tx('app.toonAdvies') : tx('app.verbergAdvies'); });
+    return;
+  }
+  p.classList.remove('coach-done');
+  // voorstellen voor je eigen (bewerkte, vastgezette of zelf gemaakte) trainingen staan standaard uit: jij kiest
+  const adjLine = (a) => {
+    if (a.kind === 'swap' || (!a.kind && a.swapToId && !a.part)) return t('app.adj.diffSwap', { from: esc(a.title), to: esc(a.swapTitle || a.swapToId) });
+    if (a.kind === 'drop') return t('app.adj.diffDrop', { title: esc(a.title) });
+    if (a.kind === 'move') return t('app.adj.diffMove', { title: esc(a.title), to: esc(a.moveToName || a.moveTo) });
+    if (a.kind === 'warmup' || a.kind === 'cooldown' || a.part) return t('app.adj.diffWarm', { part: esc(t('app.adj.part.' + (a.part || 'cable'))), from: esc(a.title), to: esc(a.swapTitle || a.swapToId) });
+    return esc(a.title);
+  };
+  p.innerHTML = `<h2>${t('app.aiCoach', { a: c.sessionName ? ` · ${esc(c.sessionName)}` : '' })} <span class="muted">(${esc(c.provider)} · ${esc(c.model)})</span></h2>
+    <p class="muted small">${t('app.coachReviewLead')}</p>
+    <div class="advice">${esc(c.advice)}</div>
+    ${c.adjustments?.some((a) => a.own) ? '<p class="muted small" style="margin:.5rem 0 0">' + t('app.voorstellenVoorJeEigen') + '</p>' : ''}
+    ${c.adjustments?.length ? `<div style="margin-top:.75rem">${c.adjustments.map((a, i) => `
+      <label class="adj"><input type="checkbox" data-i="${i}"${a.own ? '' : ' checked'}>
+        <span><b>${esc(a.sessionName || a.session)}</b>${a.own ? ' <span class="badge custom">' + t('app.eigenOpbouw') + '</span>' : ''}: ${adjLine(a)}<br><span class="muted">${esc(a.reason || '')}</span></span></label>`).join('')}
+      <div class="row gap" style="margin-top:.6rem"><button class="btn accent" id="applyBtn">${t('app.geselecteerdeToepassen')}</button><button class="btn ghost" id="dismissBtn">${t('app.negeren')}</button></div></div>` : '<p class="muted">' + t('app.geenAanpassingenVoorgesteld') + '</p><button class="btn ghost small" id="dismissBtn">' + t('pk.close') + '</button>'}`;
+  $('#applyBtn')?.addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
+    const chosen = [...p.querySelectorAll('input[type=checkbox]:checked')].map((x) => c.adjustments[+x.dataset.i]);
+    const r = await api('POST', '/api/coach/apply', { adjustments: chosen });
+    state.plan = r.plan; state.meta.coach = r.coach; renderPlan(); renderCoach(r.coach); toast(t('app.aanpassingEnToegepast', { applied: r.applied }));
+  }));
+  $('#dismissBtn')?.addEventListener('click', (ev) => busy(ev.currentTarget, async () => {
+    const r = await api('POST', '/api/coach/dismiss'); state.meta.coach = r.coach; renderCoach(r.coach);
+  }));
+}

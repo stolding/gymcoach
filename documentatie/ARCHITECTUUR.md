@@ -26,7 +26,7 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
                                  lib/summary.js, lib/year.js + lib/pdf.js (PDF's) ─ lib/mail.js (SMTP)
                                  lib/phone.js ──► GymCoach Sync (scherm onderweg, widgets)
                                          │
-                               public/ (app in de browser: app.js, bodymap.js, explain.js, terms.js)
+                               public/ (app in de browser: app.js + app/<tabblad>.js, bodymap.js, explain.js, terms.js)
 ```
 
 ## Bestanden
@@ -61,7 +61,11 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
 | `lib/pdf.js` | Minimale PDF-schrijver (tekst, lijnen, vlakken, SVG-paden). |
 | `lib/mail.js` | Minimale SMTP-client (TLS/STARTTLS, AUTH, bijlagen). |
 | `public/index.html`, `style.css` | De pagina en de opmaak (thema's via CSS-variabelen). |
-| `public/app.js` | De app in de browser: alle tabbladen, grafieken (eigen SVG), instellingen, wizard. |
+| `public/app.js` | Startpunt in de browser: laadt de modules in `public/app/` in vaste volgorde. |
+| `public/app/core.js` | Gedeelde kern: `state` (alleen-lezen import; wijzigen met `setState`), `api()`, `toast`, `busy`, thema, datums en kleine hulpjes. Importeert geen tabbladen. |
+| `public/app/charts.js` | Eigen SVG-grafieken: lijn, staaf, combinatie, legenda en banden. Importeert alleen core. |
+| `public/app/nav.js`, `start.js` | Tabblad- en themawissel; opstarten (`boot`), alles laden en tekenen (`load`), sync-knop. |
+| `public/app/overview.js`, `plan.js`, `exercise.js`, `goal.js`, `body.js`, `stats.js`, `workouts.js`, `review.js`, `settings.js`, `about.js`, `templates.js` | Eén module per tabblad of onderdeel: Overzicht; Plan (weekplan, vorige weken, coach); oefeningen (popup, warming-up, wisselen, nieuw plan); Doel; Lichaam; Training (statistieken); trainingsrapport en zones; Terugkijken (analyse, kalender); Instellingen en inloggen; wizard, voorwaarden, uitleg en bijwerken; eigen trainingen en sjablonen. |
 | `public/editor.js` | Trainingseditor en de kiezer voor oefeningen (met "Oefening bekijken"). |
 | `public/dialogs.js` | Eigen vragen en bevestigingen (`askConfirm`, `askText`) in plaats van `confirm()`/`prompt()` van de browser. |
 | `public/accessories.js` | Hulpmiddelen van de Gym Monster, afgeleid uit de oefeningnaam. Gedeeld door browser en engine, zodat de iconen op de kaart dezelfde set zijn als de instelling. |
@@ -149,7 +153,7 @@ Starten met een aparte datamap en een nep-CLI (zodat je geen echt toestel nodig 
 GYMCOACH_DATA=/tmp/gc-test SPEEDIANCE_BIN=/pad/naar/nep-speediance-cli PORT=8799 node server.js
 ```
 
-Tests: `npm test` (of `node --test`). Syntaxcontrole van alles: `for f in server.js lib/*.js public/*.js public/locales/*.js; do node --check $f; done`. Meertaligheid: `node tools/i18n-check.mjs`.
+Tests: `npm test` (of `node --test`). Syntaxcontrole van alles: `for f in server.js lib/*.js public/*.js public/app/*.js public/locales/*.js; do node --check $f; done`. Meertaligheid: `node tools/i18n-check.mjs`.
 
 ## Afspraken
 
@@ -159,4 +163,6 @@ Tests: `npm test` (of `node --test`). Syntaxcontrole van alles: `for f in server
 - **README** in twee talen: `README.md` (Engels) en `README.nl.md` (Nederlands); wijzig ze samen. Schermafbeeldingen staan in `documentatie/afbeeldingen/app-*.png`.
 - **Brochure**: `documentatie/GymCoach-brochure.pdf` en de afbeeldingen per pagina in `documentatie/afbeeldingen/` (gebruikt in de README) samen bijwerken.
 - **Licentie**: MIT, © A. Stoelwinder Holding B.V.
+- **Modules in de browser**: `core.js` en `charts.js` importeren geen tabbladen; zo worden ze als eerste uitgevoerd. Een variabele uit een andere module is alleen-lezen: wijzig hem met zijn setter (`setState`, `setGoalView`, …). Code die bij het laden draait (top-level) gebruikt alleen wat al geladen is; de rest staat in functies.
+- **Bouwstenen**: kleuren, lagen, hoeken, lettergroottes en afstanden staan als CSS-variabelen bovenaan `public/style.css` (licht en donker). `--accent` alleen voor acties en selectie, `--data` voor grafieken en data, `--ok`/`--attn`/`--warn` voor status. Het ontwerp staat in het GymCoach-project (canvas "GymCoach – nieuw Overzicht").
 - **CSP**: `server.js` stuurt een Content-Security-Policy met een nonce per verzoek (`cspFor`, `withNonce`). Geen inline event-handlers (`onclick="…"`) en geen `<script>` in opgebouwde HTML; gebruik `addEventListener` of `data-go-tab="<tab>"`. Een inline `<script>` zonder attributen in `index.html` of in een `__html`-antwoord krijgt de nonce vanzelf. Tekst uit data altijd via `esc()` in HTML.

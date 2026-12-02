@@ -5,6 +5,19 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.49.1 — 2 december 2026
+- `public/app.js` is opgesplitst in modules per tabblad in `public/app/` (core, charts, nav, start, overview, plan, exercise, goal, body, stats, workouts, review, settings, about, templates). De code is letterlijk verplaatst; de app werkt en ziet er hetzelfde uit (alle tabbladen, dialogen en instellingen pixel voor pixel vergeleken).
+- Variabelen die een andere module wijzigt, gaan via een setter (`setState`, `setGoalView`, `setBodyCompRange`, `setBodySegRange`, `assignTheme`). Bij een verlopen sessie laadt `api()` het inlogscherm dynamisch, zodat de kern niet van Instellingen afhangt.
+- De vertaalcheck neemt `public/app/` mee.
+
+## 2.49.0 — 2 december 2026
+- Nieuwe bouwstenen in `style.css`: lagen (`--surface`, `--surface-2`, `--surface-3`), een datakleur (`--data`), statuskleuren (`--ok`, `--attn`, `--warn`), hoeken (6, 10 en 16 px), een letterschaal en afstanden.
+- Oranje is alleen nog voor knoppen, het actieve tabblad en selectie. Grafieken, kalender, staven, weekring, spierkaart en jaaroverzicht zijn blauw. Een kleurreeks begint met blauw.
+- Kaarten zonder rand; de kaart met de volgende training zonder oranje waas. Knoppen zijn vlakken die bij hover een rand krijgen. Het actieve tabblad is een lichter vlak.
+- Vermoeidheid loopt van groen via amber naar rood.
+- Cijfers zijn overal even breed. Kleine lettergroottes volgen de schaal (12 en 13 px).
+- Dialogen en tabbladen komen kort in beeld; dat staat uit bij minder beweging (`prefers-reduced-motion`).
+
 ## 2.48.6 — 2 december 2026
 - Beveiliging: elke pagina krijgt een Content-Security-Policy. Scripts komen alleen van de eigen server; een inline script mag alleen met de nonce van dat verzoek. Geen frames, plugins of externe bronnen. Daarbij `Referrer-Policy: same-origin`.
 - De supersetletter van een oefening wordt overal ontsnapt (weekplan en editor). Een gedeeld sjabloon met een gemaakte letter kon zo HTML in het scherm van een andere gebruiker zetten. De server bewaart nu alleen letters en cijfers als supersetletter, bij het plan en bij sjablonen.

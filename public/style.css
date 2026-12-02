@@ -1669,3 +1669,63 @@ dialog.short-dlg { width: min(620px, 96vw); }
 .sh-mins label:has(input:focus-visible) { outline: 2px solid var(--accent); }
 @media (max-width: 520px) { .sh-chips { grid-template-columns: 1fr; } }
 
+
+/* Oefeningvenster: deze keer en geschiedenis naast elkaar, instructies in tabbladen */
+#exDlg.exd-dlg { width: min(980px, 96vw); padding: 0; max-height: 94vh; overflow: auto; }
+.exd-dlg .exd { gap: 0; }
+.exd-dlg .exd-head { justify-content: flex-start; align-items: flex-start; padding: 1.1rem 1.25rem .9rem; border-bottom: 1px solid var(--line); }
+.exd-dlg .exd-head > button { margin-left: auto; }
+.exd-mini { flex: 0 0 auto; background: var(--surface-2); border-radius: var(--r-m); padding: .3rem .4rem; line-height: 0; }
+.exd-mini svg { height: 70px; width: auto; }
+.exd-mini .bm-cap, .exd-mini figcaption, .exd-mini .muted { display: none; }
+.exd-title { min-width: 0; }
+.exd-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .45rem; }
+.exd-chip { font-size: var(--fs-xs); padding: .15rem .55rem; border-radius: 99px; background: var(--surface-3); color: var(--ink); }
+.exd-chip.main { background: color-mix(in srgb, var(--data) 22%, var(--surface-2)); }
+.exd-dlg .exd-body { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); gap: 1rem; padding: 1rem 1.25rem; align-items: start; }
+.exd-card { background: var(--surface-2); border-radius: var(--r-m); padding: .9rem; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
+.exd-ct { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.exd-ct > span { font-size: var(--fs-xs); color: var(--muted); text-align: right; }
+.exd-now .rx { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.exd-sumline { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; border-top: 1px solid var(--line); padding-top: .55rem; font-size: var(--fs-s); color: var(--muted); }
+.exd-sumline b { font: 600 var(--fs-m) var(--mono); color: var(--ink); white-space: nowrap; }
+.exd-sets summary { cursor: pointer; font-size: var(--fs-s); color: var(--data); }
+.exd-sets .settable, .exd-now > .settable { margin-top: .3rem; }
+.exd-facts { display: flex; flex-direction: column; gap: .25rem; font-size: var(--fs-s); color: var(--muted); line-height: 1.4; }
+.exd-facts b { color: var(--ink); font-weight: 600; }
+.linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--data); cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.exd-chart { width: 100%; height: auto; display: block; }
+.exd-chart text { fill: var(--muted); font-size: 10px; }
+.exd-chart .g { stroke: var(--line); }
+.exd-chart .b { fill: var(--int-1); }
+.exd-chart .b.now { fill: var(--int-2); }
+.exd-chart .kl { fill: none; stroke: var(--accent); stroke-width: 2; }
+.exd-chart .k { fill: var(--accent); }
+.exd-chart .kt { fill: var(--accent); font-weight: 600; }
+.exd-legend { display: flex; gap: 1rem; font-size: 11px; color: var(--muted); margin-top: -.2rem; }
+.exd-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; }
+.exd-legend i.b { background: var(--int-2); }
+.exd-legend i.k { background: var(--accent); border-radius: 50%; }
+.exd-dlg .exd-hist-table th, .exd-dlg .exd-hist-table td { padding: .3rem .35rem; font-size: var(--fs-s); line-height: 1.25; white-space: nowrap; }
+.exd-dlg .exd-hist-table th { font-size: 11px; }
+.exd-src { font-size: 11px; color: var(--muted); }
+.exd-feel i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .35rem; vertical-align: 0; }
+.exd-feel.easy i { background: var(--data); } .exd-feel.mid i { background: var(--ok); } .exd-feel.hard i { background: var(--attn); }
+.exd-tabs { display: flex; gap: .25rem; padding: 0 1.25rem; border-bottom: 1px solid var(--line); }
+.exd-tab { font: inherit; font-size: var(--fs-s); background: none; border: 0; border-bottom: 2px solid transparent; padding: .65rem .75rem; color: var(--muted); cursor: pointer; }
+.exd-tab.on { color: var(--ink); border-color: var(--accent); font-weight: 600; }
+.exd-panel { padding: 1rem 1.25rem; }
+.exd-how { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); align-items: start; }
+.exd-how video, .exd-how img { max-height: 240px; width: 100%; object-fit: contain; }
+.exd-kps { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.exd-kps img { aspect-ratio: 4 / 3; }
+.exd-about { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.exd-about p { margin: 0 0 .5rem; }
+.exd-foot { position: sticky; bottom: 0; display: flex; gap: .6rem; justify-content: flex-end; padding: .75rem 1.25rem; border-top: 1px solid var(--line); background: var(--surface); z-index: 2; }
+.exd-foot > .ghost { margin-right: auto; }
+@media (max-width: 760px) {
+  .exd-dlg .exd-body, .exd-how, .exd-about { grid-template-columns: minmax(0, 1fr); }
+  .exd-mini { display: none; }
+  .exd-dlg .exd-hist-table { display: block; overflow-x: auto; }
+}

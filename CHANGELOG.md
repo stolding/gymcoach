@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.63.0 — 2 december 2026
+- Oefeningvenster opnieuw ingedeeld en breder (980 px), zodat het zonder scrollen past. Links *Deze keer*: advies, sets, herhalingen, kg en rust, één samenvattingsregel (de tabel per set alleen als de sets verschillen of er een opwarmset is, anders ingeklapt), de vorige keer, je zwaarste set ooit en het geschatte 1RM. Rechts *Geschiedenis*: een grafiek van de laatste 8 keer (totaal en kg per set) en een tabel met gewone datums, de training waarin het was, het verschil met de vorige keer van hetzelfde soort training (circuit met circuit), het geschatte 1RM en je beoordeling. *Alle tonen* laat tot 30 keer zien. Uitvoering, aandachtspunten en spieren staan in tabbladen; de knoppen staan vast onderaan.
+
 ## 2.62.0 — 2 december 2026
 - Spiervermoeidheid telt wandelingen mee. Een wandeling uit Apple Health van 20 minuten of langer belast kuiten (1,5 werkset per uur), bovenbenen en billen (0,75) en hamstrings (0,5). Het tempo uit afstand en duur weegt mee: onder 4,5 km/u ×0,5, tot 5,5 ×0,8, tot 6,5 ×1, tot 7,5 ×1,4, daarboven ×1,8; een wandeltocht ×1,3. Die vermoeidheid halveert elke 12 uur (een set 24 uur). Geldt voor het figuur op Overzicht, GymCoach Sync en de week als één plan.
 - Nieuw plan: een training die je deze week al deed blijft ongewijzigd staan, en een zelf toegevoegde korte training blijft op zijn eigen dag. Een korte training van het nieuwe plan met dezelfde sleutel (K1) nam eerder zijn plaats en dag over.

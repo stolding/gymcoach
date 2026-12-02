@@ -163,3 +163,25 @@ test('2 sets of 22 reps at 14 kg are not shown as 14/14 and 22 kg', () => {
   assert.equal(rows[2].kg, 22);
   assert.equal(rows[2].total, 308);
 });
+
+test('exerciseRecent: naam van de training, circuit, 1RM en beoordeling per regel', async () => {
+  const { exerciseBest, workoutSource } = await import('../lib/engine.js');
+  const hist = {
+    5: { id: 5, log: [
+      { date: '2026-11-25', trainingId: 'a', rating: 3, sets: [set(12, 10), set(12, 10)] },
+      { date: '2026-11-28', trainingId: 'b', sets: [set(15, 6), set(15, 6)] },
+    ] },
+  };
+  const map = exerciseRecent(hist, 30, [{ training_id: 'a', title: 'GC 2026-W48 Full Body A' }, { training_id: 'b', title: 'GC 2026-W48 Cardio-circuit' }]);
+  const [b, a] = map['5'];
+  assert.equal(a.src, 'Full Body A');
+  assert.equal(a.circuit, false);
+  assert.equal(a.rating, 3);
+  assert.equal(a.e1rm, 14);
+  assert.equal(b.src, 'Cardio-circuit');
+  assert.equal(b.circuit, true);
+  assert.equal(b.rating, undefined);
+  assert.deepEqual(workoutSource('Eigen training'), { src: 'Eigen training', circuit: false });
+  const best = exerciseBest(hist)['5'];
+  assert.deepEqual([best.kg, best.reps, best.date, best.e1rm], [10, 12, '2026-11-25', 14]);
+});

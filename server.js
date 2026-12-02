@@ -534,7 +534,8 @@ const routes = {
       bodyLog: ctx.bodyLog,
       bodySuspects: ctx.bodySuspects,
       progress: engine.exerciseProgress(ctx.history).slice(0, 30),
-      exerciseRecent: engine.exerciseRecent(ctx.history),
+      exerciseRecent: engine.exerciseRecent(ctx.history, 30, ctx.workouts),
+      exerciseBest: engine.exerciseBest(ctx.history),
       volFactors: engine.volumeFactors(ctx.history), // geplande sets → echt volume (twee handgrepen = 2×)
       patterns: Object.fromEntries(Object.entries(engine.PATTERNS).map(([k, p]) => [k, { label: p.label, type: p.type }])),
       libraryCount: ctx.library.length,

@@ -15,15 +15,75 @@ function repsTimesKg(sets) {
 }
 const fmtLoad = (n) => String(Math.round(Number(n) * 10) / 10);
 
-// Laatste vijf keer, compact naast het advies en "vorige keer". Zonder logs: niets extra's.
-function exerciseRecentHtml(id) {
-  const rows = state?.exerciseRecent?.[String(id)] || [];
-  if (!rows.length) return '';
+// Datum als "za 28 nov", met het jaar erbij als het niet dit jaar is.
+function exDay(iso) {
+  const s = String(iso || '').slice(0, 10);
+  const d = new Date(s + 'T12:00:00');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || Number.isNaN(d.getTime())) return s;
+  const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString(localeOf(), opts).replace(/\./g, '');
+}
+const exNum = (n, digits = 1) => (Number(n) || 0).toLocaleString(localeOf(), { maximumFractionDigits: digits });
+const repsDots = (reps) => String(reps || '').split('/').join(' · ');
+
+// Verschil met de vorige keer van hetzelfde soort training: circuit met circuit, kracht met kracht.
+export function withDelta(rows) {
+  return (rows || []).map((r, i) => {
+    const prev = rows.slice(i + 1).find((x) => !!x.circuit === !!r.circuit);
+    return { ...r, delta: prev && prev.total > 0 ? Math.round(((r.total - prev.total) / prev.total) * 100) : null };
+  });
+}
+
+function feelHtml(n) {
+  if (!(n >= 1 && n <= 5)) return '<span class="muted">—</span>';
+  const kind = n <= 2 ? 'easy' : n === 3 ? 'mid' : 'hard';
+  return `<span class="exd-feel ${kind}"><i></i>${n} · ${esc(t('rate.' + kind))}</span>`;
+}
+
+// Balken: totaal (herhalingen × kg) per keer; lijn: gewicht per set. Oudste links, nieuwste rechts en lichter.
+function historyChart(rows) {
+  const pts = rows.slice(0, 8).reverse();
+  if (pts.length < 2) return '';
+  const W = 480, H = 92, pad = 30, top = 14;
+  const bw = (W - pad) / pts.length;
+  const maxT = Math.max(...pts.map((r) => r.total)) || 1;
+  const maxK = Math.max(...pts.map((r) => r.kg)) || 1;
+  const step = maxT > 400 ? Math.ceil(maxT / 2 / 100) * 100 : Math.ceil(maxT / 2 / 10) * 10;
+  const yT = (v) => top + H - (v / (step * 2)) * H;
+  const yK = (v) => top + H - (v / maxK) * (H * 0.82);
+  const grid = [0, step, step * 2].map((v) => `<line x1="${pad}" x2="${W}" y1="${yT(v).toFixed(1)}" y2="${yT(v).toFixed(1)}" class="g"/><text x="${pad - 5}" y="${(yT(v) + 3).toFixed(1)}" text-anchor="end">${v}</text>`).join('');
+  const bars = pts.map((r, i) => {
+    const x = pad + i * bw + 4, w = Math.max(6, bw - 8), y = yT(r.total);
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(top + H - y).toFixed(1)}" rx="3" class="${i === pts.length - 1 ? 'b now' : 'b'}"><title>${esc(exDay(r.date))}: ${exNum(r.total)} kg</title></rect>`
+      + `<text x="${(x + w / 2).toFixed(1)}" y="${top + H + 14}" text-anchor="middle">${esc(exDay(r.date).replace(/^\S+\s/, ''))}</text>`;
+  }).join('');
+  const line = pts.map((r, i) => `${(pad + i * bw + bw / 2).toFixed(1)},${yK(r.kg).toFixed(1)}`).join(' ');
+  const dots = pts.map((r, i) => {
+    const x = pad + i * bw + bw / 2, y = yK(r.kg);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" class="k"/><text x="${x.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" class="kt">${exNum(r.kg)}</text>`;
+  }).join('');
+  return `<svg class="exd-chart" viewBox="0 0 ${W} ${top + H + 20}" role="img" aria-label="${esc(t('ex.chartAria', { n: pts.length }))}">${grid}${bars}<polyline points="${line}" class="kl"/>${dots}</svg>
+    <div class="exd-legend"><span><i class="b"></i>${esc(t('ex.legendTotal'))}</span><span><i class="k"></i>${esc(t('ex.legendKg'))}</span></div>`;
+}
+
+function historyTable(rows, all) {
+  const list = all ? rows : rows.slice(0, 6);
   const showRest = rows.some((r) => r.rest > 0);
-  return `<aside class="exd-hist"><div class="eyebrow">${esc(t('ed.recent'))}</div>
-    <table class="settable exd-hist-table"><thead><tr><th>${t('app.datum')}</th><th>${t('ed.sets')}</th><th class="num">kg</th><th class="num">${t('ed.total')}</th>${showRest ? `<th class="num">${t('app.rust')}</th>` : ''}</tr></thead><tbody>
-      ${rows.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(String(r.reps))}</td><td class="num">${esc(String(r.kg))}</td><td class="num">${esc(fmtLoad(r.total))}</td>${showRest ? `<td class="num">${r.rest > 0 ? esc(String(r.rest)) + ' s' : ''}</td>` : ''}</tr>`).join('')}
-    </tbody></table></aside>`;
+  return `<table class="settable exd-hist-table"><thead><tr><th>${t('app.datum')}</th><th>${esc(t('ex.repsPerSet'))}</th><th class="num">kg</th><th class="num">${esc(t('ed.total'))}</th>
+    <th class="num" title="${esc(t('ex.deltaTitle'))}">±</th><th class="num" title="${esc(t('ex.e1rmTitle'))}">${esc(t('ex.e1rm'))}</th>${showRest ? `<th class="num">${t('app.rust')}</th>` : ''}<th>${esc(t('ex.feel'))}</th></tr></thead><tbody>
+    ${list.map((r) => `<tr><td>${esc(exDay(r.date))}${r.src ? `<div class="exd-src">${esc(r.src)}</div>` : ''}</td><td>${esc(repsDots(r.reps))}</td><td class="num">${exNum(r.kg)}</td><td class="num">${exNum(r.total)}</td>
+      <td class="num">${r.delta == null ? '' : `<span class="${r.delta > 0 ? 'up' : r.delta < 0 ? 'down' : 'muted'}">${r.delta > 0 ? '+' : ''}${r.delta}%</span>`}</td>
+      <td class="num">${r.e1rm ? exNum(r.e1rm) : ''}</td>${showRest ? `<td class="num muted">${r.rest > 0 ? esc(String(r.rest)) + ' s' : ''}</td>` : ''}<td>${feelHtml(r.rating)}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+function historyCard(id) {
+  const rows = withDelta(state?.exerciseRecent?.[String(id)] || []);
+  if (!rows.length) return `<section class="exd-card exd-history"><div class="exd-ct"><b>${esc(t('ex.history'))}</b></div><p class="muted small">${t('ed.noHistory')}</p></section>`;
+  const more = rows.length > 6;
+  return `<section class="exd-card exd-history"><div class="exd-ct"><b>${esc(t('ex.history'))}</b><span>${esc(t('ex.timesSince', { n: rows.length, date: exDay(rows[rows.length - 1].date) }))}${more ? ` · <button type="button" class="linkbtn" data-x="all">${esc(t('ex.showAll'))}</button>` : ''}</span></div>
+    ${historyChart(rows)}<div data-hist>${historyTable(rows, false)}</div></section>`;
 }
 
 // ---------- detailpopup per oefening ----------
@@ -31,50 +91,70 @@ export function openExercise(session, i) {
   const e = session.exercises[i];
   const dlg = $('#exDlg');
   dlg.classList.remove('ex-wide');
+  dlg.classList.add('exd-dlg');
   const muscles = Object.entries(e.muscles || {}).length ? e.muscles : null;
   const sc = {};
   // spiergroepen van deze oefening (zelfde logica als de server)
   const PM = { squat: { quads: 1, glutes: .5, adductors: .5 }, hinge: { hamstrings: 1, glutes: 1, lowerBack: .5 }, hpush: { pecs: 1, frontDelts: .5, triceps: .5 }, hpull: { lats: 1, traps: .5, rearDelts: .5, biceps: .5 }, vpull: { lats: 1, biceps: .5 }, vpush: { frontDelts: 1, sideDelts: .5, triceps: .5 }, lunge: { quads: 1, glutes: 1, adductors: .5 }, glute: { glutes: 1, hamstrings: .5 }, lat: { sideDelts: 1 }, rear: { rearDelts: 1, traps: .5 }, curl: { biceps: 1, forearms: .5 }, tri: { triceps: 1 }, core: { abs: 1 }, calf: { calves: 1 } };
   Object.assign(sc, muscles || PM[e.pattern] || {});
   const ramp = e.rampUp ? Math.max(0.5, Math.round(e.sets[0]?.weight || 0) / 2) : null;
-  const recent = exerciseRecentHtml(e.id);
+  const rows = state?.exerciseRecent?.[String(e.id)] || [];
+  const best = state?.exerciseBest?.[String(e.id)] || null;
   const planned = [...(ramp ? [{ reps: 8, weight: ramp }] : []), ...(e.sets || []).map((x) => ({ reps: x.reps, weight: x.weight }))];
   const plannedTotal = repsTimesKg(planned);
+  const s0 = e.sets[0] || {};
+  const same = e.sets.every((x) => x.reps === s0.reps && x.weight === s0.weight && x.rest === s0.rest);
+  const chips = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([k, w]) => `<span class="exd-chip${w >= 1 ? ' main' : ''}">${esc(MUSCLE_LABELS[k] || k)}</span>`).join('');
+  const last = rows[0];
+  const facts = [
+    last ? t('ex.last', { date: exDay(last.date), sets: repsDots(last.reps), kg: exNum(last.kg), total: exNum(last.total) }) : (e.basis ? t('app.vorigeKeer', { a: esc(e.basis) }) : ''),
+    best ? t('ex.heaviest', { reps: best.reps, kg: exNum(best.kg), date: exDay(best.date) }) : '',
+    best?.e1rm ? t('ex.e1rmNow', { now: exNum(last?.e1rm ?? best.e1rm), best: exNum(best.e1rm), date: exDay(best.e1rmDate) }) : '',
+  ].filter(Boolean);
+  const setTable = `<table class="settable"><thead><tr><th>${t('ed.set')}</th><th class="num">${t('ed.reps')}</th><th class="num">kg</th><th class="num">${t('ed.total')}</th><th class="num">${t('app.rust')}</th></tr></thead><tbody>
+          ${ramp ? `<tr class="muted"><td>${t('ed.warmSet')}</td><td class="num">8</td><td class="num">${ramp}</td><td class="num">${esc(fmtLoad(repsTimesKg([{ reps: 8, weight: ramp }])))}</td><td class="num">45 s</td></tr>` : ''}
+          ${e.sets.map((x, n) => `<tr><td>${n + 1}</td><td class="num">${x.reps}</td><td class="num">${x.weight}</td><td class="num">${esc(fmtLoad(repsTimesKg([x])))}</td><td class="num">${x.rest} s</td></tr>`).join('')}
+        </tbody></table>`;
   dlg.innerHTML = `<form method="dialog" class="exd">
     <div class="exd-head">
-      <div><div class="eyebrow">${esc(session.name)} · ${esc(e.patternLabel)}${e.focus ? ' · <span class="accent-text">' + t('app.focus') + '</span>' : ''}</div><h2>${esc(e.title)}</h2>
-        <div class="muted small">${t('app.doelHerhalingen', { a: esc(e.muscle || ''), b: e.type === 'compound' ? t('app.samengesteldeOefening') : 'isolatieoefening', c: e.repRange[0], d: e.repRange[1] })}</div></div>
+      <div class="exd-mini" aria-hidden="true">${bodyMap(sc, { height: 70, labels: false, title: '' })}</div>
+      <div class="exd-title"><div class="eyebrow">${esc(session.name)} · ${esc(e.patternLabel)}${e.focus ? ' · <span class="accent-text">' + t('app.focus') + '</span>' : ''}</div><h2>${esc(e.title)}</h2>
+        <div class="muted small">${t('app.doelHerhalingen', { a: esc(e.muscle || ''), b: e.type === 'compound' ? t('app.samengesteldeOefening') : 'isolatieoefening', c: e.repRange[0], d: e.repRange[1] })}</div>
+        ${chips ? `<div class="exd-chips">${chips}</div>` : ''}</div>
       <button value="close" class="btn ghost small" aria-label="${t('pk.close')}">✕</button>
     </div>
     <div class="exd-body">
-      <div class="exd-map">${bodyMap(sc, { height: 170, title: t('app.spierenInDezeOefening') })}<div class="muted small" style="text-align:center">${Object.keys(sc).map((k) => esc(MUSCLE_LABELS[k] || k)).join(' · ')}</div></div>
-      <div class="exd-main">
-        <div class="exd-lead">
-          <div class="note ${noteClass(e.note)}"><b>${t('ed.advice')}</b> ${esc(e.note || '—')}</div>
-          ${recent || (e.basis ? `<div class="muted small">${t('app.vorigeKeer', { a: esc(e.basis) })}</div>` : `<div class="muted small">${t('ed.noHistory')}</div>`)}
-          ${ramp ? `<div class="small">${t('app.begintMetEenOpwarmset', { ramp })}</div>` : ''}
-          ${recent ? '' : (e.restNote ? `<div class="muted small">${esc(e.restNote)}</div>` : '')}${e.volumeNote ? `<div class="muted small">${esc(e.volumeNote)}</div>` : ''}
-        </div>
+      <section class="exd-card exd-now">
+        <div class="exd-ct"><b>${esc(t('ex.thisTime'))}</b><span>${esc(session.name)}</span></div>
+        <div class="note ${noteClass(e.note)}"><b>${t('ed.advice')}</b> ${esc(e.note || '—')}</div>
         <div class="rx">
           <label>${t('ed.sets')}<input type="number" min="1" max="6" data-f="sets" value="${e.sets.length}"></label>
-          <label>${t('ed.reps')}<input type="number" min="1" max="30" data-f="reps" value="${e.sets[0]?.reps}"></label>
-          <label>kg<input type="number" min="0.5" step="0.5" data-f="weight" value="${e.sets[0]?.weight}"></label>
-          <label>${t('app.rustS')}<input type="number" min="10" step="5" data-f="rest" value="${e.sets[0]?.rest}"></label>
-          <div class="exd-sum"><span>${t('ed.total')}</span><b>${esc(fmtLoad(plannedTotal))} kg</b></div>
+          <label>${t('ed.reps')}<input type="number" min="1" max="30" data-f="reps" value="${s0.reps}"></label>
+          <label>kg<input type="number" min="0.5" step="0.5" data-f="weight" value="${s0.weight}"></label>
+          <label>${t('app.rustS')}<input type="number" min="10" step="5" data-f="rest" value="${s0.rest}"></label>
         </div>
-        <table class="settable"><thead><tr><th>${t('ed.set')}</th><th class="num">${t('ed.reps')}</th><th class="num">kg</th><th class="num">${t('ed.total')}</th><th class="num">${t('app.rust')}</th></tr></thead><tbody>
-          ${ramp ? `<tr class="muted"><td>${t('ed.warmSet')}</td><td class="num">8</td><td class="num">${ramp}</td><td class="num">${esc(fmtLoad(repsTimesKg([{ reps: 8, weight: ramp }])))}</td><td class="num">45 s</td></tr>` : ''}
-          ${e.sets.map((x, n) => `<tr><td>${n + 1}</td><td class="num">${x.reps}</td><td class="num">${x.weight}</td><td class="num">${esc(fmtLoad(repsTimesKg([x])))}</td><td class="num">${x.rest} s</td></tr>`).join('')}
-        </tbody></table>
-      </div>
+        <div class="exd-sumline"><span>${esc(same ? t('ex.summary', { sets: e.sets.length, reps: s0.reps, kg: exNum(s0.weight), rest: s0.rest }) : t('ed.total'))}</span><b>${esc(fmtLoad(plannedTotal))} kg</b></div>
+        ${ramp ? `<div class="small">${t('app.begintMetEenOpwarmset', { ramp })}</div>` : ''}
+        ${same && !ramp ? `<details class="exd-sets"><summary>${esc(t('ex.perSet'))}</summary>${setTable}</details>` : setTable}
+        ${facts.length ? `<div class="exd-facts">${facts.map((f) => `<div>${f}</div>`).join('')}</div>` : ''}
+        ${e.volumeNote ? `<div class="muted small">${esc(e.volumeNote)}</div>` : ''}
+      </section>
+      ${historyCard(e.id)}
     </div>
-    <div>
-      <div class="eyebrow">${esc(t('app.instructies'))}</div>
-      <div class="info-body" data-info></div>
+    <div class="exd-tabs" role="tablist" data-tabs>
+      <button type="button" role="tab" class="exd-tab on" data-tab="how" aria-selected="true">${esc(t('ex.tab.how'))}</button>
+      <button type="button" role="tab" class="exd-tab" data-tab="points" aria-selected="false" hidden>${esc(t('ex.tab.points', { n: 0 }))}</button>
+      <button type="button" role="tab" class="exd-tab" data-tab="about" aria-selected="false">${esc(t('ex.tab.about'))}</button>
     </div>
-    <div class="row gap wrap end">
+    <div class="exd-panel" data-panel="how"><div class="info-body" data-info></div></div>
+    <div class="exd-panel" data-panel="points" hidden></div>
+    <div class="exd-panel" data-panel="about" hidden>
+      <div class="exd-about"><div>${bodyMap(sc, { height: 170, title: t('app.spierenInDezeOefening') })}</div>
+        <div class="small"><p>${Object.keys(sc).map((k) => esc(MUSCLE_LABELS[k] || k)).join(' · ')}</p>${e.restNote ? `<p class="muted">${esc(e.restNote)}</p>` : ''}<div data-source class="muted"></div></div></div>
+    </div>
+    <div class="exd-foot">
       <button type="button" class="btn ghost" data-x="avoid">${t('pk.avoid')}</button>
-      <button type="button" class="btn ghost" data-x="swap">${t('app.wisselOefening')}</button>
+      <button type="button" class="btn" data-x="swap">${t('app.wisselOefening')}</button>
       <button value="close" class="btn accent">${t('app.klaar')}</button>
     </div></form>`;
   dlg.querySelectorAll('input[data-f]').forEach((inp) => inp.addEventListener('change', () => {
@@ -85,9 +165,22 @@ export function openExercise(session, i) {
     savePlanSoon();
     openExercise(session, i);
   }));
-  fillInstructions(dlg.querySelector('[data-info]'), e);
+  dlg.querySelector('[data-x=all]')?.addEventListener('click', (ev) => {
+    const box = dlg.querySelector('[data-hist]');
+    const open = ev.currentTarget.dataset.open !== '1';
+    box.innerHTML = historyTable(withDelta(rows), open);
+    ev.currentTarget.dataset.open = open ? '1' : '';
+    ev.currentTarget.textContent = t(open ? 'ex.showLess' : 'ex.showAll');
+  });
+  dlg.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    dlg.querySelectorAll('[data-tab]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    dlg.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+    if (b.dataset.tab !== 'how') dlg.querySelectorAll('video').forEach((v) => v.pause());
+  }));
+  fillInstructions(dlg, e);
   dlg.onclose = () => {
     dlg.querySelectorAll('video').forEach((v) => v.pause());
+    dlg.classList.remove('exd-dlg');
     if ($('#planDlg')?.open) openSession(session);
   };
   dlg.querySelector('[data-x=swap]').addEventListener('click', () => { dlg.close(); openSwap(e); });
@@ -105,23 +198,40 @@ document.addEventListener('loadedmetadata', (ev) => {
   v.style.aspectRatio = `${v.videoWidth} / ${v.videoHeight}`;
 }, true);
 
-// Instructies van Speediance: tekst, foto's en video, in het oefeningenvenster.
+// Instructies van Speediance: tekst, foto's en video, verdeeld over de tabbladen van het oefeningenvenster.
 const instructionCache = new Map();
-async function fillInstructions(box, ex) {
+async function fillInstructions(dlg, ex) {
+  const box = dlg?.querySelector('[data-info]');
   if (!box) return;
   if (!ex?.id) { box.innerHTML = `<p class="muted">${t('app.geenInstructies')}</p>`; return; }
   const hit = instructionCache.get(String(ex.id));
-  if (hit) { box.innerHTML = instructionHtml(hit); return; }
+  if (hit) { placeInstructions(dlg, hit); return; }
   box.innerHTML = `<p class="muted">${t('pk.loading')}</p>`;
   try {
     const info = (await api('GET', '/api/exercise/info?id=' + encodeURIComponent(ex.id))).info;
     if (info) instructionCache.set(String(ex.id), info);
-    if (box.isConnected) box.innerHTML = info ? instructionHtml(info) : `<p class="muted">${t('app.geenInstructies')}</p>`;
+    if (box.isConnected) {
+      if (info) placeInstructions(dlg, info);
+      else box.innerHTML = `<p class="muted">${t('app.geenInstructies')}</p>`;
+    }
   } catch (e) {
     if (box.isConnected) box.innerHTML = `<div class="note">${esc(e.message || t('app.geenInstructies'))}</div>`;
   }
 }
-function instructionHtml(info) {
+function placeInstructions(dlg, info) {
+  const parts = instructionParts(info);
+  dlg.querySelector('[data-info]').innerHTML = parts.how || `<p class="muted">${t('app.geenInstructies')}</p>`;
+  const tab = dlg.querySelector('[data-tab=points]');
+  const panel = dlg.querySelector('[data-panel=points]');
+  if (parts.points && tab && panel) {
+    panel.innerHTML = parts.points;
+    tab.textContent = t('ex.tab.points', { n: parts.count });
+    tab.hidden = false;
+  }
+  const src = dlg.querySelector('[data-source]');
+  if (src) src.innerHTML = parts.source;
+}
+function instructionParts(info) {
   const kps = (info.keyPoints || []).filter((k) => k.text || k.img);
   const used = new Set([info.img, info.poster, ...kps.map((k) => k.img)].filter(Boolean));
   const extra = (info.images || []).filter((u) => u && !used.has(u));
@@ -135,13 +245,14 @@ function instructionHtml(info) {
   ].filter(Boolean).join('');
   const steps = info.steps ? `<div class="pk-steps"><div class="eyebrow">${t('pk.steps')}</div><p class="pk-text">${esc(info.steps)}</p></div>` : '';
   const aside = `${facts ? `<div class="pk-facts">${facts}</div>` : ''}${steps}`;
-  if (!media && !aside && !kps.length && !extra.length) return `<p class="muted">${t('app.geenInstructies')}</p>`;
   let lang = info.lang || 'en';
   try { lang = new Intl.DisplayNames([localeOf()], { type: 'language' }).of(lang) || lang; } catch { /* code blijft staan */ }
-  return `${media || aside ? `<div class="pk-media">${media || '<div></div>'}${aside ? `<div class="pk-aside">${aside}</div>` : '<div></div>'}</div>` : ''}
-    ${kps.length ? `<div><div class="eyebrow">${t('pk.keyPoints')}</div><div class="pk-kps">${kps.map((k) => `<figure>${k.img ? `<img src="${esc(k.img)}" alt="" loading="lazy">` : ''}<figcaption class="pk-text">${esc(k.text)}</figcaption></figure>`).join('')}</div></div>` : ''}
-    ${extra.length ? `<div class="info-shots">${extra.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
-    <div class="muted small">${t('pk.source', { lang })}</div>`;
+  const how = media || aside ? `<div class="pk-media exd-how">${media || '<div></div>'}${aside ? `<div class="pk-aside">${aside}</div>` : '<div></div>'}</div>` : '';
+  const points = kps.length || extra.length
+    ? `${kps.length ? `<div class="pk-kps exd-kps">${kps.map((k) => `<figure>${k.img ? `<img src="${esc(k.img)}" alt="" loading="lazy">` : ''}<figcaption class="pk-text">${esc(k.text)}</figcaption></figure>`).join('')}</div>` : ''}
+       ${extra.length ? `<div class="info-shots">${extra.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}`
+    : '';
+  return { how, points, count: kps.length + extra.length, source: t('pk.source', { lang }) };
 }
 
 // cooldown-duur: seconden per stretch (× 2 bij "per kant") plus wisseltijd
@@ -163,7 +274,7 @@ const wcDose = (item, kind) => {
 // Venster met de warming-up of cooldown van een training.
 export function openWarmCool(session, which) {
   const dlg = $('#exDlg');
-  dlg.classList.remove('ex-wide');
+  dlg.classList.remove('ex-wide', 'exd-dlg');
   dlg.onclose = null;
   const bothSides = (dose) => /per (kant|been|arm)/i.test(dose || '');
   const items = which === 'warm'

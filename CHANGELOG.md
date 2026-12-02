@@ -5,6 +5,10 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.64.0 — 2 december 2026
+- Oefeningvenster: per set aanpassen. Herhalingen, kg, rust en de modus van de Gym Monster (standaard, excentrisch, isokinetisch, constant, spotter) per set, plus een set toevoegen of weghalen en *Alle sets gelijk*. De bovenste rij past alle sets tegelijk aan, ook de modus. Zelfde grenzen als de editor; wordt direct opgeslagen.
+- Trainingseditor: knop *Bekijk* bij elke oefening, met de video, uitvoering en aandachtspunten in een venster boven de editor.
+
 ## 2.63.0 — 2 december 2026
 - Oefeningvenster opnieuw ingedeeld en breder (980 px), zodat het zonder scrollen past. Links *Deze keer*: advies, sets, herhalingen, kg en rust, één samenvattingsregel (de tabel per set alleen als de sets verschillen of er een opwarmset is, anders ingeklapt), de vorige keer, je zwaarste set ooit en het geschatte 1RM. Rechts *Geschiedenis*: een grafiek van de laatste 8 keer (totaal en kg per set) en een tabel met gewone datums, de training waarin het was, het verschil met de vorige keer van hetzelfde soort training (circuit met circuit), het geschatte 1RM en je beoordeling. *Alle tonen* laat tot 30 keer zien. Uitvoering, aandachtspunten en spieren staan in tabbladen; de knoppen staan vast onderaan.
 

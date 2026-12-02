@@ -1682,15 +1682,23 @@ dialog.short-dlg { width: min(620px, 96vw); }
 .exd-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .45rem; }
 .exd-chip { font-size: var(--fs-xs); padding: .15rem .55rem; border-radius: 99px; background: var(--surface-3); color: var(--ink); }
 .exd-chip.main { background: color-mix(in srgb, var(--data) 22%, var(--surface-2)); }
-.exd-dlg .exd-body { display: grid; grid-template-columns: minmax(0, 350px) minmax(0, 1fr); gap: 1rem; padding: 1rem 1.25rem; align-items: start; }
+.exd-dlg .exd-body { display: grid; grid-template-columns: minmax(0, 445px) minmax(0, 1fr); gap: 1rem; padding: 1rem 1.25rem; align-items: start; }
 .exd-card { background: var(--surface-2); border-radius: var(--r-m); padding: .9rem; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
 .exd-ct { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
 .exd-ct > span { font-size: var(--fs-xs); color: var(--muted); text-align: right; }
-.exd-now .rx { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.exd-now .rx { grid-template-columns: repeat(4, minmax(0, .8fr)) minmax(0, 1.5fr); margin: 0; gap: .4rem; }
+.exd-rx select, .exd-settable select { width: 100%; font: inherit; font-size: var(--fs-s); padding: .3rem .3rem; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--bg); color: var(--ink); margin: 0; }
+.exd-allhint { margin-top: -.25rem; }
+.exd-settable { margin-top: .2rem; }
+.exd-settable th, .exd-settable td { padding: .2rem .2rem; font-size: var(--fs-s); }
+.exd-settable input { width: 3.9rem; font: 600 var(--fs-s) var(--mono); padding: .25rem .3rem; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--bg); color: var(--ink); }
+.exd-settable select { width: 6.9rem; }
+.exd-settable select.alt, .exd-rx select.alt { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.exd-settable .ed-x { background: none; border: 0; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 0 .3rem; }
+.exd-settable .ed-x:hover { color: var(--warn); }
+.exd-setbtns { display: flex; gap: .4rem; }
 .exd-sumline { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; border-top: 1px solid var(--line); padding-top: .55rem; font-size: var(--fs-s); color: var(--muted); }
 .exd-sumline b { font: 600 var(--fs-m) var(--mono); color: var(--ink); white-space: nowrap; }
-.exd-sets summary { cursor: pointer; font-size: var(--fs-s); color: var(--data); }
-.exd-sets .settable, .exd-now > .settable { margin-top: .3rem; }
 .exd-facts { display: flex; flex-direction: column; gap: .25rem; font-size: var(--fs-s); color: var(--muted); line-height: 1.4; }
 .exd-facts b { color: var(--ink); font-weight: 600; }
 .linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--data); cursor: pointer; }
@@ -1729,3 +1737,6 @@ dialog.short-dlg { width: min(620px, 96vw); }
   .exd-mini { display: none; }
   .exd-dlg .exd-hist-table { display: block; overflow-x: auto; }
 }
+.preview-dlg .pk-dhead { align-items: flex-start; }
+.preview-dlg .pk-dhead h3 { margin: 0 0 .2rem; }
+.preview-dlg .pk-dfoot { display: flex; justify-content: flex-end; }

@@ -215,6 +215,7 @@ export function openEditor(key, ctx) {
         <button type="button" class="ed-title" data-ed="open" ${mark} aria-expanded="${opened}"><b>${e.group ? `${esc(e.group)}${items.slice(0, i + 1).filter((x) => x.group === e.group).length} · ` : `${i + 1} · `}${esc(e.title)}</b>
           <span class="muted small">${esc(prim || side)}${sec.length ? ' · ' + esc(t('ed.secondary', { list: sec.join(', ') })) : ''}${e.type ? ' · ' + t(e.type === 'compound' ? 'ed.compound' : 'ed.isolation') : ''}${e.fixed ? ` · <span class="badge">${t('ed.fixed')}</span>` : ''}</span></button>
         <div class="ed-acts">
+          ${e.id != null ? `<button type="button" class="btn ghost small" data-ed="view" ${mark} title="${esc(t('ed.viewHint'))}">${t('ed.view')}</button>` : ''}
           <button type="button" class="btn ghost small" data-ed="move" ${mark} data-d="-1" aria-label="${t('ed.up')}" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button type="button" class="btn ghost small" data-ed="move" ${mark} data-d="1" aria-label="${t('ed.down')}" ${i === n - 1 ? 'disabled' : ''}>↓</button>
           ${i < n - 1 && !(e.group && items[i + 1].group === e.group) ? `<button type="button" class="btn ghost small" data-ed="ss-link" ${mark} title="${t('ss.linkHint')}">${t('ss.link')}</button>` : ''}
@@ -326,6 +327,7 @@ export function openEditor(key, ctx) {
     const b = ev.target.closest('[data-ed]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
     const a = b.dataset.ed, t = targetOf(b), e = t.item, i = t.i;
     switch (a) {
+      case 'view': openPreview(e, ctx); return;
       case 'open': openRef = isOpen({ list: t.list, kind: t.kind }, i) ? { list: '', kind: '', i: -1 } : { list: t.list, kind: t.kind || '', i }; break;
       case 'muscle': selMuscle = selMuscle === b.dataset.m ? null : b.dataset.m; break;
       case 'lock': snapshot(); draft.locked = !draft.locked; break;
@@ -556,10 +558,48 @@ export function pickerMuscleScores(main, aux, fallback) {
 const musName = (m) => { const k = 'mus.' + m; const v = t(k); return v === k ? m : v; };
 const tabName = (x) => { const k = 'tab.' + x; const v = t(k); return v === k ? x : v; };
 
-let libCache = null, pdlg = null, detailDlg = null;
+let libCache = null, pdlg = null, detailDlg = null, previewDlg = null;
 // Sluiten van het oefeningenvenster mag het klik- of Escape-event niet doorgeven aan de kiezer eronder.
 let blockPickerDismiss = false;
 const infoCache = new Map();
+
+// Uitleg van één oefening uit de training (video, uitvoering, aandachtspunten), boven de editor.
+async function openPreview(ex, ctx) {
+  const { esc } = ctx;
+  if (!previewDlg) {
+    previewDlg = document.createElement('dialog');
+    previewDlg.className = 'picker-detail-dlg preview-dlg';
+    document.body.appendChild(previewDlg);
+    previewDlg.addEventListener('click', (ev) => {
+      if (ev.target === previewDlg || ev.target.closest('[data-pv=close]')) previewDlg.close();
+    });
+    previewDlg.addEventListener('close', () => previewDlg.querySelectorAll('video').forEach((v) => v.pause()));
+  }
+  const id = isNaN(+ex.id) ? ex.id : +ex.id;
+  const draw = (c) => {
+    const info = c?.info;
+    const lang = (() => { try { return new Intl.DisplayNames([localeOf()], { type: 'language' }).of(info?.lang || 'en'); } catch { return info?.lang || 'en'; } })();
+    const facts = info ? [
+      info.breathing ? `<div><b>${t('pk.breathing')}:</b> ${esc(info.breathing)}</div>` : '',
+      info.feeling ? `<div><b>${t('pk.feeling')}:</b> ${esc(info.feeling)}</div>` : '',
+      info.mistake ? `<div><b class="warn-text">${t('pk.mistake')}:</b> ${esc(info.mistake)}</div>` : '',
+    ].join('') : '';
+    const media = info?.video ? `<video controls preload="metadata" playsinline ${info.poster || info.img ? `poster="${esc(info.poster || info.img)}"` : ''} src="${esc(info.video)}"></video>` : info?.img ? `<img src="${esc(info.img)}" alt="">` : '';
+    previewDlg.innerHTML = `<div class="pk-dwrap">
+      <div class="pk-dhead"><div><h3>${esc(info?.title || ex.title)}</h3><div class="muted small">${esc(Object.keys(ex.muscles || {}).map((k) => MUSCLE_LABELS[k] || k).join(' · ') || ex.muscle || '')}</div></div></div>
+      ${c?.err ? `<div class="note">${esc(t('pk.infoError', { msg: c.err }))}</div>` : !info ? `<div class="muted">${t('pk.loading')}</div>` : `
+      ${media || facts || info.steps ? `<div class="pk-media">${media || '<div></div>'}<div class="pk-aside">${facts ? `<div class="pk-facts">${facts}</div>` : ''}${info.steps ? `<div><div class="eyebrow">${t('pk.steps')}</div><p class="pk-text">${esc(info.steps)}</p></div>` : ''}</div></div>` : `<p class="muted">${t('app.geenInstructies')}</p>`}
+      ${info.keyPoints?.length ? `<div><div class="eyebrow">${t('pk.keyPoints')}</div><div class="pk-kps">${info.keyPoints.map((k) => `<figure>${k.img ? `<img src="${esc(k.img)}" alt="" loading="lazy">` : ''}<figcaption class="pk-text">${esc(k.text)}</figcaption></figure>`).join('')}</div></div>` : ''}
+      <div class="muted small">${t('pk.source', { lang })}</div>`}
+      <div class="pk-dfoot"><button type="button" class="btn accent" data-pv="close">${t('app.klaar')}</button></div></div>`;
+  };
+  draw(infoCache.get(id));
+  if (!previewDlg.open) previewDlg.showModal();
+  if (infoCache.has(id)) return;
+  try { const r = await ctx.api('GET', `/api/exercise/info?id=${encodeURIComponent(id)}`); infoCache.set(id, { info: r.info, trend: r.trend }); }
+  catch (err) { infoCache.set(id, { err: err.message }); }
+  if (previewDlg.open) draw(infoCache.get(id));
+}
 
 // Opent de kiezer. block: waar de oefeningen standaard heen gaan ('ex', 'warm' of 'cool'; te wijzigen in de kiezer).
 // replace: naam van de oefening die gewisseld wordt (dan één keuze, altijd naar 'ex').

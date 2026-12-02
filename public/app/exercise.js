@@ -86,6 +86,59 @@ function historyCard(id) {
     ${historyChart(rows)}<div data-hist>${historyTable(rows, false)}</div></section>`;
 }
 
+const MAX_SETS = 8;
+const MODES = [1, 2, 3, 4, 5];
+// Zelfde grenzen als de trainingseditor: herhalingen 1–30, gewicht in halve kilo's vanaf 0,5, rust 10–300 s, modus 1–5.
+function cleanSet(f, v, old) {
+  if (!Number.isFinite(v)) return old;
+  if (f === 'reps') return Math.min(30, Math.max(1, Math.round(v)));
+  if (f === 'weight') return Math.max(0.5, Math.round(v * 2) / 2);
+  if (f === 'rest') return Math.min(300, Math.max(10, Math.round(v / 5) * 5));
+  if (f === 'mode') return MODES.includes(Math.round(v)) ? Math.round(v) : 1;
+  return old;
+}
+const modeOptions = (cur) => MODES.map((m) => `<option value="${m}" ${(cur || 1) === m ? 'selected' : ''}>${t('ed.mode' + m)}</option>`).join('');
+const rampOf = (e) => (e.rampUp ? Math.max(0.5, Math.round(e.sets[0]?.weight || 0) / 2) : null);
+
+function sumLine(e) {
+  const ramp = rampOf(e);
+  const s0 = e.sets[0] || {};
+  const same = e.sets.every((x) => x.reps === s0.reps && x.weight === s0.weight && x.rest === s0.rest && (x.mode || 1) === (s0.mode || 1));
+  const total = repsTimesKg([...(ramp ? [{ reps: 8, weight: ramp }] : []), ...e.sets]);
+  const modes = [...new Set(e.sets.map((x) => x.mode || 1))];
+  const label = same ? t('ex.summary', { sets: e.sets.length, reps: s0.reps, kg: exNum(s0.weight), rest: s0.rest }) : t('ex.setsDiffer', { n: e.sets.length });
+  const mode = modes.length === 1 && modes[0] === 1 ? '' : ' · ' + modes.map((m) => t('ed.mode' + m)).join('/');
+  return `<div class="exd-sumline" data-sum><span>${esc(label + mode)}</span><b>${esc(fmtLoad(total))} kg</b></div>`;
+}
+
+// Alle sets tegelijk (bovenste rij) en per set: herhalingen, kg, rust en de modus van de Gym Monster.
+function setsBlock(e) {
+  const ramp = rampOf(e);
+  const s0 = e.sets[0] || {};
+  const allMode = e.sets.every((x) => (x.mode || 1) === (s0.mode || 1)) ? (s0.mode || 1) : 0;
+  return `<div class="rx exd-rx">
+      <label>${t('ed.sets')}<input type="number" min="1" max="${MAX_SETS}" data-q="sets" value="${e.sets.length}"></label>
+      <label>${t('ed.reps')}<input type="number" min="1" max="30" data-q="reps" value="${s0.reps}"></label>
+      <label>kg<input type="number" min="0.5" step="0.5" data-q="weight" value="${s0.weight}"></label>
+      <label>${t('app.rustS')}<input type="number" min="10" max="300" step="5" data-q="rest" value="${s0.rest}"></label>
+      <label>${t('ed.mode')}<select data-q="mode">${allMode ? '' : `<option value="" selected>${esc(t('ex.modeMixed'))}</option>`}${modeOptions(allMode)}</select></label>
+    </div>
+    <div class="muted small exd-allhint">${esc(t('ex.allSetsHint'))}</div>
+    ${sumLine(e)}
+    ${ramp ? `<div class="small">${t('app.begintMetEenOpwarmset', { ramp })}</div>` : ''}
+    <table class="settable exd-settable"><thead><tr><th>${t('ed.set')}</th><th>${t('ed.reps')}</th><th>kg</th><th>${t('app.rustS')}</th><th>${t('ed.mode')}</th><th class="num">${t('ed.total')}</th><th></th></tr></thead><tbody>
+      ${ramp ? `<tr class="muted"><td>${t('ed.warmSet')}</td><td>8</td><td>${exNum(ramp)}</td><td>45</td><td>${t('ed.mode1')}</td><td class="num">${esc(fmtLoad(repsTimesKg([{ reps: 8, weight: ramp }])))}</td><td></td></tr>` : ''}
+      ${e.sets.map((x, j) => `<tr><td>${j + 1}</td>
+        <td><input type="number" min="1" max="30" value="${x.reps}" data-j="${j}" data-f="reps" aria-label="${t('ed.reps')} ${j + 1}"></td>
+        <td><input type="number" min="0.5" step="0.5" value="${x.weight}" data-j="${j}" data-f="weight" aria-label="kg ${j + 1}"></td>
+        <td><input type="number" min="10" max="300" step="5" value="${x.rest}" data-j="${j}" data-f="rest" aria-label="${t('app.rustS')} ${j + 1}"></td>
+        <td><select data-j="${j}" data-f="mode" class="${(x.mode || 1) !== 1 ? 'alt' : ''}" aria-label="${t('ed.mode')} ${j + 1}">${modeOptions(x.mode)}</select></td>
+        <td class="num" data-tot="${j}">${esc(fmtLoad(repsTimesKg([x])))}</td>
+        <td>${e.sets.length > 1 ? `<button type="button" class="ed-x" data-s="del" data-j="${j}" aria-label="${t('ed.removeSet')} ${j + 1}">×</button>` : ''}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="exd-setbtns">${e.sets.length < MAX_SETS ? `<button type="button" class="chip" data-s="add">${t('ed.addSet')}</button>` : ''}<button type="button" class="chip" data-s="equal">${t('ed.allEqual')}</button></div>`;
+}
+
 // ---------- detailpopup per oefening ----------
 export function openExercise(session, i) {
   const e = session.exercises[i];
@@ -97,13 +150,8 @@ export function openExercise(session, i) {
   // spiergroepen van deze oefening (zelfde logica als de server)
   const PM = { squat: { quads: 1, glutes: .5, adductors: .5 }, hinge: { hamstrings: 1, glutes: 1, lowerBack: .5 }, hpush: { pecs: 1, frontDelts: .5, triceps: .5 }, hpull: { lats: 1, traps: .5, rearDelts: .5, biceps: .5 }, vpull: { lats: 1, biceps: .5 }, vpush: { frontDelts: 1, sideDelts: .5, triceps: .5 }, lunge: { quads: 1, glutes: 1, adductors: .5 }, glute: { glutes: 1, hamstrings: .5 }, lat: { sideDelts: 1 }, rear: { rearDelts: 1, traps: .5 }, curl: { biceps: 1, forearms: .5 }, tri: { triceps: 1 }, core: { abs: 1 }, calf: { calves: 1 } };
   Object.assign(sc, muscles || PM[e.pattern] || {});
-  const ramp = e.rampUp ? Math.max(0.5, Math.round(e.sets[0]?.weight || 0) / 2) : null;
   const rows = state?.exerciseRecent?.[String(e.id)] || [];
   const best = state?.exerciseBest?.[String(e.id)] || null;
-  const planned = [...(ramp ? [{ reps: 8, weight: ramp }] : []), ...(e.sets || []).map((x) => ({ reps: x.reps, weight: x.weight }))];
-  const plannedTotal = repsTimesKg(planned);
-  const s0 = e.sets[0] || {};
-  const same = e.sets.every((x) => x.reps === s0.reps && x.weight === s0.weight && x.rest === s0.rest);
   const chips = Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([k, w]) => `<span class="exd-chip${w >= 1 ? ' main' : ''}">${esc(MUSCLE_LABELS[k] || k)}</span>`).join('');
   const last = rows[0];
   const facts = [
@@ -111,10 +159,6 @@ export function openExercise(session, i) {
     best ? t('ex.heaviest', { reps: best.reps, kg: exNum(best.kg), date: exDay(best.date) }) : '',
     best?.e1rm ? t('ex.e1rmNow', { now: exNum(last?.e1rm ?? best.e1rm), best: exNum(best.e1rm), date: exDay(best.e1rmDate) }) : '',
   ].filter(Boolean);
-  const setTable = `<table class="settable"><thead><tr><th>${t('ed.set')}</th><th class="num">${t('ed.reps')}</th><th class="num">kg</th><th class="num">${t('ed.total')}</th><th class="num">${t('app.rust')}</th></tr></thead><tbody>
-          ${ramp ? `<tr class="muted"><td>${t('ed.warmSet')}</td><td class="num">8</td><td class="num">${ramp}</td><td class="num">${esc(fmtLoad(repsTimesKg([{ reps: 8, weight: ramp }])))}</td><td class="num">45 s</td></tr>` : ''}
-          ${e.sets.map((x, n) => `<tr><td>${n + 1}</td><td class="num">${x.reps}</td><td class="num">${x.weight}</td><td class="num">${esc(fmtLoad(repsTimesKg([x])))}</td><td class="num">${x.rest} s</td></tr>`).join('')}
-        </tbody></table>`;
   dlg.innerHTML = `<form method="dialog" class="exd">
     <div class="exd-head">
       <div class="exd-mini" aria-hidden="true">${bodyMap(sc, { height: 70, labels: false, title: '' })}</div>
@@ -127,15 +171,7 @@ export function openExercise(session, i) {
       <section class="exd-card exd-now">
         <div class="exd-ct"><b>${esc(t('ex.thisTime'))}</b><span>${esc(session.name)}</span></div>
         <div class="note ${noteClass(e.note)}"><b>${t('ed.advice')}</b> ${esc(e.note || '—')}</div>
-        <div class="rx">
-          <label>${t('ed.sets')}<input type="number" min="1" max="6" data-f="sets" value="${e.sets.length}"></label>
-          <label>${t('ed.reps')}<input type="number" min="1" max="30" data-f="reps" value="${s0.reps}"></label>
-          <label>kg<input type="number" min="0.5" step="0.5" data-f="weight" value="${s0.weight}"></label>
-          <label>${t('app.rustS')}<input type="number" min="10" step="5" data-f="rest" value="${s0.rest}"></label>
-        </div>
-        <div class="exd-sumline"><span>${esc(same ? t('ex.summary', { sets: e.sets.length, reps: s0.reps, kg: exNum(s0.weight), rest: s0.rest }) : t('ed.total'))}</span><b>${esc(fmtLoad(plannedTotal))} kg</b></div>
-        ${ramp ? `<div class="small">${t('app.begintMetEenOpwarmset', { ramp })}</div>` : ''}
-        ${same && !ramp ? `<details class="exd-sets"><summary>${esc(t('ex.perSet'))}</summary>${setTable}</details>` : setTable}
+        <div data-sets>${setsBlock(e)}</div>
         ${facts.length ? `<div class="exd-facts">${facts.map((f) => `<div>${f}</div>`).join('')}</div>` : ''}
         ${e.volumeNote ? `<div class="muted small">${esc(e.volumeNote)}</div>` : ''}
       </section>
@@ -157,14 +193,55 @@ export function openExercise(session, i) {
       <button type="button" class="btn" data-x="swap">${t('app.wisselOefening')}</button>
       <button value="close" class="btn accent">${t('app.klaar')}</button>
     </div></form>`;
-  dlg.querySelectorAll('input[data-f]').forEach((inp) => inp.addEventListener('change', () => {
-    const f = inp.dataset.f, v = +inp.value, tmpl = e.sets[0];
-    if (f === 'sets') e.sets = Array.from({ length: Math.max(1, Math.min(6, v)) }, () => ({ ...tmpl }));
-    else e.sets.forEach((x) => { x[f] = v; });
+  const setsBox = dlg.querySelector('[data-sets]');
+  const changed = (full) => {
     e.note = 'Handmatig aangepast';
     savePlanSoon();
-    openExercise(session, i);
-  }));
+    if (full) { setsBox.innerHTML = setsBlock(e); return; }
+    setsBox.querySelector('[data-sum]').outerHTML = sumLine(e);
+    // bovenste rij bijwerken zonder de velden te vervangen (de cursor blijft staan)
+    const s0 = e.sets[0];
+    for (const f of ['reps', 'weight', 'rest']) { const q = setsBox.querySelector(`[data-q="${f}"]`); if (q) q.value = s0[f]; }
+    const qm = setsBox.querySelector('[data-q="mode"]');
+    if (qm) {
+      const mixed = !e.sets.every((x) => (x.mode || 1) === (s0.mode || 1));
+      let opt = qm.querySelector('option[value=""]');
+      if (mixed && !opt) { opt = new Option(t('ex.modeMixed'), ''); qm.prepend(opt); }
+      if (!mixed && opt) opt.remove();
+      qm.value = mixed ? '' : String(s0.mode || 1);
+    }
+  };
+  setsBox.addEventListener('change', (ev) => {
+    const el = ev.target;
+    const q = el.dataset.q;
+    if (q) {
+      const v = Number(el.value);
+      if (q === 'sets') {
+        const n = Math.max(1, Math.min(MAX_SETS, Math.round(v) || 1));
+        while (e.sets.length < n) e.sets.push({ ...e.sets[e.sets.length - 1] });
+        e.sets.length = n;
+      } else e.sets.forEach((x) => { x[q] = cleanSet(q, v, x[q]); });
+      changed(true);
+      return;
+    }
+    if (el.dataset.j == null) return;
+    const x = e.sets[Number(el.dataset.j)];
+    if (!x) return;
+    x[el.dataset.f] = cleanSet(el.dataset.f, Number(el.value), x[el.dataset.f]);
+    el.value = x[el.dataset.f];
+    if (el.dataset.f === 'mode') el.classList.toggle('alt', x.mode !== 1);
+    const cell = setsBox.querySelector(`[data-tot="${el.dataset.j}"]`);
+    if (cell) cell.textContent = fmtLoad(repsTimesKg([x]));
+    changed(e.rampUp && el.dataset.j === '0' && el.dataset.f === 'weight');
+  });
+  setsBox.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-s]');
+    if (!b) return;
+    if (b.dataset.s === 'add' && e.sets.length < MAX_SETS) e.sets.push({ ...e.sets[e.sets.length - 1] });
+    if (b.dataset.s === 'del' && e.sets.length > 1) e.sets.splice(Number(b.dataset.j), 1);
+    if (b.dataset.s === 'equal') { const f = e.sets[0]; e.sets = e.sets.map(() => ({ ...f })); }
+    changed(true);
+  });
   dlg.querySelector('[data-x=all]')?.addEventListener('click', (ev) => {
     const box = dlg.querySelector('[data-hist]');
     const open = ev.currentTarget.dataset.open !== '1';

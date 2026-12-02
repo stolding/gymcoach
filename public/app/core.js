@@ -64,7 +64,7 @@ export function applyTheme(t) {
   if (t === 'auto') delete root.dataset.theme; else root.dataset.theme = t;
   try { localStorage.setItem('gc-theme', t); } catch {}
   const [icon, label] = THEMES[t];
-  const tb = $('#themeBtn'); // de knop staat niet meer in de menubalk; thema kies je in het gebruikersvenster
+  const tb = $('#themeBtn'); // knop in de menubalk (ook te kiezen in het gebruikersvenster)
   if (tb) { tb.textContent = icon; tb.title = tx('app.themaKlikOmTe', { label }); }
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]').content = dark ? '#0f1012' : '#f4f3ef';

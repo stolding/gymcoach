@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.55.1 — 2 december 2026
+- De themaknop (donker, licht, automatisch) staat weer in de menubalk, naast Sync. In het gebruikersvenster kan het ook nog.
+
 ## 2.55.0 — 2 december 2026
 - Tabblad Lichaam heet nu ook zo bovenaan. Withings staat als kopregel onder de titel: gekoppeld of niet, de laatste meting, en Nu ophalen, Meting toevoegen of Withings koppelen.
 - Gezondheidsscore compacter: het getal met een label (Goed, Redelijk, Aandacht) in plaats van een gekleurde rand, de vier onderdelen als balken ernaast, de grafiek op een vaste schaal van 0 tot 10. De metingen staan ingeklapt onder Per meting.

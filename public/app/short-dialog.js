@@ -16,11 +16,11 @@ export async function openShortDialog(d, date, done) {
       <input type="checkbox" name="m" value="${esc(o.muscle)}"${r.suggested.includes(o.muscle) ? ' checked' : ''}>
       <span class="sh-name">${esc(o.label)}</span>
       <span class="sh-sets ${o.sets < 6 ? 'low' : ''}">${esc(t('short.sets', { n: fmt(o.sets) }))}</span>
-      ${o.blocked ? `<span class="sh-note">${esc(t('short.blocked'))}</span>` : ''}
+      ${o.blocked ? `<span class="sh-note">${esc(t('short.blocked'))}</span>` : o.muscle === 'lowerBack' ? `<span class="sh-note">${esc(t('short.viaHinge'))}</span>` : ''}
     </label>`;
   dlg.innerHTML = `<form method="dialog" class="sh-form">
       <h2>${esc(t('short.title'))}</h2>
-      <p class="muted small">${esc(t('short.lead', { day: when }))}</p>
+      <p class="muted small">${esc(t(r.suggested.length ? 'short.lead' : 'short.leadNone', { day: when }))}</p>
       <p class="eyebrow">${esc(t('short.muscles'))}</p>
       <div class="sh-chips">${r.options.map(chip).join('')}</div>
       <p class="muted small">${esc(t('short.hint'))}</p>
@@ -47,7 +47,7 @@ export async function openShortDialog(d, date, done) {
         const res = await api('POST', '/api/plan/short', { day: d, muscles, minutes });
         state.plan = res.plan;
         dlg.close();
-        toast(t('short.added'));
+        toast(res.missing?.length ? t('short.addedMissing', { list: res.missing.join(', ') }) : t('short.added'), !!res.missing?.length);
         done?.(res.plan, res.key);
       } catch (e) { toast(e.message, true); }
     });

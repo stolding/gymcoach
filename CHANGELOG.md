@@ -5,6 +5,12 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.58.1 — 2 december 2026
+- Korte training: een cardio-circuit (of een andere korte training) op de dag ervoor of erna telt niet meer als zwaar getraind. Daardoor werden bijna alle spiergroepen afgeraden, ook de echte tekorten zoals kuiten.
+- Onderrug (via het heupscharnier), adductoren, trapezius en onderarmen staan nu ook in de keuze; de laatste drie met oefeningen uit de catalogus.
+- Alleen echte tekorten (onder de 6 sets) staan vanzelf aan, het grootste tekort eerst. Onderarmen en trapezius worden niet vanzelf aangezet. Zonder tekort staat niets aan, in plaats van de twee laagste spiergroepen.
+- De naam van de korte training volgt de gekozen spiergroepen. Kreeg een gekozen spiergroep geen oefening, dan meldt GymCoach dat.
+
 ## 2.58.0 — 2 december 2026
 - Korte training op een vrije dag: in de weekstrook op Plan heeft elke rustdag (vandaag of later) de knop + Korte training. Een venster toont per spiergroep de sets van deze week (zoals bij Spiergroepen deze week); de spiergroepen onder de 6 sets staan al aan, spiergroepen die de dag ervoor of erna al zwaar trainen worden afgeraden. Kies tot 4 spiergroepen en 15, 20, 25 of 30 minuten.
 - De training wordt samengesteld met dezelfde regels als de korte dagen in een nieuw voorstel, staat vast (blijft bij een nieuw voorstel) en is een concept tot je hem op de Gym Monster zet. Een oefening die deze week al gepland staat, komt alleen terug als een gekozen spiergroep anders niets krijgt.

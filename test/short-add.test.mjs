@@ -51,3 +51,42 @@ test('een gekozen spiergroep met alleen oefeningen die al gepland staan krijgt e
 test('zonder bruikbare spiergroep: null', () => {
   assert.equal(buildShortSession(week, { day: 2, muscles: ['bestaatniet'], settings: {}, library: lib }), null);
 });
+
+test('een cardio-circuit op de dag ervoor maakt geen spiergroep zwaar getraind', () => {
+  const circuit = { key: 'C', type: 'circuit', weekday: 2, slot: 4, exercises: [{ id: 471, pattern: 'calf', muscle: 'Calves', sets: sets(6) }, { id: 93, pattern: 'lat', muscle: 'Side Delts', sets: sets(6) }] };
+  const o = shortOptions([circuit], 3);
+  assert.ok(o.options.every((x) => !x.blocked));
+});
+
+test('voorstel: alleen echte tekorten, onderarmen en trapezius niet vanzelf, onderrug en adductoren erbij', () => {
+  const weekSets = { calves: 4, lowerBack: 3, adductors: 3, forearms: 2, traps: 5, hamstrings: 9.5, rearDelts: 13.5, biceps: 15.5, glutes: 25, quads: 17, pecs: 11, lats: 17, frontDelts: 12.5, sideDelts: 13.5, triceps: 16, abs: 10 };
+  const o = shortOptions([], 3, weekSets);
+  const keys = o.options.map((x) => x.muscle);
+  for (const m of ['lowerBack', 'adductors', 'traps', 'forearms']) assert.ok(keys.includes(m), m);
+  assert.deepEqual(o.suggested, ['lowerBack', 'adductors', 'calves']);
+});
+
+test('geen tekort: niets staat vanzelf aan', () => {
+  const all = Object.fromEntries(['calves', 'sideDelts', 'rearDelts', 'biceps', 'triceps', 'abs', 'glutes', 'hamstrings', 'quads', 'pecs', 'lats', 'frontDelts', 'lowerBack', 'adductors', 'traps', 'forearms'].map((m) => [m, 8]));
+  assert.deepEqual(shortOptions([], 3, all).suggested, []);
+});
+
+test('adductoren komen uit de catalogus', () => {
+  const lib2 = [...lib, { id: 372224379453441, name: 'Standing Cable Hip Adduction', muscle: 'Adductors', tab: 'Training' }, { id: 427494862487553, name: 'Seated Single-Leg Adduction', muscle: 'Adductors', tab: 'Training' }];
+  const s = buildShortSession([], { day: 3, muscles: ['adductors', 'calves'], minutes: 20, settings: { goal: 'combinatie' }, library: lib2 });
+  assert.ok(s && s.exercises.some((e) => e.muscle === 'Adductors'));
+  assert.ok(s.exercises.some((e) => e.muscle === 'Calves'));
+});
+
+test('naam volgt de gekozen spiergroepen; onderrug via het heupscharnier', () => {
+  const s = buildShortSession([], { day: 3, muscles: ['lowerBack', 'calves'], minutes: 20, settings: { goal: 'combinatie' }, library: lib });
+  assert.ok(s);
+  assert.deepEqual(s.shortMuscles, ['lowerBack', 'calves']);
+  assert.deepEqual(s.shortMissing, []);
+});
+
+test('een gekozen spiergroep zonder oefening wordt gemeld', () => {
+  const s = buildShortSession([], { day: 3, muscles: ['adductors', 'calves'], minutes: 20, settings: { goal: 'combinatie' }, library: lib });
+  assert.ok(s);
+  assert.deepEqual(s.shortMissing, ['adductors']);
+});

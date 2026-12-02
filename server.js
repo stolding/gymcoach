@@ -1146,10 +1146,12 @@ const routes = {
       settings: ctx.settings, library: engine.usableLibrary(ctx.library, ctx.settings), history: ctx.history, snapshot, focus: plan.focus || [],
     });
     if (!sess) throw Object.assign(new Error(tr('short.none')), { status: 400 });
+    const missing = (sess.shortMissing || []).map((m) => tr('bm.' + m));
+    delete sess.shortMissing;
     Object.assign(sess, { custom: true, locked: true });
     plan.sessions.push(sess);
     await touchPlan(plan);
-    return { plan: engine.localizePlan(plan), key: sess.key };
+    return { plan: engine.localizePlan(plan), key: sess.key, missing };
   },
   'POST /api/plan/session': async (req) => {
     const { mode = 'empty', from, name, week, replace } = await body(req);

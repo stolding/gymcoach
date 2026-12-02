@@ -99,7 +99,7 @@ export default [
     <img class="guide-shot" src="/guide/plan.png" alt="Tab Plan von Sam Demo">
     <ol>
       <li><b>Kopf und Schaltflächen.</b> Die Woche, mit Pfeilen zu früheren Wochen. + Neues Training, Die Woche auf die Gym Monster (die Zahl ist, wie viele Trainings noch nicht oder geändert auf dem Gerät sind) und ⋯ mit Neuer Vorschlag. Mit einem KI-Coach gibt es auch KI-Coach-Rat.</li>
-      <li><b>Wochenleiste.</b> Montag bis Sonntag, pro Tag die Trainings mit ihrem Status: Entwurf, Auf dem Gerät, Geändert oder Erledigt. Heute ist umrandet. Ziehe ein Training auf einen anderen Tag, um es zu verschieben.</li>
+      <li><b>Wochenleiste.</b> Montag bis Sonntag, pro Tag die Trainings mit ihrem Status: Entwurf, Auf dem Gerät, Geändert oder Erledigt. Heute ist umrandet. Ziehe ein Training auf einen anderen Tag, um es zu verschieben. An einem freien Tag (heute oder später) fügt <b>+ Kurzes Training</b> ein Training von 15 bis 30 Minuten hinzu; die Muskelgruppen mit weniger als 6 Sätzen diese Woche sind schon ausgewählt, und Muskelgruppen, die am Tag davor oder danach schon stark trainiert werden, werden abgeraten.</li>
       <li><b>Muskelgruppen.</b> Die Figur und die Sätze pro Muskelgruppe dieser Woche, mit dem Richtwertband von 6 bis 12 Sätzen. Standardmäßig die Top 8; „alle zeigen“ gibt den Rest. Klicke eine Muskelgruppe, um sie in der Figur zu sehen.</li>
       <li><b>Trainings.</b> Eine Karte pro Training mit den Übungen, Sätzen und Gewichten. Unten Auf die Gym Monster, Bearbeiten und ⋯ (ersetzen, löschen, als Vorlage speichern). Eine Aktivität draußen zeigt dein Wochenziel und was noch fehlt.</li>
       <li><b>Verwaltung.</b> Deine Vorlagen und die Programme, die schon auf deiner Gym Monster sind, eingeklappt.</li>

@@ -5,6 +5,11 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.58.0 — 2 december 2026
+- Korte training op een vrije dag: in de weekstrook op Plan heeft elke rustdag (vandaag of later) de knop + Korte training. Een venster toont per spiergroep de sets van deze week (zoals bij Spiergroepen deze week); de spiergroepen onder de 6 sets staan al aan, spiergroepen die de dag ervoor of erna al zwaar trainen worden afgeraden. Kies tot 4 spiergroepen en 15, 20, 25 of 30 minuten.
+- De training wordt samengesteld met dezelfde regels als de korte dagen in een nieuw voorstel, staat vast (blijft bij een nieuw voorstel) en is een concept tot je hem op de Gym Monster zet. Een oefening die deze week al gepland staat, komt alleen terug als een gekozen spiergroep anders niets krijgt.
+- Nieuw: GET /api/plan/short-options en POST /api/plan/short.
+
 ## 2.57.1 — 2 december 2026
 - Handleiding, De schermen: herschreven voor de zes tabbladen (Overzicht, Plan, Doel, Lichaam, Voortgang, Instellingen), in vier talen, met nieuwe schermafbeeldingen (oranje nummers per blok en close-ups). Ook In het kort, Man, vrouw en leeftijd (leeftijd uit de geboortedatum) en Hoe GymCoach meet verwijzen niet meer naar Training en Terugkijken.
 - De schermafbeeldingen training.png, terugkijken.png en overzicht-herstel.png zijn vervallen.

@@ -1120,6 +1120,37 @@ const routes = {
     await store.savePlan(plan);
     return { plan };
   },
+  // Korte training op een vrije dag: welke spiergroepen deze week een tekort hebben, en wat de dag ervoor of erna al traint.
+  'GET /api/plan/short-options': async (req, url) => {
+    const plan = await store.getPlan();
+    if (!plan) throw Object.assign(new Error(tr('app.maakEerstEenPlan')), { status: 400 });
+    const day = Number(url.searchParams.get('day'));
+    if (!(Number.isInteger(day) && day >= 0 && day <= 6)) throw Object.assign(new Error(tr('srv.ongeldigeInvoer')), { status: 400 });
+    const o = engine.shortOptions(plan.sessions, day, plan.muscles);
+    return { day, suggested: o.suggested, options: o.options.map((x) => ({ ...x, label: tr('bm.' + x.muscle) })) };
+  },
+  // Voegt een korte training toe op die dag, voor de gekozen spiergroepen (15–30 minuten).
+  'POST /api/plan/short': async (req) => {
+    const { day, muscles, minutes } = await body(req);
+    const plan = await store.getPlan();
+    if (!plan) throw Object.assign(new Error(tr('app.maakEerstEenPlan')), { status: 400 });
+    const d = Number(day);
+    if (!(Number.isInteger(d) && d >= 0 && d <= 6)) throw Object.assign(new Error(tr('srv.ongeldigeInvoer')), { status: 400 });
+    const list = Array.isArray(muscles) ? muscles.map(String).filter((m) => engine.SHORT_MUSCLES.includes(m)).slice(0, 4) : [];
+    if (!list.length) throw Object.assign(new Error(tr('short.needMuscle')), { status: 400 });
+    const ctx = await context();
+    const snapshot = JSON.parse(await readFile(path.join(ROOT, 'lib', 'library.snapshot.json'), 'utf8'));
+    let n = 1; while (plan.sessions.some((x) => x.key === `K${n}`)) n++;
+    const sess = engine.buildShortSession(plan.sessions, {
+      day: d, muscles: list, minutes: Number(minutes) || 25, key: `K${n}`,
+      settings: ctx.settings, library: engine.usableLibrary(ctx.library, ctx.settings), history: ctx.history, snapshot, focus: plan.focus || [],
+    });
+    if (!sess) throw Object.assign(new Error(tr('short.none')), { status: 400 });
+    Object.assign(sess, { custom: true, locked: true });
+    plan.sessions.push(sess);
+    await touchPlan(plan);
+    return { plan: engine.localizePlan(plan), key: sess.key };
+  },
   'POST /api/plan/session': async (req) => {
     const { mode = 'empty', from, name, week, replace } = await body(req);
     const plan = await store.getPlan();

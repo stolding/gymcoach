@@ -15,6 +15,7 @@ import { weekdaysShort } from './review.js';
 import { edCtx, loadTemplates, openSessionMaker } from './templates.js';
 import { load } from './start.js';
 import { renderSessionCards, renderWeekStrip } from './plan-view.js';
+import { openShortDialog } from './short-dialog.js';
 import { isOutdoor, isoMonday, muscleRows, pushTargets, sessionStatus, weekStrip } from './plan-model.js';
 
 // Kleur van een advies: omhoog, omlaag of neutraal.
@@ -163,8 +164,19 @@ function renderStrip() {
   const plan = state.plan, el = $('#weekStrip');
   if (!plan || !el) return;
   el.classList.remove('hidden');
+  const todayKey = new Date(); todayKey.setHours(0, 0, 0, 0);
   renderWeekStrip(el, weekStrip(plan, doneOf, planIso(plan)), {
     drag: !pastWeek,
+    // korte training op een vrije dag, vandaag of later
+    canAdd: (d) => !pastWeek && d.date >= todayKey,
+    addShort: (d) => openShortDialog(d.d, d.date, (_, key) => {
+      renderPlan();
+      requestAnimationFrame(() => {
+        const card = document.querySelector(`#sessions .session[data-key="${CSS.escape(key)}"]`);
+        card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card?.classList.add('flash');
+      });
+    }),
     open: (key) => {
       const card = document.querySelector(`#sessions .session[data-key="${CSS.escape(key)}"]`);
       card?.scrollIntoView({ behavior: 'smooth', block: 'center' });

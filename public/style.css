@@ -1644,3 +1644,28 @@ dialog.goal-dlg::backdrop { background: rgba(0, 0, 0, .55); }
   .gd .goal-str label:nth-of-type(3) { grid-column: 1 / 3; }
 }
 
+/* ---------- korte training op een vrije dag (2.58) ---------- */
+.ws2-rest:has(.ws2-add) { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .35rem; }
+.ws2-add { font: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); background: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: .25rem .6rem; cursor: pointer; }
+.ws2-add:hover, .ws2-add:focus-visible { color: var(--ink); border-color: var(--accent); }
+dialog.short-dlg { width: min(620px, 96vw); }
+.sh-form h2 { margin: 0 0 .2rem; }
+.sh-form .eyebrow { margin: 1rem 0 .5rem; }
+.sh-form p { margin: .2rem 0; }
+.sh-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.sh-chip { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: .55rem; align-items: center; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg); cursor: pointer; }
+.sh-chip input { width: auto; margin: 0; grid-row: span 2; }
+.sh-chip:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sh-chip:has(input:disabled) { opacity: .5; cursor: default; }
+.sh-name { font-weight: 600; font-size: var(--fs-s); }
+.sh-sets { font-size: var(--fs-xs); color: var(--muted); text-align: right; }
+.sh-sets.low { color: var(--attn); font-weight: 600; }
+.sh-note { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--muted); }
+.sh-chip.blocked .sh-name { color: var(--muted); }
+.sh-mins { display: flex; gap: 4px; background: var(--bg); border-radius: var(--r-m); padding: 4px; }
+.sh-mins label { flex: 1; position: relative; text-align: center; padding: .5rem; border-radius: calc(var(--r-m) - 3px); font-size: var(--fs-s); font-weight: 600; color: var(--muted); cursor: pointer; flex-direction: row; display: block; }
+.sh-mins input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sh-mins label:has(input:checked) { background: var(--surface-3); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.sh-mins label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+@media (max-width: 520px) { .sh-chips { grid-template-columns: 1fr; } }
+

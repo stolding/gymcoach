@@ -9,7 +9,7 @@ const STATUS = { done: 'plan.status.done', device: 'plan.status.device', changed
 // Label met de status van een training.
 export const statusPill = (st) => (STATUS[st] ? html`<span class="st-pill st-${st}">${st === 'done' ? '✓ ' : ''}${t(STATUS[st])}</span>` : nothing);
 
-// Tekent de weekstrook (ma–zo) in el. on: { open(key), drop(key, weekday), drag: boolean }.
+// Tekent de weekstrook (ma–zo) in el. on: { open(key), drop(key, weekday), drag: boolean, canAdd(day), addShort(day) }.
 export function renderWeekStrip(el, strip, on) {
   const chip = (x) => html`<button type="button" class="ws2-chip st-${x.status}" draggable=${on.drag && x.status !== 'done' ? 'true' : 'false'}
       title=${t('ui.plan.openSession')}
@@ -25,7 +25,7 @@ export function renderWeekStrip(el, strip, on) {
         @dragover=${(ev) => over(ev, true)} @dragleave=${(ev) => over(ev, false)}
         @drop=${(ev) => { if (!on.drag) return; ev.preventDefault(); ev.currentTarget.classList.remove('over'); const key = ev.dataTransfer?.getData('text/plain'); if (key) on.drop(key, d.d); }}>
         <div class="ws2-date"><b>${d.date.toLocaleDateString(localeOf(), { weekday: 'short' }).replace('.', '')}</b> ${d.date.toLocaleDateString(localeOf(), { day: 'numeric', month: 'short' }).replace('.', '')}${d.isToday ? html` <span class="ws2-today">${t('plan.today')}</span>` : nothing}</div>
-        ${d.sessions.length ? d.sessions.map(chip) : html`<div class="ws2-rest">${t('plan.rest')}</div>`}
+        ${d.sessions.length ? d.sessions.map(chip) : html`<div class="ws2-rest">${t('plan.rest')}${on.canAdd?.(d) ? html`<button type="button" class="ws2-add" @click=${() => on.addShort(d)}>${t('short.add')}</button>` : nothing}</div>`}
       </div>`)}</div>
     ${strip.unplanned.length ? html`<div class="ws2-extra"><span class="muted small">${t('plan.noDay')}</span>${strip.unplanned.map(chip)}</div>` : nothing}
     ${strip.outdoor.length ? html`<p class="ws2-out small"><span class="muted">${t('plan.outdoorWeek')}</span> ${strip.outdoor.map((x, i) => html`${i ? ' · ' : ''}<button type="button" class="linklike" @click=${() => on.open(x.key)}>${x.done ? '✓ ' : ''}${x.name}</button>`)}</p>` : nothing}`, el);

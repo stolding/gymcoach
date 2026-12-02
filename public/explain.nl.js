@@ -99,7 +99,7 @@ export default [
     <img class="guide-shot" src="/guide/plan.png" alt="Tabblad Plan van Sam Demo">
     <ol>
       <li><b>Kop en knoppen.</b> De week, met pijlen naar vorige weken. + Nieuwe training, Zet de week op Gym Monster (het getal is hoeveel trainingen nog niet of gewijzigd op het toestel staan) en ⋯ met Nieuw voorstel. Met een AI-coach staat er ook AI-coach advies.</li>
-      <li><b>Weekstrook.</b> Maandag tot zondag, per dag de trainingen met hun status: Concept, Op toestel, Gewijzigd of Gedaan. Vandaag is omlijnd. Sleep een training naar een andere dag om hem te verplaatsen.</li>
+      <li><b>Weekstrook.</b> Maandag tot zondag, per dag de trainingen met hun status: Concept, Op toestel, Gewijzigd of Gedaan. Vandaag is omlijnd. Sleep een training naar een andere dag om hem te verplaatsen. Op een vrije dag (vandaag of later) voegt <b>+ Korte training</b> een training van 15 tot 30 minuten toe; de spiergroepen met minder dan 6 sets deze week staan al aan, en spiergroepen die de dag ervoor of erna al zwaar trainen worden afgeraden.</li>
       <li><b>Spiergroepen.</b> Het figuur en de sets per spiergroep deze week, met de richtlijnband van 6 tot 12 sets. Standaard de top 8; “toon alle” geeft de rest. Klik een spiergroep om hem in het figuur te zien.</li>
       <li><b>Trainingen.</b> Een kaart per training met de oefeningen, sets en gewichten. Onderaan Zet op Gym Monster, Bewerken en ⋯ (vervangen, wissen, als sjabloon bewaren). Een activiteit buiten toont je weekdoel en wat er nog resteert.</li>
       <li><b>Beheer.</b> Je sjablonen en de programma’s die al op je Gym Monster staan, ingeklapt.</li>

@@ -45,3 +45,38 @@ test('goalStart', () => {
   assert.equal(goalStart({ strengths: [{ startDate: '2026-11-20' }, { startDate: '2026-11-10' }] }), '2026-11-10');
   assert.equal(goalStart({}), null);
 });
+
+import { addDaysISO, compositionFromForm, daysBetween, modeOf, strengthFromRow } from '../public/app/goal-model.js';
+
+test('modeOf', () => {
+  assert.equal(modeOf({ outcome: { composition: { weightDeltaKg: -2 } } }), 'lose');
+  assert.equal(modeOf({ outcome: { composition: { weightDeltaKg: 0 } } }), 'keep');
+  assert.equal(modeOf({ outcome: { composition: { weightDeltaKg: 1.5 } } }), 'gain');
+  assert.equal(modeOf({ strengths: [{}] }), 'none');
+  assert.equal(modeOf({}), 'lose');
+});
+
+test('compositionFromForm nieuw doel', () => {
+  const today = '2026-12-02';
+  const r = compositionFromForm({ mode: 'lose', target: '80', endDate: addDaysISO(today, 112), muscleOn: false }, { kg: 82, muscle: 34.7 }, today);
+  assert.deepEqual(r.composition, { weightDeltaKg: -2, musclePct: null, weeks: 16 });
+  const k = compositionFromForm({ mode: 'keep', endDate: addDaysISO(today, 70), muscleOn: true, muscleKg: '1' }, { kg: 82, muscle: 34.7 }, today);
+  assert.equal(k.composition.weightDeltaKg, 0); assert.equal(k.composition.musclePct, 2.9);
+  assert.equal(compositionFromForm({ mode: 'none' }, {}, today).composition, null);
+  assert.equal(compositionFromForm({ mode: 'lose', target: '80', endDate: today }, { kg: 82 }, today).error, 'date');
+  assert.equal(compositionFromForm({ mode: 'lose', target: '80', endDate: '2027-03-01' }, { kg: null }, today).error, 'weight');
+});
+
+test('compositionFromForm ongewijzigd geeft het bewaarde doel terug', () => {
+  const saved = { startWeight: 82.4, weightDeltaKg: -2.4, musclePct: null, muscleDeltaKg: 0, weeks: 16, endDate: '2027-03-07' };
+  const r = compositionFromForm({ mode: 'lose', target: '80', endDate: '2027-03-07', muscleOn: false }, { kg: 82, muscle: 34 }, '2026-12-02', saved);
+  assert.deepEqual(r.composition, { weightDeltaKg: -2.4, musclePct: null, weeks: 16 });
+});
+
+test('strengthFromRow', () => {
+  const saved = { pct: 5, months: 6, endDate: '2027-05-17' };
+  assert.deepEqual(strengthFromRow({ muscle: 'Lats', pct: '5', endDate: '2027-05-17', saved }, '2026-12-02'), { muscle: 'Lats', pct: 5, months: 6 });
+  assert.equal(strengthFromRow({ muscle: 'Lats', pct: '5', endDate: addDaysISO('2026-12-02', 183) }, '2026-12-02').months, 6);
+  assert.equal(strengthFromRow({ muscle: '' }, '2026-12-02'), null);
+  assert.equal(daysBetween('2026-12-02', '2026-12-09'), 7);
+});

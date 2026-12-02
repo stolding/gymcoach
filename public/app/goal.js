@@ -4,7 +4,7 @@ import { t, localeOf } from '../i18n.js';
 import { askConfirm } from '../dialogs.js';
 import { $, ACT_GOAL_EASY, ACT_GOAL_IDS, ACT_GOAL_KM, GOAL, api, busy, esc, fmtDate, state, toast } from './core.js';
 import { lineChart } from './charts.js';
-import { activityStand, goalStart, paceTone, recentDays, stepsStand, trackProgress, visibleCols } from './goal-model.js';
+import { activityStand, addDaysISO, compositionFromForm, daysBetween, goalStart, modeOf, paceTone, recentDays, stepsStand, strengthFromRow, todayISO, trackProgress, visibleCols } from './goal-model.js';
 import { actGoalName, actGoalText, fixedActId, goalsForCard, openSession, renderPlan } from './plan.js';
 import { PACE_KEY, intakeTip, renderGoalTile, renderHome } from './overview.js';
 import { runningMax } from './body.js';
@@ -30,32 +30,32 @@ function drawGoalEnergy() {
   drawEnergy(goalEnergy);
 }
 
+// Leest het doelvenster. Ongewijzigde delen gaan precies zo terug als ze bewaard zijn (dan begint dat doel niet opnieuw).
+function readForm() {
+  const f = $('#goalForm');
+  const today = todayISO();
+  const mode = f.querySelector('[name=mode]:checked')?.value || 'lose';
+  const body = compositionFromForm({
+    mode, target: f.target.value, endDate: f.endDate.value, muscleOn: f.muscleOn.checked, muscleKg: f.muscleKg.value,
+  }, goalView?.now || {}, today, goalView?.outcome?.composition || null);
+  const strengths = [...f.querySelectorAll('.goal-str')].map((row) => strengthFromRow({
+    muscle: row.querySelector('[data-muscle]')?.value || '', pct: row.querySelector('[data-pct]')?.value,
+    endDate: row.querySelector('[data-end]')?.value,
+    saved: (goalView?.strengths || []).find((g) => g.muscle === row.querySelector('[data-muscle]')?.value) || null,
+  }, today)).filter(Boolean);
+  return { mode, body, strengths };
+}
 function goalFormBody() {
   const f = $('#goalForm');
-  const num = (el) => {
-    const s = String(el.value || '').trim().replace(',', '.');
-    if (!s) return null;
-    const n = Number(s);
-    return Number.isFinite(n) ? n : NaN;
-  };
-  const weight = num(f.weight), muscle = num(f.muscle), weeks = num(f.weeks);
-  if ([weight, muscle, weeks].some((n) => Number.isNaN(n))) throw new Error(t('goal.badInput'));
-  const composition = (weight != null || muscle != null || weeks != null) ? { weightDeltaKg: weight, musclePct: muscle, weeks } : null;
-  if (composition && (weight == null || weeks == null)) throw new Error(t('goal.badInput'));
-  const strengths = [...f.querySelectorAll('.goal-str')].map((row) => {
-    const muscleKey = row.querySelector('[data-muscle]')?.value || '';
-    if (!muscleKey) return null;
-    const pct = num(row.querySelector('[data-pct]'));
-    const months = num(row.querySelector('[data-months]'));
-    if (Number.isNaN(pct) || Number.isNaN(months) || pct == null || months == null) throw new Error(t('goal.badInput'));
-    return { muscle: muscleKey, pct, months };
-  }).filter(Boolean);
-  const steps = num(f.steps);
-  if (Number.isNaN(steps)) throw new Error(t('goal.badInput'));
-  const stepGoal = steps == null ? 8000 : steps;
+  const { body, strengths } = readForm();
+  if (body.error) throw new Error(t(body.error === 'weight' ? 'goal.needWeight' : body.error === 'muscle' ? 'goal.needMuscle' : body.error === 'date' ? 'gd.err.date' : 'goal.badInput'));
+  if (strengths.some((g) => !(g.pct >= 1) || !(g.months >= 1))) throw new Error(t('gd.err.strength'));
+  const steps = String(f.steps.value || '').trim();
+  const stepGoal = steps ? Number(steps) : 8000;
+  if (!Number.isFinite(stepGoal)) throw new Error(t('goal.badInput'));
   const activityGoals = readActivityGoals(f);
-  if (!composition && !strengths.length) return { stepsOnly: true, stepGoal, activityGoals };
-  return { composition, strengths: strengths.length ? strengths : null, stepGoal, activityGoals };
+  if (!body.composition && !strengths.length) return { stepsOnly: true, stepGoal, activityGoals };
+  return { composition: body.composition, strengths: strengths.length ? strengths : null, stepGoal, activityGoals };
 }
 
 function takeGoal(v) {
@@ -80,7 +80,8 @@ async function saveGoal(accept, clear) {
   renderGoal();
   if (goalView.plan) renderPlan();
   if (state?.overview) renderHome();
-  if (goalView.saved) toast(clear ? t('goal.cleared') : t('goal.saved'));
+  if (goalView.saved) { toast(clear ? t('goal.cleared') : t('goal.saved')); $('#goalDlg')?.close(); }
+  else renderBlocked(goalView.blocked);
   if (goalView.saved && goalView.outcome && goalView.alignPlan) await offerAlignedPlan();
 }
 
@@ -106,11 +107,12 @@ function strengthRow(g, muscles) {
     .concat((muscles || []).map((m) => `<option value="${esc(m.key)}"${m.key === g?.muscle ? ' selected' : ''}>${esc(m.label)}</option>`));
   if (g?.muscle && !(muscles || []).some((m) => m.key === g.muscle)) opts.push(`<option value="${esc(g.muscle)}" selected>${esc(g.label || g.muscle)}</option>`);
   const hint = g?.muscle ? muscleHint(g.muscle, muscles) : '';
+  const end = g?.endDate || addDaysISO(todayISO(), 183);
   return `<div class="goal-str">
       <label><span>${esc(t('goal.form.muscleGroup'))}</span><select data-muscle>${opts.join('')}</select></label>
-      <label><span>${esc(t('goal.form.pct'))}</span><input data-pct type="number" step="1" min="1" max="100" inputmode="decimal" value="${g?.pct ?? ''}"></label>
-      <label><span>${esc(t('goal.form.months'))}</span><input data-months type="number" step="any" min="1" max="60" inputmode="decimal" value="${g?.months ?? ''}"></label>
-      <button type="button" class="btn ghost small" data-x="rm">${esc(t('goal.form.remove'))}</button>
+      <label><span>${esc(t('gd.stronger'))}</span><input data-pct type="number" step="1" min="1" max="100" inputmode="decimal" value="${g?.pct ?? 5}"></label>
+      <label><span>${esc(t('gd.end'))}</span><input data-end type="date" min="${addDaysISO(todayISO(), 31)}" value="${esc(end)}"></label>
+      <button type="button" class="btn ghost small" data-x="rm" aria-label="${esc(t('goal.form.remove'))}">✕</button>
       <p class="muted small now" data-now>${esc(hint)}</p>
     </div>`;
 }
@@ -228,21 +230,29 @@ function muscleHint(key, muscles) {
   return t(m.count === 1 ? 'goal.form.muscleNowOne' : 'goal.form.muscleNow', { n: m.count, kg: goalNum(m.best.e1rm), name: m.best.name });
 }
 
+// Vult het venster met het bewaarde doel (of een voorstel als er nog geen is).
 function fillGoalForm(v) {
   const f = $('#goalForm');
-  if (!f || v.blocked || f.contains(document.activeElement)) return;
+  if (!f) return;
   const comp = v.outcome?.composition;
-  const goals = v.strengths?.length ? v.strengths : [{}];
-  f.weight.value = comp ? comp.weightDeltaKg : '';
-  f.muscle.value = comp?.musclePct ?? '';
-  f.weeks.value = comp ? comp.weeks : '';
+  const today = todayISO();
+  const mode = modeOf(v);
+  f.querySelectorAll('[name=mode]').forEach((r) => { r.checked = r.value === mode; });
+  const nowKg = Number(v.now?.kg) || null;
+  f.target.value = comp ? Math.round((comp.startWeight + comp.weightDeltaKg) * 10) / 10 : (nowKg ? Math.round((nowKg - 2) * 10) / 10 : '');
+  f.endDate.min = addDaysISO(today, 7);
+  f.endDate.value = comp?.endDate && comp.endDate > today ? comp.endDate : addDaysISO(today, 112);
+  f.muscleOn.checked = Number(comp?.muscleDeltaKg) > 0;
+  f.muscleKg.value = Number(comp?.muscleDeltaKg) > 0 ? comp.muscleDeltaKg : 1;
   const box = $('#goalStrengthRows');
-  if (box) box.innerHTML = goals.map((g) => strengthRow(g.muscle ? g : null, v.muscles)).join('');
+  if (box) box.innerHTML = (v.strengths || []).map((g) => strengthRow(g, v.muscles)).join('');
   const align = $('#goalAlign');
-  if (align) align.checked = !!v.alignPlan;
-  if (f.steps) f.steps.value = v.stepGoal ?? '';
+  if (align) align.checked = v.alignPlan != null ? !!v.alignPlan : true;
+  f.steps.value = v.stepGoal ?? '';
   const acts = $('#goalActRows');
-  if (acts) acts.innerHTML = (v.activityGoals?.length ? v.activityGoals : [{}]).map((g) => activityRow(g.id ? g : null)).join('');
+  if (acts) acts.innerHTML = (v.activityGoals?.length ? v.activityGoals : []).map((g) => activityRow(g)).join('');
+  $('#goalStatus').innerHTML = '';
+  syncForm();
 }
 
 function showGoalNow(v) {
@@ -255,6 +265,93 @@ function showGoalNow(v) {
   else el.textContent = t('goal.form.nowSplit', { kg: goalNum(n.kg), kgDate: fmtDate(n.kgDate), muscle: goalNum(n.muscle), muscleDate: fmtDate(n.muscleDate) });
 }
 
+// Velden die van elkaar afhangen bijwerken: keuze bovenaan, verschil, weken, spier in %, stappen nu.
+function syncForm() {
+  const f = $('#goalForm'); if (!f) return;
+  const v = goalView || {};
+  const mode = f.querySelector('[name=mode]:checked')?.value || 'lose';
+  f.querySelectorAll('.gd-modes label').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked));
+  $('#goalBodyFields').classList.toggle('hidden', mode === 'none');
+  $('#goalNoBody').classList.toggle('hidden', mode !== 'none');
+  const nowKg = Number(v.now?.kg) || 0;
+  if (mode === 'keep' && nowKg) f.target.value = nowKg;
+  f.target.disabled = mode === 'keep';
+  const tg = Number(String(f.target.value).replace(',', '.'));
+  const d = nowKg && tg ? Math.round((tg - nowKg) * 10) / 10 : null;
+  $('#goalDelta').textContent = d == null ? 'kg' : d === 0 ? `kg · ${t('gd.same')}` : `kg · ${d > 0 ? '+' : '−'}${goalNum(Math.abs(d))} kg`;
+  const days = daysBetween(todayISO(), f.endDate.value);
+  $('#goalWeeks').textContent = Number.isFinite(days) && days > 0 ? t('gd.weeks', { n: goalNum(days / 7, 0) }) : '';
+  f.querySelectorAll('#goalWeekChips [data-wk]').forEach((b) => b.classList.toggle('on', Number.isFinite(days) && Math.round(days / 7) === Number(b.dataset.wk)));
+  f.muscleKg.disabled = !f.muscleOn.checked;
+  f.muscleKg.setAttribute('aria-label', t('gd.muscleKg'));
+  const mk = Number(String(f.muscleKg.value).replace(',', '.'));
+  $('#goalMusclePct').textContent = f.muscleOn.checked && mk > 0 && v.now?.muscle > 0 ? t('gd.musclePct', { pct: goalNum((mk / v.now.muscle) * 100, 1), kg: goalNum(v.now.muscle) }) : '';
+  $('#goalStepsNow').textContent = v.steps?.avg ? t('gd.stepsNow', { n: goalInt(v.steps.avg) }) : '';
+}
+
+// ---------- wat dit betekent (voorbeeld van de server, niets bewaard) ----------
+let previewTimer = null, previewSeq = 0, lastPreview = null;
+function queuePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(runPreview, 300);
+}
+async function runPreview() {
+  const box = $('#goalPreview'); if (!box) return;
+  const seq = ++previewSeq;
+  const { body, strengths } = readForm();
+  if (body.error) { renderPreview({ error: t(body.error === 'weight' ? 'goal.needWeight' : body.error === 'muscle' ? 'goal.needMuscle' : body.error === 'date' ? 'gd.err.date' : 'goal.badInput') }); return; }
+  try {
+    const r = await api('POST', '/api/goal/preview', { composition: body.composition, strengths });
+    if (seq === previewSeq) renderPreview(r);
+  } catch (e) { if (seq === previewSeq) renderPreview({ error: e.message }); }
+}
+function renderPreview(r) {
+  lastPreview = r;
+  const box = $('#goalPreview');
+  const styleEl = $('#goalStyle');
+  if (r.error) { box.innerHTML = `<p class="warn-text small">${esc(r.error)}</p>`; if (styleEl) styleEl.textContent = ''; return; }
+  const comp = r.outcome?.composition, goals = r.outcome?.strengths || [], b = r.blocked, c = r.calc || {};
+  const fast = !!(b?.composition || b?.strength?.length);
+  const none = !comp && !goals.length;
+  const pill = none ? `<span class="pill">${esc(t('gd.none'))}</span>` : fast ? `<span class="pill attn">${esc(t('gd.tooFast'))}</span>` : `<span class="pill ok">${esc(t('gd.ok'))}</span>`;
+  let sub = none ? t('gd.noneSub') : fast ? '' : t('gd.okSub');
+  if (b?.composition) sub = t(b.composition.limiter === 'muscle' ? 'gd.fastMuscle' : 'gd.fastFat', { date: fmtDate(b.composition.earliest), kg: goalNum(b.composition.fatPerWeek, 2) });
+  else if (b?.strength?.length) sub = t('gd.fastStrength', { name: b.strength[0].name, months: goalNum(b.strength[0].minMonths) });
+  const row = (l, val, s2) => `<div class="gd-row"><div class="muted small">${esc(l)}</div><div class="gd-val">${esc(val)}</div>${s2 ? `<div class="muted small">${esc(s2)}</div>` : ''}</div>`;
+  let rows = '';
+  if (c.ok) {
+    const adj = (c.surplus || 0) - (c.deficit || 0);
+    rows += row(t('gd.kcal'), `${goalInt(c.target)} kcal`, t('gd.kcalSub', { m: goalInt(c.maintenance), adj: adj ? goalSigned(adj) : '±0' }));
+    rows += row(t('gd.protein'), `${goalInt(c.protein)} g`, t('gd.proteinSub', { per: goalNum(c.proteinPerKg) }));
+  } else if (c.missing?.length) rows += `<p class="small">${esc(t('goal.missing', { what: c.missing.map((k) => t('goal.miss.' + k)).join(', ') }))}</p>`;
+  if (comp) {
+    const perWeek = comp.weeks ? comp.weightDeltaKg / comp.weeks : 0;
+    rows += row(t('gd.tempo'), comp.weightDeltaKg ? t('gd.perWeekKg', { kg: `${perWeek > 0 ? '+' : '−'}${goalNum(Math.abs(perWeek), 2)}` }) : t('gd.same'),
+      comp.muscleDeltaKg > 0 ? t('gd.withMuscle', { kg: goalNum(comp.muscleDeltaKg) }) : t('gd.safe', { kg: goalNum((Number(goalView?.now?.kg) || 0) * 0.005, 2) }));
+    rows += row(t('gd.done'), fmtDate(comp.endDate), t('gd.inWeeks', { n: goalNum(Math.max(0, daysBetween(todayISO(), comp.endDate)) / 7, 0) }));
+  }
+  for (const g of goals) rows += row(t('goal.board.strength', { name: g.label || g.name || '' }), `+${goalNum(g.pct, 0)}%`, t('goal.board.until', { date: fmtDate(g.endDate) }));
+  box.innerHTML = `<div class="gd-feas">${pill}${sub ? `<span class="muted small">${esc(sub)}</span>` : ''}</div>${rows}
+    ${fast ? `<button type="button" class="btn small" data-use-earliest>${esc(b?.composition ? t('gd.useDate', { date: fmtDate(b.composition.earliest) }) : t('goal.useEarliest'))}</button>` : ''}`;
+  if (styleEl) styleEl.textContent = r.style?.goal ? `· ${GOAL[r.style.goal] || r.style.goal}` : '';
+}
+// "Gebruik …": zet de vroegst haalbare datums in het venster en reken opnieuw.
+function useEarliest() {
+  const b = lastPreview?.blocked; if (!b) return;
+  const f = $('#goalForm');
+  if (b.composition?.earliest) f.endDate.value = b.composition.earliest;
+  for (const s2 of b.strength || []) {
+    const row = [...f.querySelectorAll('.goal-str')].find((r) => r.querySelector('[data-muscle]')?.value === s2.muscle);
+    if (row) row.querySelector('[data-end]').value = addDaysISO(todayISO(), Math.ceil(Number(s2.minMonths) * 30.44));
+  }
+  syncForm(); queuePreview();
+}
+// Na bewaren met "te snel": de melding in het venster.
+function renderBlocked(b) {
+  if (!b) { $('#goalStatus').innerHTML = ''; return; }
+  $('#goalStatus').innerHTML = `<p class="warn-text small">${esc(t('gd.notSaved'))}</p>`;
+  queuePreview();
+}
 
 // ---------- stand bovenaan ----------
 const TONE_PILL = { ok: 'pill ok', attn: 'pill attn', muted: 'pill' };
@@ -345,17 +442,6 @@ function renderToday(v) {
   box.innerHTML = html;
 }
 
-// Eén regel met wat er nu is ingesteld, op de ingeklapte "Doel stellen".
-function editSummary(v) {
-  const comp = v.outcome?.composition, bits = [];
-  if (comp) bits.push(t('goal.tile.weight', { weight: goalSigned(comp.weightDeltaKg), date: fmtDate(comp.endDate) }));
-  for (const g of v.strengths || []) bits.push(t('goal.tile.strength', { name: g.label || g.name, pct: goalNum(g.pct, 0), date: fmtDate(g.endDate) }));
-  if (v.stepGoal) bits.push(t('goal.edit.steps', { n: goalInt(v.stepGoal) }));
-  for (const g of v.activityGoals || []) bits.push(`${actGoalName(g.id)} ${actGoalText(g)}`);
-  if (v.alignPlan) bits.push(t('goal.edit.aligned'));
-  return bits.join(' · ');
-}
-
 export function renderGoal() {
   const v = goalView;
   if (!v || !$('#goalBoard')) return;
@@ -364,26 +450,7 @@ export function renderGoal() {
   const start = goalStart(v);
   const since = $('#goalSince');
   if (since) since.textContent = start ? t(v.alignPlan ? 'goal.sinceAligned' : 'goal.since', { date: fmtDate(start) }) : t('goal.lead');
-  const sum = $('#goalEditSum'); if (sum) sum.textContent = editSummary(v);
-  const hasGoal = !!(v.outcome?.composition || (v.strengths || []).length);
-  if (!hasGoal && !v.saved) $('#goalEdit').open = true;
-  fillGoalForm(v);
-  showGoalNow(v);
-  const b = v.blocked;
-  let status = '';
-  if (b?.composition?.limiter === 'muscle') status += `<p class="warn-text">${esc(t('goal.blockedMuscle', { weeks: goalNum(b.composition.requestedWeeks, 0), muscle: goalNum(b.composition.maxMuscleKg), ceiling: goalNum(b.composition.ceilingKgMonth, 2), date: fmtDate(b.composition.earliest) }))}</p>`;
-  else if (b?.composition) status += `<p class="warn-text">${esc(t('goal.blockedFat', { fatWeek: goalNum(b.composition.fatPerWeek, 2), date: fmtDate(b.composition.earliest) }))}</p>`;
-  for (const s of (Array.isArray(b?.strength) ? b.strength : (b?.strength ? [b.strength] : []))) {
-    status += `<p class="warn-text">${esc(t('goal.blockedStrength', { name: s.name || '', pct: goalNum(s.pct, 0), months: goalNum(s.requestedMonths, 0), per: s.perMonth, minMonths: goalNum(s.minMonths) }))}</p>`;
-  }
-  if (b?.composition?.reason === 'deadline' || (Array.isArray(b?.strength) ? b.strength.some((s) => s.reason === 'deadline') : b?.strength?.reason === 'deadline')) status += `<p><button type="button" class="btn small" data-accept="1">${esc(t('goal.useEarliest'))}</button></p>`;
-  const comp = v.outcome?.composition, goals = v.strengths || [];
-  if (comp) status += `<p>${esc(t('goal.summary', { weight: goalSigned(comp.weightDeltaKg), date: fmtDate(comp.endDate), muscle: goalNum(comp.muscleDeltaKg), fat: goalNum(comp.fatLossKg), adjust: goalSigned((comp.surplus || 0) - (comp.deficit || 0)) }))}</p>`;
-  for (const g of goals) {
-    if (g.startIndex) status += `<p>${esc(t('goal.summaryStrength', { name: g.label || g.name, from: goalNum(g.startIndex, 0), to: goalNum(g.targetIndex, 0), pct: goalNum(g.pct, 0), months: goalNum(g.months) }))}</p>`;
-    else if (g.startE1rm) status += `<p>${esc(t('goal.summaryStrengthKg', { name: g.name, from: goalNum(g.startE1rm), to: goalNum(g.targetE1rm), pct: goalNum(g.pct, 0), months: goalNum(g.months) }))}</p>`;
-  }
-  $('#goalStatus').innerHTML = status;
+  const comp = v.outcome?.composition;
   const show = !!(comp || (v.strengths || []).length);
   $('#goalCharts').classList.toggle('hidden', !comp);
   $('#goalCharts2').classList.toggle('hidden', !show);
@@ -484,13 +551,12 @@ $('#goalStrengthRows')?.addEventListener('click', (ev) => {
   const box = $('#goalStrengthRows');
   if (box.querySelectorAll('.goal-str').length <= 1) {
     const row = rm.closest('.goal-str');
-    row.querySelector('[data-muscle]').value = '';
-    row.querySelector('[data-pct]').value = '';
-    row.querySelector('[data-months]').value = '';
-    row.querySelector('[data-now]').textContent = '';
+    row.remove();
+    queuePreview();
     return;
   }
   rm.closest('.goal-str').remove();
+  queuePreview();
 });
 $('#goalStrengthRows')?.addEventListener('change', (ev) => {
   const sel = ev.target.closest('[data-muscle]');
@@ -500,6 +566,7 @@ $('#goalStrengthRows')?.addEventListener('change', (ev) => {
 });
 $('#goalStrengthAdd')?.addEventListener('click', () => {
   $('#goalStrengthRows')?.insertAdjacentHTML('beforeend', strengthRow(null, goalView?.muscles || []));
+  $('#goalStrengthRows .goal-str:last-child [data-muscle]')?.focus();
 });
 $('#goalActRows')?.addEventListener('click', (ev) => {
   const use = ev.target.closest('[data-x=use]');
@@ -544,14 +611,24 @@ $('#goalActAdd')?.addEventListener('click', () => {
 $('#goalClear').addEventListener('click', () => busy($('#goalClear'), () => saveGoal(false, true)));
 $('#goalStatus').addEventListener('click', (ev) => { const b = ev.target.closest('[data-accept]'); if (b) busy(b, () => saveGoal(true)); });
 $('#goalTableCard').addEventListener('click', (ev) => { if (!ev.target.closest('[data-goal-more]')) return; goalShowAll = !goalShowAll; renderGoalTable(); });
-// Doel aanpassen: het ingeklapte formulier openen en ernaartoe gaan.
+// Doel aanpassen: het venster openen met het bewaarde doel.
 function openEdit() {
-  const d = $('#goalEdit'); if (!d) return;
-  d.open = true;
-  d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  d.querySelector('input, select')?.focus({ preventScroll: true });
+  const d = $('#goalDlg'); if (!d || !goalView) return;
+  showGoalNow(goalView);
+  fillGoalForm(goalView);
+  if (!d.open) d.showModal();
+  d.querySelector('[name=mode]:checked')?.focus();
+  runPreview();
 }
 $('#goalEditBtn')?.addEventListener('click', openEdit);
 $('#goalBoard')?.addEventListener('click', (ev) => { if (ev.target.closest('[data-goal-edit]')) openEdit(); });
+$('#goalDlg')?.addEventListener('click', (ev) => {
+  if (ev.target === ev.currentTarget || ev.target.closest('[data-gd-close]')) { $('#goalDlg').close(); return; }
+  const wk = ev.target.closest('[data-wk]');
+  if (wk) { $('#goalForm').endDate.value = addDaysISO(todayISO(), Number(wk.dataset.wk) * 7); syncForm(); queuePreview(); return; }
+  if (ev.target.closest('[data-use-earliest]')) useEarliest();
+});
+$('#goalForm').addEventListener('input', (ev) => { if (ev.target.closest('.goal-act')) return; syncForm(); queuePreview(); });
+$('#goalForm').addEventListener('change', (ev) => { if (ev.target.closest('.goal-act')) return; syncForm(); queuePreview(); });
 // Zet goalView vanuit een andere module (een import is alleen-lezen).
 export function setGoalView(v) { goalView = v; }

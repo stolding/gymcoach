@@ -5,6 +5,19 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.57.0 — 2 december 2026
+- Doel aanpassen opent een venster in plaats van het lange formulier onderaan de pagina.
+- Bovenaan kies je Afvallen, Gewicht houden, Aankomen of Alleen kracht. Je vult een streefgewicht in (geen verschil met een minteken meer) en een einddatum, met snelkeuzes voor 8, 16 en 26 weken. Spiermassa erbij in kg, met het percentage ernaast. Krachtdoelen hebben ook een einddatum.
+- Rechts staat direct wat het doel betekent: eten en eiwit per dag, tempo, einddatum en of het haalbaar is. Te snel: één knop zet de vroegst haalbare datum. Daarvoor is er /api/goal/preview, dat niets bewaart.
+- Een deel dat je niet wijzigt, blijft precies zoals het was en begint dus niet opnieuw.
+- Stappen en activiteiten staan in hetzelfde venster, onder Bewegen.
+
+## 2.56.0 — 2 december 2026
+- Onmogelijke wegingen worden herkend: een gewicht dat minstens 3 kg én 4% afwijkt van de metingen in de drie weken ervoor en erna (bijvoorbeeld iemand anders op de weegschaal). Zo'n meting telt niet mee in de grafieken, het doel, de gezondheidsscore en de AI-coach.
+- Een melding op Overzicht, Lichaam en Doel noemt de meting en het gewicht eromheen, met de keuze Verwijderen of Toch meetellen. Bij Alle metingen staat zo'n meting met het label "telt niet mee".
+- Een verwijderde Withings-dag komt bij een volgende sync (ook "Historie opnieuw ophalen") niet terug.
+- De gezondheidsscore wordt opnieuw berekend zonder de afwijkende meting.
+
 ## 2.55.1 — 2 december 2026
 - De themaknop (donker, licht, automatisch) staat weer in de menubalk, naast Sync. In het gebruikersvenster kan het ook nog.
 

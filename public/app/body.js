@@ -5,6 +5,7 @@ import { askConfirm } from '../dialogs.js';
 import { $, actColor, actLabel, actLine, api, busy, esc, fmtDate, state, toast } from './core.js';
 import { goSettings } from './about.js';
 import { drawRecovery } from './review.js';
+import { renderSuspectNotes } from './suspects.js';
 import { bandOf, lineChart } from './charts.js';
 import { bandTone, ffmiLevel, groupMetrics } from './body-model.js';
 import { renderHealthScore } from './overview.js';
@@ -599,7 +600,8 @@ function openAddMeasurement() {
   dlg.onclose = async () => {
     if (dlg.returnValue !== 'ok') return;
     try {
-      state.bodyLog = (await api('POST', '/api/bodyweight', { date: f.date.value, kg: +f.kg.value, fat: f.fat.value ? +f.fat.value : null })).bodyLog;
+      const r = await api('POST', '/api/bodyweight', { date: f.date.value, kg: +f.kg.value, fat: f.fat.value ? +f.fat.value : null });
+      state.bodyLog = r.bodyLog; state.bodySuspects = r.bodySuspects || []; renderSuspectNotes();
       toast(t('app.metingOpgeslagen')); renderBody();
     } catch (e) { toast(e.message, true); }
   };
@@ -619,14 +621,16 @@ export function renderBody() {
   renderHealthScore();
   renderComposition();
   if (bodyRecovery) drawRecovery(bodyRecovery);
-  const log = state.bodyLog;
+  // alle metingen, ook de afwijkende (met een label dat ze niet meetellen)
+  const log = [...(state.bodyLog || []), ...(state.bodySuspects || [])].sort((x, y) => String(x.date).localeCompare(String(y.date)));
   $('#bwCount').textContent = `(${log.length})`;
-  $('#bwList').innerHTML = log.length ? `<div class="tablewrap"><table><thead><tr><th>${t('app.datum')}</th><th class="num">kg</th><th class="num">${t('app.vet3')}</th><th class="num">${t('app.spier')}</th><th>${t('app.bron')}</th><th></th></tr></thead><tbody>${log.slice().reverse().map((b) => `<tr><td>${esc(b.date)}</td><td class="num">${b.kg ?? '—'}</td><td class="num">${b.fat ?? '—'}</td><td class="num">${b.muscle ?? '—'}</td><td class="muted">${b.source === 'withings' ? t('ui.settings.withings') : 'handmatig'}</td><td style="text-align:right"><button class="btn small ghost" data-del="${esc(b.date)}">${t('app.verwijder')}</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">' + t('app.nogGeenMetingen2') + '</div>';
+  $('#bwList').innerHTML = log.length ? `<div class="tablewrap"><table><thead><tr><th>${t('app.datum')}</th><th class="num">kg</th><th class="num">${t('app.vet3')}</th><th class="num">${t('app.spier')}</th><th>${t('app.bron')}</th><th></th></tr></thead><tbody>${log.slice().reverse().map((b) => `<tr${b.suspect ? ' class="sus-row-l"' : ''}><td>${esc(b.date)}${b.suspect ? ` <span class="pill attn">${esc(t('sus.notCounted'))}</span>` : ''}</td><td class="num">${b.kg ?? '—'}</td><td class="num">${b.fat ?? '—'}</td><td class="num">${b.muscle ?? '—'}</td><td class="muted">${b.source === 'withings' ? t('ui.settings.withings') : 'handmatig'}</td><td style="text-align:right"><button class="btn small ghost" data-del="${esc(b.date)}">${t('app.verwijder')}</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">' + t('app.nogGeenMetingen2') + '</div>';
 }
 $('#bwList').addEventListener('click', async (ev) => {
   const d = ev.target.dataset.del;
   if (!d || !await askConfirm(t('app.metingVanVerwijderen', { d }), { danger: true, okText: t('tp.delete') })) return;
-  state.bodyLog = (await api('DELETE', '/api/bodyweight?date=' + encodeURIComponent(d))).bodyLog; renderBody();
+  const r = await api('DELETE', '/api/bodyweight?date=' + encodeURIComponent(d));
+  state.bodyLog = r.bodyLog; state.bodySuspects = r.bodySuspects || []; renderSuspectNotes(); renderBody();
 });
 // Zet bodyCompRange vanuit een andere module (een import is alleen-lezen).
 export function setBodyCompRange(v) { bodyCompRange = v; }

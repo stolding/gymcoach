@@ -35,6 +35,7 @@ import { sanitizeWarmItem } from './public/warmedit.js';
 import * as exinfo from './lib/exinfo.js';
 import * as acttypes from './lib/acttypes.js';
 import * as actgoal from './lib/actgoal.js';
+import { splitBodyLog } from './lib/outliers.js';
 import * as ghUpdate from './lib/update.js';
 import { createReadStream } from 'node:fs';
 import { stat as fsStat } from 'node:fs/promises';
@@ -118,12 +119,20 @@ function readChangelog() {
 const requireAdmin = () => { if (!isAdmin()) throw Object.assign(new Error(tr('srv.alleenVoorBeheerders')), { status: 403 }); };
 
 // Alles wat de engine nodig heeft voor de huidige gebruiker: instellingen, catalogus, historie, trainingen, metingen.
+// Metingen voor de browser: de goede en de afwijkende apart.
+function bodyParts(log, settings) {
+  const { clean, suspects } = splitBodyLog(log, settings?.bodyKeep);
+  return { bodyLog: clean, bodySuspects: suspects };
+}
+
 async function context() {
-  const [settings, sessions, workouts, bodyLog, library, ratings] = await Promise.all([
+  const [settings, sessions, workouts, rawBodyLog, library, ratings] = await Promise.all([
     store.getSettings(), store.getSessions(), store.getWorkouts(), store.getBodyLog(), getLibrary(), store.getRatings(),
   ]);
   const history = engine.attachRatings(engine.buildHistory(sessions, library), ratings);
-  return { settings, sessions, workouts, bodyLog, library, history, ratings };
+  // onmogelijke wegingen tellen nergens mee, tot de gebruiker kiest (Verwijderen of Toch meetellen)
+  const { clean: bodyLog, suspects: bodySuspects } = splitBodyLog(rawBodyLog, settings.bodyKeep);
+  return { settings, sessions, workouts, bodyLog, bodySuspects, library, history, ratings };
 }
 
 // Oefeningen die de AI mag voorstellen: uit de catalogus, zonder vermeden oefeningen.
@@ -508,6 +517,7 @@ const routes = {
         }).filter((w) => w.date);
       })(),
       bodyLog: ctx.bodyLog,
+      bodySuspects: ctx.bodySuspects,
       progress: engine.exerciseProgress(ctx.history).slice(0, 30),
       exerciseRecent: engine.exerciseRecent(ctx.history),
       volFactors: engine.volumeFactors(ctx.history), // geplande sets → echt volume (twee handgrepen = 2×)
@@ -950,6 +960,32 @@ const routes = {
       score: scoreView,
     });
   },
+  // Voorbeeld voor het doelvenster: wat dit doel betekent (haalbaar, kcal, eiwit, einddatum), zonder iets te bewaren.
+  'POST /api/goal/preview': async (req) => {
+    const incoming = await body(req);
+    const ctx = await context();
+    const today = goal.todayISO();
+    const args = {
+      settings: ctx.settings, bodyLog: ctx.bodyLog, history: ctx.history, today,
+      composition: incoming.composition ?? null,
+      strengths: Array.isArray(incoming.strengths) ? incoming.strengths : null,
+    };
+    const asked = goal.applyOutcome({ ...args, accept: false });
+    if (asked.error) {
+      const key = asked.error === 'weight' ? 'goal.needWeight' : asked.error === 'muscle' ? 'goal.needMuscle' : asked.error === 'e1rm' ? 'goal.needE1rm' : asked.error === 'dup' ? 'goal.dupMuscle' : asked.error === 'many' ? 'goal.tooMany' : 'goal.badInput';
+      return { error: tr(key, { name: asked.name || '' }) };
+    }
+    // bij "te snel" rekent het voorbeeld met de vroegst haalbare datum, zoals "Gebruik" zou doen
+    const used = asked.saved ? asked : goal.applyOutcome({ ...args, accept: true });
+    const view = await goalView({ ...ctx, settings: { ...ctx.settings, outcome: used.outcome || null } });
+    return {
+      blocked: asked.blocked || null,
+      outcome: used.outcome || null,
+      calc: view.calc,
+      style: used.outcome ? goal.trainingStyle(used.outcome) : null,
+      now: view.now,
+    };
+  },
   'PUT /api/goal': async (req) => {
     const incoming = await body(req);
     const ctx = await context();
@@ -1216,14 +1252,33 @@ const routes = {
     log.sort((a, b) => a.date.localeCompare(b.date));
     await store.saveBodyLog(log);
     await scores.rebuild();
-    return { bodyLog: log };
+    return bodyParts(log, await store.getSettings());
   },
   'DELETE /api/bodyweight': async (req, url) => {
     const date = url.searchParams.get('date');
-    const log = (await store.getBodyLog()).filter((b) => b.date !== date);
+    const all = await store.getBodyLog();
+    const gone = all.find((b) => b.date === date);
+    const log = all.filter((b) => b.date !== date);
     await store.saveBodyLog(log);
+    // niet meer "toch meetellen"; een verwijderde Withings-dag komt bij een volgende sync niet terug
+    const s = await store.getSettings();
+    s.bodyKeep = (s.bodyKeep || []).filter((d) => d !== date);
+    if (gone?.source === 'withings') s.bodyDrop = [...new Set([...(s.bodyDrop || []), date])].sort().slice(-500);
+    await store.saveSettings(s);
     await scores.rebuild();
-    return { bodyLog: log };
+    return bodyParts(log, s);
+  },
+  // Een afwijkende weging toch meetellen (of die keuze terugdraaien).
+  'POST /api/bodyweight/keep': async (req) => {
+    const { date, keep } = await body(req);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) throw Object.assign(new Error(tr('srv.ongeldigeInvoer')), { status: 400 });
+    const s = await store.getSettings();
+    const set = new Set(s.bodyKeep || []);
+    if (keep === false) set.delete(date); else set.add(date);
+    s.bodyKeep = [...set].sort().slice(-200);
+    await store.saveSettings(s);
+    await scores.rebuild();
+    return bodyParts(await store.getBodyLog(), s);
   },
   'GET /api/withings/status': async () => withings.status(),
   'GET /api/withings/connect': async () => ({ __redirect: withings.authorizeUrl(await store.getSettings()) }),

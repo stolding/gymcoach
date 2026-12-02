@@ -13,6 +13,7 @@ import { fillSettings, pickLang, renderMe, renderWithingsSettings, showAuth } fr
 import { loadAnalysis, renderBigCal } from './review.js';
 import { startUpdateWatch } from './about.js';
 import { loadTemplates } from './templates.js';
+import { renderSuspectNotes } from './suspects.js';
 
 // Start de app: ingelogd? Dan laden, anders het inlogscherm.
 async function boot() {
@@ -43,6 +44,7 @@ export async function load() {
   if ($('#topLang')) langPicker($('#topLang'), { auto: true, value: state.settings?.lang || '', onPick: pickLang });
   setDefaultFigure(figureFor(state.settings || {}));
   renderMe();
+  renderSuspectNotes();
   renderSyncStatus(); renderPlan(); fillSettings(); renderWithingsSettings();
   if ($('#tab-plan')?.classList.contains('active')) loadTemplates();
   if ($('#tab-home').classList.contains('active')) renderHome();

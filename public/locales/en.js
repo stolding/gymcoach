@@ -2266,7 +2266,7 @@ export default {
   "sig.cardioStats": {"one": "{n} of {total} workouts started within 3 hours of walking or cycling.", "other": "{n} of {total} workouts started within 3 hours of walking or cycling."},
   "sig.cardioDone": "Reps achieved on those days: {a}%, on other days {b}%.",
   "rec.title": "Muscle fatigue",
-  "rec.note": "Fatigue halves every 24 hours. Four blocks of 6 hours are one day; half of it is still there.",
+  "rec.note": "Fatigue from a set halves every 24 hours. Four blocks of 6 hours are one day; half of it is still there. A walk of 20 minutes or more counts for calves, quads, glutes and hamstrings, more at a faster pace; that fatigue halves every 12 hours.",
   "rec.legend": "The number is percentage fatigued. The colour starts green (rested) and runs toward orange up to 75%, toward red up to 100%. Above that it stays red and the number keeps going.",
   "rec.empty": "No completed workout with sets yet, so no muscle fatigue yet.",
   "rec.tired": "Still tired",

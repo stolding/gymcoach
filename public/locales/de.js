@@ -2266,7 +2266,7 @@ export default {
   "sig.cardioStats": {"one": "{n} von {total} Trainings begann innerhalb von 3 Stunden nach Gehen oder Radfahren.", "other": "{n} von {total} Trainings begannen innerhalb von 3 Stunden nach Gehen oder Radfahren."},
   "sig.cardioDone": "Geschaffte Wdh. an diesen Tagen: {a} %, an anderen Tagen {b} %.",
   "rec.title": "Muskelermüdung",
-  "rec.note": "Die Ermüdung halbiert sich alle 24 Stunden. Vier Blöcke von 6 Stunden sind ein Tag; danach ist noch die Hälfte da.",
+  "rec.note": "Die Ermüdung durch einen Satz halbiert sich alle 24 Stunden. Vier Blöcke von 6 Stunden sind ein Tag; danach ist noch die Hälfte da. Ein Spaziergang ab 20 Minuten zählt für Waden, Oberschenkel, Gesäß und hintere Oberschenkel, stärker bei höherem Tempo; diese Ermüdung halbiert sich alle 12 Stunden.",
   "rec.legend": "Die Zahl ist Prozent ermüdet. Die Farbe beginnt grün (erholt) und läuft bis 75 % nach Orange, bis 100 % nach Rot. Darüber bleibt rot und die Zahl läuft weiter.",
   "rec.empty": "Noch kein abgeschlossenes Training mit Sätzen, also noch keine Muskelermüdung.",
   "rec.tired": "Noch ermüdet",

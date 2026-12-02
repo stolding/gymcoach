@@ -5,6 +5,10 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.62.0 — 2 december 2026
+- Spiervermoeidheid telt wandelingen mee. Een wandeling uit Apple Health van 20 minuten of langer belast kuiten (1,5 werkset per uur), bovenbenen en billen (0,75) en hamstrings (0,5). Het tempo uit afstand en duur weegt mee: onder 4,5 km/u ×0,5, tot 5,5 ×0,8, tot 6,5 ×1, tot 7,5 ×1,4, daarboven ×1,8; een wandeltocht ×1,3. Die vermoeidheid halveert elke 12 uur (een set 24 uur). Geldt voor het figuur op Overzicht, GymCoach Sync en de week als één plan.
+- Nieuw plan: een training die je deze week al deed blijft ongewijzigd staan, en een zelf toegevoegde korte training blijft op zijn eigen dag. Een korte training van het nieuwe plan met dezelfde sleutel (K1) nam eerder zijn plaats en dag over.
+
 ## 2.61.2 — 2 december 2026
 - Nieuw logo, meer het profiel van de Gym Monster: het scherm staat rechtop tussen de zijlijnen van de halter, met een losse lijn erboven. De zijlijnen en gewichten blijven op de stang gecentreerd, zodat het een halter blijft. `public/logo.svg`, de PNG-iconen en het app-icoon zijn opnieuw gemaakt.
 - iPhone-app 2.0.2: nieuw app-icoon, en hetzelfde logo bij inloggen, in Over GymCoach en in Instellingen.

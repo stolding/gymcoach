@@ -2267,7 +2267,7 @@ export default {
   "sig.cardioStats": {"one": "{n} van {total} trainingen begon binnen 3 uur na wandelen of fietsen.", "other": "{n} van {total} trainingen begonnen binnen 3 uur na wandelen of fietsen."},
   "sig.cardioDone": "Gehaalde herhalingen op die dagen: {a}%, op andere dagen {b}%.",
   "rec.title": "Spiervermoeidheid",
-  "rec.note": "De vermoeidheid halveert elke 24 uur. Vier blokken van 6 uur zijn één dag; daarna is de helft er nog.",
+  "rec.note": "De vermoeidheid van een set halveert elke 24 uur. Vier blokken van 6 uur zijn één dag; daarna is de helft er nog. Een wandeling van 20 minuten of langer telt mee voor kuiten, bovenbenen, billen en hamstrings, zwaarder bij een hoger tempo; die vermoeidheid halveert elke 12 uur.",
   "rec.legend": "Het getal is percentage vermoeid. De kleur begint groen (uitgerust) en loopt tot 75% naar oranje, tot 100% naar rood. Daarboven blijft rood en het getal loopt door.",
   "rec.empty": "Nog geen afgeronde training met sets, dus nog geen spiervermoeidheid.",
   "rec.tired": "Nog vermoeid",

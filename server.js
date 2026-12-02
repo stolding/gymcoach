@@ -127,13 +127,13 @@ function bodyParts(log, settings) {
 }
 
 async function context() {
-  const [settings, sessions, workouts, rawBodyLog, library, ratings] = await Promise.all([
-    store.getSettings(), store.getSessions(), store.getWorkouts(), store.getBodyLog(), getLibrary(), store.getRatings(),
+  const [settings, sessions, workouts, rawBodyLog, library, ratings, activities] = await Promise.all([
+    store.getSettings(), store.getSessions(), store.getWorkouts(), store.getBodyLog(), getLibrary(), store.getRatings(), store.getActivities(),
   ]);
   const history = engine.attachRatings(engine.buildHistory(sessions, library), ratings);
   // onmogelijke wegingen tellen nergens mee, tot de gebruiker kiest (Verwijderen of Toch meetellen)
   const { clean: bodyLog, suspects: bodySuspects } = splitBodyLog(rawBodyLog, settings.bodyKeep);
-  return { settings, sessions, workouts, bodyLog, bodySuspects, library, history, ratings };
+  return { settings, sessions, workouts, bodyLog, bodySuspects, library, history, ratings, activities };
 }
 
 // Oefeningen die de AI mag voorstellen: uit de catalogus, zonder vermeden oefeningen.
@@ -363,7 +363,7 @@ async function settleWeekActivities(plan, history) {
   const after = plan.sessions.map((s) => `${s.key}:${s.weekday ?? ''}:${s.slot ?? ''}`).join('|');
   if (before !== after) {
     refreshMuscles(plan);
-    if (plan.weekBalance) weekbalance.refreshGrid(plan, { history });
+    if (plan.weekBalance) weekbalance.refreshGrid(plan, { history, activities: await store.getActivities() });
     await store.savePlan(plan);
   }
   return plan;
@@ -374,7 +374,7 @@ async function touchPlan(plan) {
   alignPlanDays(plan);
   if (plan.weekBalance) {
     const ctx = await context();
-    weekbalance.refreshGrid(plan, { history: ctx.history });
+    weekbalance.refreshGrid(plan, { history: ctx.history, activities: ctx.activities });
   }
   await store.savePlan(plan);
   return plan;
@@ -441,11 +441,25 @@ async function generatePlan(prefs) {
   const snapshot = JSON.parse(await readFile(path.join(ROOT, 'lib', 'library.snapshot.json'), 'utf8'));
   // alleen oefeningen met accessoires die je gebruikt (Instellingen → Training)
   const plan = engine.buildPlan({ settings: ctx.settings, library: engine.usableLibrary(ctx.library, ctx.settings), history: ctx.history, week, focus, wish, snapshot, dayTypes, weekdays, slots, earlyDeload, shorts });
-  // vastgezette trainingen blijven staan, met progressie op basis van de historie (behalve bij vast gewicht)
+  // vastgezette trainingen blijven staan, met progressie op basis van de historie (behalve bij vast gewicht).
+  // In dezelfde week blijven ook trainingen die al gedaan zijn (ongewijzigd) en zelf toegevoegde korte trainingen,
+  // ook als die uit een oudere versie komen en nog niet vastgezet waren.
+  const sameWeek = !!prev && engine.planLabel(prev) === engine.planLabel(plan);
+  const done = sameWeek ? engine.planStatus(prev, ctx.workouts, ctx.sessions, engine.planLabel(prev)) : {};
+  const keepList = (prev?.sessions || []).filter((x) => x.locked || (sameWeek && (done[x.key] || x.custom)));
+  const reserved = new Set(keepList.map((x) => x.key));
+  const freeKey = () => { let n = 1; while (reserved.has(`K${n}`) || plan.sessions.some((x) => x.key === `K${n}`)) n++; return `K${n}`; };
   const filled = new Set();
-  for (const ls of (prev?.sessions || []).filter((x) => x.locked)) {
-    const kept = engine.progressSession(ls, ctx.history);
+  for (const ls of keepList) {
+    // gedaan of zelf toegevoegd: blijft op zijn eigen dag, en een gedane training blijft zoals hij was
+    const ownDay = !!(done[ls.key] || ls.custom || ls.short);
+    const kept = done[ls.key] ? { ...structuredClone(ls), keptDone: true } : engine.progressSession(ls, ctx.history);
     let i = plan.sessions.findIndex((x) => x.key === ls.key);
+    // een korte training van het nieuwe plan met dezelfde sleutel (K1 …) is een andere training: die krijgt een nieuwe sleutel
+    if (i >= 0 && (ls.short || ls.custom) && plan.sessions[i].short && !plan.sessions[i].custom) {
+      plan.sessions[i].key = freeKey();
+      i = -1;
+    }
     // een vastgezette wandeling vult de cardio-buiten-dag, in plaats van er een tweede van te maken
     if (i < 0 && (ls.outdoor || ls.type === 'buiten' || ls.activity)) {
       i = plan.sessions.findIndex((x, n) => !filled.has(n) && (x.outdoor || x.type === 'buiten') && !x.activity && !x.custom);
@@ -453,8 +467,8 @@ async function generatePlan(prefs) {
     if (i >= 0) {
       filled.add(i);
       if (!(kept.outdoor || kept.type === 'buiten')) {
-        if (weekdayNum(plan.sessions[i].weekday) != null) kept.weekday = plan.sessions[i].weekday;
-        if (slotNum(plan.sessions[i].slot) != null) kept.slot = plan.sessions[i].slot;
+        if (!ownDay && weekdayNum(plan.sessions[i].weekday) != null) kept.weekday = plan.sessions[i].weekday;
+        if (!ownDay && slotNum(plan.sessions[i].slot) != null) kept.slot = plan.sessions[i].slot;
       } else {
         delete kept.weekday;
         delete kept.slot;
@@ -469,7 +483,7 @@ async function generatePlan(prefs) {
   alignPlanDays(plan);
   engine.placeStrengthLift(plan, { settings: ctx.settings, library: ctx.library, history: ctx.history });
   if (ctx.settings.weekBalance === 'off') weekbalance.clearWeekBalance(plan);
-  else weekbalance.applyWeekBalance(plan, { history: ctx.history });
+  else weekbalance.applyWeekBalance(plan, { history: ctx.history, activities: ctx.activities });
   engine.ensureMachineMinimum(plan);
   refreshMuscles(plan);
   await store.savePlan(plan);
@@ -494,7 +508,7 @@ const routes = {
     const [rawPlan, meta] = await Promise.all([store.getPlan(), store.getMeta()]);
     await settleWeekActivities(rawPlan, ctx.history);
     const plan = engine.localizePlan(rawPlan);
-    if (plan?.weekBalance) weekbalance.refreshGrid(plan, { history: ctx.history });
+    if (plan?.weekBalance) weekbalance.refreshGrid(plan, { history: ctx.history, activities: ctx.activities });
     // eerste keer: stappen voor een nieuwe gebruiker (account, voorkeuren, eerste plan)
     const setup = { terms: Number(ctx.settings.termsVersion) >= TERMS_VERSION, termsAt: ctx.settings.termsAt || null, speediance: hasSpeediance() && !meta.speedianceLoginFailed, prefs: !!ctx.settings.prefsConfirmed || ctx.workouts.length > 0, plan: !!plan && !plan.auto };
     setup.needed = !setup.terms || !setup.speediance || !setup.prefs || !setup.plan;
@@ -532,7 +546,7 @@ const routes = {
         workouts: ctx.workouts, history: ctx.history, bodyLog: ctx.bodyLog, plan, settings: ctx.settings, sessions: ctx.sessions,
         prevPlan: engine.localizePlan(store.getArchivedPlan(engine.isoWeek(new Date(Date.now() - 7 * 864e5)))),
       }),
-      muscleRecovery: muscleRec.report(ctx.history, goal.todayISO(), Date.now(), plan?.sessions),
+      muscleRecovery: muscleRec.report(ctx.history, goal.todayISO(), Date.now(), plan?.sessions, ctx.activities),
       week: engine.weekNumber(ctx.sessions),
       signals: await userSignals(ctx),
       healthScore: await scores.present(180),
@@ -703,7 +717,7 @@ const routes = {
     alignPlanDays(plan);
     if (plan.weekBalance || plan.balance) {
       const ctx = await context();
-      weekbalance.refreshGrid(plan, { history: ctx.history });
+      weekbalance.refreshGrid(plan, { history: ctx.history, activities: ctx.activities });
     }
     await store.savePlan(plan);
     return { plan };
@@ -745,7 +759,7 @@ const routes = {
     refreshMuscles(plan);
     if (plan.weekBalance) {
       const ctx = await context();
-      weekbalance.refreshGrid(plan, { history: ctx.history });
+      weekbalance.refreshGrid(plan, { history: ctx.history, activities: ctx.activities });
     }
     await store.savePlan(plan);
     return { plan };

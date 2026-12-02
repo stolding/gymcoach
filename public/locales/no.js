@@ -2266,7 +2266,7 @@ export default {
   "sig.cardioStats": {"one": "{n} av {total} økter startet innen 3 timer etter gange eller sykling.", "other": "{n} av {total} økter startet innen 3 timer etter gange eller sykling."},
   "sig.cardioDone": "Repetisjoner klart de dagene: {a} %, andre dager {b} %.",
   "rec.title": "Muskeltrøtthet",
-  "rec.note": "Trettheten halveres hver 24. time. Fire blokker på 6 timer er én dag; halvparten er igjen.",
+  "rec.note": "Trettheten fra et sett halveres hver 24. time. Fire blokker på 6 timer er én dag; halvparten er igjen. En gåtur på 20 minutter eller mer teller for legger, lår, sete og baksida av låret, mer ved høyere tempo; den trettheten halveres hver 12. time.",
   "rec.legend": "Tallet er prosent trett. Fargen starter grønn (uthvilt) og går mot oransje til 75 %, mot rødt til 100 %. Over det forblir rødt og tallet fortsetter.",
   "rec.empty": "Ingen fullført økt med sett ennå, så ingen muskeltrøtthet ennå.",
   "rec.tired": "Fortsatt sliten",

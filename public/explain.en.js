@@ -60,124 +60,112 @@ export default [
       <li><b>Fetch.</b> GymCoach fetches your workouts from your Speediance account: per exercise the sets, reps, weights, times and (if you wear a heart rate strap) your heart rate.</li>
       <li><b>Plan.</b> A fixed set of rules turns your settings and history into a weekly plan. The AI coach (if set up) may then make suggestions, but only within limits, and you decide.</li>
       <li><b>On the machine.</b> With one click a workout is on your Gym Monster as a programme, with weights, reps and rest already filled in.</li>
-      <li><b>Look back.</b> A report after every workout; plus Training and Review, together with your Withings measurements and your activities from Apple Health.</li>
+      <li><b>Look back.</b> A report after every workout; plus the Progress tab, together with your Withings measurements and your activities from Apple Health.</li>
     </ol>
     <p>Everything runs on your own server. Your data only goes to Speediance, Withings and Apple (which you connect yourself) and, if you use the AI coach, to the AI service the administrator has chosen.</p>`,
   },
   {
     id: 'schermen', title: 'The screens',
-    html: `<p>The screenshots are of a sample user, Sam Demo. The workouts, the scale and Apple Health are made up. An overview of a tab has orange numbers. A close-up of each block follows.</p>
+    html: `<p>The screenshots show an example user, Sam Demo. Workouts, scale and Apple Health are made up. The overview of a tab has orange numbers. After that comes a close-up per block.</p>
+    <p>At the top are six tabs: Overview, Plan, Goal, Body, Progress and Settings. On the right are Sync, the theme button (dark, light or automatic) and your own menu with language and sign out.</p>
     <h4>Overview</h4>
-    <p>This is the start page. A greeting at the top, then the blocks one after another. The pictures show the Dutch app.</p>
-    <img class="guide-shot" src="/guide/overzicht.png" alt="Sam Demo's overview, with a number on every block">
+    <p>The start page: what is on today and how the week is going.</p>
+    <img class="guide-shot" src="/guide/overzicht.png" alt="Overview of Sam Demo, with a number on each block">
     <ol>
-      <li><b>Greeting.</b> The date, your name and a tip, such as a record or how many workouts are still open this week.</li>
-      <li><b>Recovery and score.</b> On the left, whether you are rested (resting heart rate, HRV, reps you completed). On the right, the health score from 0 to 10, higher is better, with the line across the weeks.</li>
-      <li><b>Muscle fatigue.</b> The body figure and a line per muscle group show percentage fatigued. The colour starts green (rested) and runs through orange to red. Above 100% it stays red. The buttons turn a muscle group on or off.</li>
-      <li><b>Next workout.</b> The next workout that is still open, with the estimated time.</li>
-      <li><b>Week goal.</b> The ring counts the sessions in the plan, including a walk. At the weekly goal the circle is full. Each further round is its own ring, a little brighter than the one before.</li>
-      <li><b>Streak.</b> How many weeks in a row you hit the week goal.</li>
-      <li><b>Volume.</b> Kilograms this week, compared with last week.</li>
-      <li><b>Minutes.</b> Training time and kcal this week.</li>
-      <li><b>Body.</b> Latest weight, fat percentage and the direction of the last weeks.</li>
-      <li><b>Health status.</b> A text from the AI coach about the last four weeks. Without an AI coach this stays on “Maak status”.</li>
-      <li><b>Goal.</b> Whether you are on track, with the bar for today's kcal and protein. The button opens the Goal tab.</li>
+      <li><b>Greeting.</b> Date and week, your name and a tip, for example a record or how many workouts are still open this week.</li>
+      <li><b>Today.</b> The next workout with time, exercises and planned kilos, and the button to put it on the Gym Monster. On the right the weekly-goal ring with your streak, your recovery (resting heart rate, HRV, reps achieved) and the most fatigued muscle groups.</li>
+      <li><b>Tiles.</b> Volume and training time this week, your latest weight with its direction, and the health score from 0 to 10.</li>
+      <li><b>This week.</b> The sets you did against what would be done by this point in the week, with workouts and minutes. Red is behind, green is ahead.</li>
+      <li><b>Health status.</b> A text from the AI coach about the last four weeks. Without an AI coach this keeps saying “Create status”.</li>
+      <li><b>Muscle fatigue.</b> The figure is the state now, the lines are the percentage fatigued per day. Green is rested, through orange to red. Click a muscle group to follow it.</li>
+      <li><b>Goal.</b> Whether you are on track, with today’s kcal and protein. The button goes to Goal.</li>
       <li><b>Strength.</b> Estimated 1RM of your heaviest exercises in the last four weeks, with a small line.</li>
       <li><b>Records.</b> New records from the last fourteen days.</li>
-      <li><b>Calendar.</b> Eight weeks. A cell is a training day; the colour is that day's minutes. Point at a week for the week total, click a day for the exercises.</li>
-      <li><b>This week's plan.</b> The body figure shows fatigue: below 20% green, then through orange to red, above 100% red. Next to it, the number of workouts, the working sets and the heaviest muscle groups.</li>
+      <li><b>Calendar.</b> Eight weeks in a row; the colour is the minutes of that day. Click a day for the exercises.</li>
+      <li><b>Plan this week.</b> The figure shows the sets per muscle group in blue: the lighter, the more. Next to it the number of workouts, the working sets and the planned volume.</li>
     </ol>
-    <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Recovery on the left and the health score on the right">
-    <p class="guide-cap muted small">Recovery and score side by side. Green means nothing is in the way. The score names what counted, here fat percentage and BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muscle fatigue with the body figure and lines">
-    <p class="guide-cap muted small">Muscle fatigue. The figure is the state now. The lines are percentage fatigued per day.</p>
-    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Next workout and the week ring">
-    <p class="guide-cap muted small">The next workout on the left, the week-goal ring on the right.</p>
-    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Tiles, health status and goal">
-    <p class="guide-cap muted small">The four tiles, then the health status and the goal summary.</p>
+    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="The Today card">
+    <p class="guide-cap muted small">Today: the next workout on the left; on the right the weekly goal, your recovery and the most fatigued muscles.</p>
+    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Tiles and This week">
+    <p class="guide-cap muted small">The four tiles, and below them whether you are ahead of or behind this week’s plan.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muscle fatigue">
+    <p class="guide-cap muted small">Muscle fatigue. The figure is the state now; the lines are the percentage fatigued per day.</p>
     <img class="guide-shot" src="/guide/overzicht-kracht.png" alt="Strength and records">
     <p class="guide-cap muted small">Strength on the left, records on the right.</p>
-    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Training calendar and this week's plan">
-    <p class="guide-cap muted small">Calendar on the left, this week's plan on the right.</p>
+    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Calendar and this week’s plan">
+    <p class="guide-cap muted small">The eight-week calendar and this week’s plan.</p>
     <h4>Plan</h4>
-    <p>This is the week that goes onto the Gym Monster. You change it on the computer only.</p>
-    <img class="guide-shot" src="/guide/plan.png" alt="Sam Demo's Plan tab">
+    <p>The week that goes onto the Gym Monster. This is where you change it.</p>
+    <img class="guide-shot" src="/guide/plan.png" alt="Plan tab of Sam Demo">
     <ol>
-      <li><b>Header and buttons.</b> The week, the arrows to an older week, and the buttons for a new workout, a new proposal and the AI coach.</li>
-      <li><b>Muscles and time.</b> Front and back. The list beside it is the planned time and the sets per muscle group. Click a muscle group to see it on the figure.</li>
-      <li><b>Workouts.</b> One card per day: name, minutes, exercises, and whether it is already done. Expanding it shows sets and weights. Below that you send it to the machine, edit it, or replace it.</li>
-      <li><b>Templates.</b> Workouts you save yourself, and workouts shared on this server.</li>
-      <li><b>Programmes.</b> What is already on your Gym Monster account. You fetch that list with Show programmes.</li>
+      <li><b>Header and buttons.</b> The week, with arrows to earlier weeks. + New workout, Put the week on the Gym Monster (the number is how many workouts are not yet, or changed, on the machine) and ⋯ with New proposal. With an AI coach there is also AI coach advice.</li>
+      <li><b>Week strip.</b> Monday to Sunday, per day the workouts with their status: Draft, On device, Changed or Done. Today is outlined. Drag a workout to another day to move it.</li>
+      <li><b>Muscle groups.</b> The figure and the sets per muscle group this week, with the guideline band of 6 to 12 sets. The top 8 by default; “show all” gives the rest. Click a muscle group to see it in the figure.</li>
+      <li><b>Workouts.</b> A card per workout with the exercises, sets and weights. At the bottom Put on Gym Monster, Edit and ⋯ (replace, delete, save as template). An outdoor activity shows your weekly goal and what is left.</li>
+      <li><b>Manage.</b> Your templates and the programs already on your Gym Monster, collapsed.</li>
     </ol>
-    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Body figure and the week's muscle list">
-    <p class="guide-cap muted small">The week overview: the figure and the split across muscle groups.</p>
-    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Three workout cards, two of them already done">
-    <p class="guide-cap muted small">The days of the week. A finished session has a solid green border. A bar under the goal shows when you went past it: the extra part is brighter. An outdoor activity that has started but has not met its weekly goal has a dashed orange border. Outdoor cardio has no programme on the machine; that activity comes from Apple Health.</p>
+    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Muscle groups this week">
+    <p class="guide-cap muted small">Muscle groups this week: the figure and the sets per muscle group, with the guideline band.</p>
+    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Workout cards">
+    <p class="guide-cap muted small">The workouts of the week. Done has a green border. Outdoor cardio has no program on the machine; that activity comes from Apple Health.</p>
     <h4>Goal</h4>
-    <p>What you eat against what fits the goal. The scale itself stays under Body.</p>
-    <img class="guide-shot" src="/guide/doel.png" alt="Sam Demo's Goal tab">
+    <p>What you want to achieve and what you eat for it. The scale itself is under Body.</p>
+    <img class="guide-shot" src="/guide/doel.png" alt="Goal tab of Sam Demo">
     <ol>
-      <li><b>Target and today.</b> The calculated kcal and protein, and whether today is already there.</li>
-      <li><b>Set a goal.</b> Body (kilograms and weeks), strength per muscle group, steps per day and activities per week. Saving starts the goal again.</li>
+      <li><b>Header.</b> Since when the goal has been running, and the Adjust goal button.</li>
+      <li><b>Status per goal.</b> A card per goal: weight, muscle mass, strength per muscle group, steps (28-day average) and each activity this week. The bar runs to the end goal; the label says On track, Watch out or Reached.</li>
+      <li><b>Eating today.</b> How many kcal you have left today, and the protein. “How is this calculated?” shows the sum: resting expenditure, maintenance and the deficit or surplus for your goal.</li>
       <li><b>Weight.</b> Your measurements and the straight line to the target weight.</li>
-      <li><b>Intake.</b> What you ate, against that day's target kcal. Past days use the real activity from Apple Health. Today keeps the 7-day average, raised when a workout is planned.</li>
-      <li><b>Strength.</b> The index of the chosen muscle group, here the back, against the strength-goal line.</li>
-      <li><b>Days.</b> A table per day: workout, steps, intake and whether it stayed inside the goal.</li>
+      <li><b>Intake.</b> What you ate against that day’s target kcal. Past days use the real activity from Apple Health; today the 7-day average, higher when a workout is planned.</li>
+      <li><b>Calories and weight.</b> Active energy per week next to your weight, over the last 12 weeks.</li>
+      <li><b>Strength.</b> The strength index of the chosen muscle group, here the back, against the line of the strength goal.</li>
+      <li><b>Per day.</b> The last 7 days, newest first. Columns without data are left out; All days shows the rest.</li>
     </ol>
-    <img class="guide-shot" src="/guide/doel-formulier.png" alt="The form for setting a goal">
-    <p class="guide-cap muted small">The form. Steps and activities sit below it; you see those on the full page above.</p>
+    <img class="guide-shot" src="/guide/doel-formulier.png" alt="The Adjust goal window">
+    <p class="guide-cap muted small">Adjust goal opens this window. At the top choose Lose weight, Keep weight, Gain weight or Strength only. Enter a target weight and an end date (or choose 8, 16 or 26 weeks), and optionally muscle mass to add in kg. Below that the strength goals per muscle group, and Move: steps and activities per week. On the right you see straight away what it means: food and protein per day, pace, end date and whether it is achievable. Too fast? One button sets the earliest achievable date. What you do not change does not start over.</p>
     <h4>Body</h4>
-    <p>The scale and body composition. No training chart.</p>
-    <img class="guide-shot" src="/guide/lichaam.png" alt="Sam Demo's Body tab">
+    <p>The scale, your composition and your recovery.</p>
+    <img class="guide-shot" src="/guide/lichaam.png" alt="Body tab of Sam Demo">
     <ol>
-      <li><b>Title.</b> Body weight.</li>
-      <li><b>Scale.</b> Whether Withings is connected, and a button to add a measurement yourself.</li>
-      <li><b>Health score.</b> The same score as on Overview, here with the categories body, heart, fitness and other.</li>
-      <li><b>Composition.</b> Tiles for weight, fat, muscle mass and the scale's other values, with a chart. Green or red follows whether the score gets better or worse, not whether the number went up. Drag a rectangle across the chart to zoom into that period; double-click or the date button shows the chosen period again.</li>
-      <li><b>Measurements.</b> The list, collapsed. Opening it shows every weigh-in.</li>
+      <li><b>Withings.</b> Whether the scale is connected and when the last measurement was, with Fetch now or Connect Withings, and Add measurement.</li>
+      <li><b>Health score.</b> The same score as on Overview, on a fixed scale from 0 to 10, with its four parts beside it. “Per measurement” shows what each value contributes.</li>
+      <li><b>Measurements.</b> In three groups: composition (weight, fat % and muscle mass large, with their trend), heart and vessels, and fitness and other. The label Good, Watch out or Attention follows the reference values for your age and sex. Click a measurement for the chart.</li>
+      <li><b>Chart.</b> The trend of the chosen measurement, with the reference values as background. Drag across the chart to zoom in; double-click or the date button shows the chosen period again.</li>
+      <li><b>Recovery.</b> Your training minutes per week against your resting heart rate, over the last 8 weeks, with the recovery score.</li>
+      <li><b>All measurements.</b> Every weighing day, collapsed.</li>
     </ol>
-    <h4>Training</h4>
-    <p>What you did on the Gym Monster. Click a row for the exercises, sets and weights.</p>
-    <img class="guide-shot" src="/guide/training.png" alt="Sam Demo's Training tab">
+    <p>If a weighing differs a lot from the days around it, for example because someone else stood on the scale, the notice <b>Unusual weighing</b> appears on Overview, Body and Goal. Until you choose, that measurement does not count anywhere. <b>Delete</b> removes it, also for a later Withings sync; <b>Count it anyway</b> keeps it.</p>
+    <h4>Progress</h4>
+    <p>Everything about a period you choose at the top right. Print and PDF include all sections.</p>
+    <img class="guide-shot" src="/guide/voortgang.png" alt="Progress tab of Sam Demo, with Summary open">
     <ol>
-      <li><b>Title.</b> Training.</li>
-      <li><b>Charts.</b> Three side by side: workouts per week, volume per week and minutes per week.</li>
-      <li><b>Workouts.</b> The table. A row opens that workout's report.</li>
-      <li><b>Per exercise.</b> Pick an exercise. The chart is the estimated 1RM over time.</li>
+      <li><b>Period and print.</b> The period applies to the whole tab. Next to it Print, Year (a PDF of 52 weeks) and PDF.</li>
+      <li><b>Sections.</b> Summary, Workouts, Strength, Muscle groups and Activity. Your choice is remembered.</li>
+      <li><b>Numbers.</b> Tiles over the period: workouts, per week, time, kcal, week streak, favourite day, volume, sets, reps per set, heaviest set, records and muscle groups.</li>
+      <li><b>Per week.</b> Workouts, volume and minutes per week.</li>
+      <li><b>Over the years.</b> All years with data, independent of the period. A bar is a month. You choose the bars (minutes, workouts or volume) and the line (weight, muscle mass or fat %).</li>
     </ol>
-    <h4>Review</h4>
-    <p>Everything for a period you pick at the top right. Print and PDF use that same period. The page is long; the numbers run from top to bottom.</p>
-    <img class="guide-shot" src="/guide/terugkijken.png" alt="Sam Demo's Review tab">
-    <ol>
-      <li><b>Header.</b> The period, plus Print and PDF.</li>
-      <li><b>Across the years.</b> Every year with data, apart from the chosen period. A bar is a month, with no day. You choose the bars (training minutes, number of workouts or volume) and the line (weight, muscle mass or fat %). Darker when the month was lower than your highest month. Volume is the Gym Monster only.</li>
-      <li><b>Numbers.</b> Tiles for the period: workouts, per week, time, kcal, streak, favourite day, volume, sets, reps per set, heaviest weight, records and muscle groups.</li>
-      <li><b>Cardio.</b> Apple Health activities in this period.</li>
-      <li><b>Balance and mass.</b> The volume split on the left, muscle mass against training volume on the right.</li>
-      <li><b>Strength.</b> The index per muscle group. 100 is the start of the period. A dot turns a muscle group on or off.</li>
-      <li><b>Kilometres and steps.</b> Kilometres per week and steps per day.</li>
-      <li><b>Per muscle group.</b> Volume, sets and the best estimated 1RM.</li>
-      <li><b>Sets per week.</b> A bar per muscle group. Green is inside the beginner guideline, about 6 to 12 working sets.</li>
-      <li><b>Detail.</b> The same muscle groups in a table, per week.</li>
-      <li><b>Per exercise.</b> Volume and the heaviest weight per exercise. Progress is the change in estimated 1RM between the last two weeks you did the exercise. Each week uses the median of the workouts.</li>
-      <li><b>Patterns.</b> Which movement patterns (push, pull, squat) you did.</li>
-      <li><b>Calendar.</b> The same eight weeks as on Overview, for the chosen period.</li>
-      <li><b>When.</b> On which days and hours you train. The tick includes walking and cycling.</li>
-      <li><b>Recovery and energy.</b> Whether the load matches your recovery, and burned energy next to weight.</li>
-    </ol>
+    <img class="guide-shot" src="/guide/voortgang-trainingen.png" alt="Workouts section">
+    <p class="guide-cap muted small">Workouts: the searchable log; a row opens the report of that workout. Next to it the calendar with your whole history, per month or per year.</p>
+    <img class="guide-shot" src="/guide/voortgang-kracht.png" alt="Strength section">
+    <p class="guide-cap muted small">Strength: the index per muscle group (100 is the start of the period), Exercise over time, and the table per exercise. Click an exercise in the table and the chart above shows it. At the bottom the records.</p>
+    <img class="guide-shot" src="/guide/voortgang-spiergroepen.png" alt="Muscle groups section">
+    <p class="guide-cap muted small">Muscle groups: sets per muscle group per week (green is within the guideline of about 6 to 12 working sets), the balance of push against pull and upper against lower, muscle mass against volume, and the tables per muscle group.</p>
+    <img class="guide-shot" src="/guide/voortgang-activiteit.png" alt="Activity section">
+    <p class="guide-cap muted small">Activity: cardio and activities from Apple Health, kilometres per week, steps per day and when you train.</p>
     <h4>Settings</h4>
-    <p>The menu on the left, the open section on the right. Sam Demo is not an administrator, so AI coach and Users are missing. You only see those two as an administrator.</p>
-    <img class="guide-shot" src="/guide/instellingen.png" alt="Settings, with the Speediance account open">
+    <p>The menu on the left, the open section on the right, here Profile. Sam Demo is not an administrator, so AI coach and Users are missing. You only see those two as an administrator.</p>
+    <img class="guide-shot" src="/guide/instellingen.png" alt="Settings, with Profile open">
     <ul>
-      <li><b>Speediance account.</b> Email, password, region and Gym Monster. Save and test fetches the catalogue. Detect my machine picks the model.</li>
+      <li><b>Speediance account.</b> Email, password, region and Gym Monster. Save and test fetches the catalogue. Detect my device picks the model.</li>
       <li><b>Training.</b> Goal, days, minutes, experience, deload, warm-up, cool-down and whether the week is one plan.</li>
-      <li><b>Body and goals.</b> Sex, year of birth, date of birth, maximum heart rate, figure and height. Those drive the charts and the score.</li>
-      <li><b>Apple Health.</b> This is where you create the connection key. How that works is under New: connecting.</li>
+      <li><b>Profile.</b> Sex, date of birth, maximum heart rate, figure and height. These drive the reference values, the heart-rate zones and the score.</li>
+      <li><b>Apple Health.</b> This is where you create the link key. How that works is under New: connecting.</li>
       <li><b>Withings.</b> The Connect Withings button. Only the administrator fills in the Client ID.</li>
       <li><b>Email.</b> Your address, and whether you want a PDF after a workout. The administrator sets up the mail server.</li>
-      <li><b>Sync and catalogue.</b> When the last sync was, and how many exercises there are for your machine.</li>
+      <li><b>Sync and catalogue.</b> When the last sync was, and how many exercises there are for your device.</li>
       <li><b>Guide.</b> This text.</li>
-      <li><b>Terms.</b> The text you accept on the first start.</li>
+      <li><b>Terms.</b> The text you accept at first start.</li>
       <li><b>About GymCoach.</b> Version and licence.</li>
     </ul>`,
   },
@@ -213,7 +201,7 @@ export default [
       <li><b>Volume.</b> Women often tolerate a bit more volume per workout without recovering more slowly. <i>GymCoach:</i> focus exercises up to 5 sets instead of 4, and basic exercises an extra set when time allows (not in a deload week).</li>
       <li><b>Maximum heart rate.</b> For women there is a separate formula that fits better: Gulati, 206 − 0.88 × age. For men and in general: Tanaka, 208 − 0.7 × age. If you know your real maximum from a test, enter it; it always takes precedence.</li>
       <li><b>Your own recovery counts most.</b> Differences between people are larger than between men and women. That is why GymCoach also looks at your own sets: if your reps drop by 20% or more on average in later sets, rest becomes 25% longer; if you hit all your reps in every set three times in a row, slightly shorter (−10%). Rest stays between 30 s (isolation 20 s) and 180 s.</li>
-      <li><b>Age.</b> Determines the estimated maximum heart rate, the reference ranges for body fat, the VO2max ranges and pulse wave velocity. The date of birth sets the age in the health status on the measurement day; without a date, the year of birth is used. The AI coach receives your age and sex and knows that strength training becomes extra important for bones and muscle mass from about age 50.</li>
+      <li><b>Age.</b> Determines the estimated maximum heart rate, the reference ranges for body fat, the VO2max ranges and pulse wave velocity. Your age comes from your date of birth (Settings → Profile), in the health status on each measurement day. A year of birth entered earlier still applies as long as there is no date. The AI coach receives your age and sex and knows that strength training becomes extra important for bones and muscle mass from about age 50.</li>
       <li><b>Body figure.</b> The muscle maps show a male, female or neutral figure. Only the shape differs.</li>
     </ul>
     <p class="muted small">With <i>non-binary</i>, <i>other</i> or <i>prefer not to say</i> you choose yourself which table GymCoach uses (or none: then the general values) and which figure you see. What you choose only affects these calculations.</p>`,
@@ -228,10 +216,10 @@ export default [
       <dt>Balance</dt><dd>Working sets push versus pull, and upper body versus lower body. Around 1 : 1 is balanced.</dd>
       <dt>Records</dt><dd>A record is a workout in which an exercise reached a higher estimated 1RM than ever before.</dd>
       <dt>Comparison in the report</dt><dd>With the average of the last 4 times you did the same workout on the Gym Monster (the week number in the name does not count), or otherwise your last 4 workouts. A walk on the same day does not count.</dd>
-      <dt>Year in review</dt><dd>On Review, Year opens a PDF of the last 52 weeks: bars for the health score, weight, exercises and minutes per week, and workouts stacked by type. The score holds until the next reading, so you can see the change over the year. The Gym Monster and your other sports. Plus your health score and the main figures. One page, ready to print.</dd>
+      <dt>Year in review</dt><dd>On Progress, Year opens a PDF of the last 52 weeks: bars for the health score, weight, exercises and minutes per week, and workouts stacked by type. The score holds until the next reading, so you can see the change over the year. The Gym Monster and your other sports. Plus your health score and the main figures. One page, ready to print.</dd>
       <dt>Time under tension and rest</dt><dd>From the times the Gym Monster stores per rep and per pause.</dd>
       <dt>Heart rate</dt><dd>Per set from the Gym Monster (with a heart rate strap); the course over the whole workout, including rest, comes from Apple Health (Apple Watch). Zones: 50–60% of your maximum recovery, 60–70% base, 70–80% aerobic, 80–90% threshold, 90%+ maximum.</dd>
-      <dt>Recovery</dt><dd>The recovery score uses your resting heart rate from Apple Health (Apple Watch): the average of the last 7 days against the 4 weeks before. With fewer than 10 of those days, it uses the Withings scale. On Review and on Body, resting heart rate comes from Apple Health as soon as there are days, otherwise from the scale. 3 beats higher: take care; 5 or more: probably not recovered, or you are getting ill.</dd>
+      <dt>Recovery</dt><dd>The recovery score uses your resting heart rate from Apple Health (Apple Watch): the average of the last 7 days against the 4 weeks before. With fewer than 10 of those days, it uses the Withings scale. On Body, resting heart rate comes from Apple Health as soon as there are days, otherwise from the scale. 3 beats higher: take care; 5 or more: probably not recovered, or you are getting ill.</dd>
       <dt>Body</dt><dd>BMI according to the WHO. Body fat against the tables of Gallagher et al. (2000), by age and sex. FFMI (fat-free mass ÷ height²), with ranges by sex. Pulse wave velocity with ranges by age; a higher value means stiffer vessels. Weight, fat, muscle mass, FFMI, pulse wave velocity and ECW/TBW come from the Withings scale. ECW/TBW is the water outside the cells divided by all body water; below 0.40 is usual, and above that you watch the trend. Resting heart rate, HRV and VO2max on the same page come from the Apple Watch.</dd>
       <dt>Energy and steps</dt><dd>Active energy from Apple Health (what you burn on top of your resting metabolism); without Apple Health the calories of your workouts. Step goal 8,000 per day by default. For walking, swimming and other activities you set a weekly goal on Goal. In the week plan that activity belongs to the whole week, not to one day and time. The suggestion beside it comes from your last four weeks in Apple Health, or from a fixed guideline when that measurement is not there yet.</dd>
       <dt>Health score</dt><dd>A number from 1.0 to 10.0 for your sex and age, on Overview and on Body. Four categories count: body composition, heart and vessels, fitness and recovery, and other. Each reading in a category has equal weight. Weight, fat, muscle mass, FFMI, visceral fat, bone percentage, pulse wave velocity, vascular age, metabolic age, nerve health and the ratio of extracellular to total body water come from the Withings scale, as the average of the last two weigh-ins. Resting heart rate and HRV are seven days from Apple Health; VO2max is the latest Apple Watch estimate. A higher score is always better. For the reading itself, green is the healthier direction: a BMI moving toward 22 is green, a BMI moving further from 22 is red. The score number takes the same colour. This summarises your own numbers. It is not a diagnosis.</dd>

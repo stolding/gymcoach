@@ -5,6 +5,11 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.57.1 — 2 december 2026
+- Handleiding, De schermen: herschreven voor de zes tabbladen (Overzicht, Plan, Doel, Lichaam, Voortgang, Instellingen), in vier talen, met nieuwe schermafbeeldingen (oranje nummers per blok en close-ups). Ook In het kort, Man, vrouw en leeftijd (leeftijd uit de geboortedatum) en Hoe GymCoach meet verwijzen niet meer naar Training en Terugkijken.
+- De schermafbeeldingen training.png, terugkijken.png en overzicht-herstel.png zijn vervallen.
+- Grafiek Inname en de streeflijn: de gekleurde achtergrond loopt niet meer buiten de grafiek.
+
 ## 2.57.0 — 2 december 2026
 - Doel aanpassen opent een venster in plaats van het lange formulier onderaan de pagina.
 - Bovenaan kies je Afvallen, Gewicht houden, Aankomen of Alleen kracht. Je vult een streefgewicht in (geen verschil met een minteken meer) en een einddatum, met snelkeuzes voor 8, 16 en 26 weken. Spiermassa erbij in kg, met het percentage ernaast. Krachtdoelen hebben ook een einddatum.

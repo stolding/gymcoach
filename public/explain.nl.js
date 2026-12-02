@@ -60,118 +60,106 @@ export default [
       <li><b>Ophalen.</b> GymCoach haalt je trainingen op van je Speediance-account: per oefening de sets, herhalingen, gewichten, tijden en (als je een hartslagband draagt) je hartslag.</li>
       <li><b>Plannen.</b> Uit je instellingen en je historie maakt een vaste set regels een weekplan. De AI-coach (als die is ingesteld) mag daarna voorstellen doen, maar alleen binnen grenzen en jij beslist.</li>
       <li><b>Op het toestel.</b> Met één klik staat een training als programma op je Gym Monster, met gewichten, herhalingen en rust al ingevuld.</li>
-      <li><b>Terugkijken.</b> Na elke training een rapport; daarnaast Training en Terugkijken, samen met je metingen van Withings en je activiteiten uit Apple Health.</li>
+      <li><b>Terugkijken.</b> Na elke training een rapport; daarnaast het tabblad Voortgang, samen met je metingen van Withings en je activiteiten uit Apple Health.</li>
     </ol>
     <p>Alles draait op je eigen server. Je gegevens gaan alleen naar Speediance, Withings en Apple (die je zelf koppelt) en, als je de AI-coach gebruikt, naar de AI-dienst die de beheerder heeft gekozen.</p>`,
   },
   {
     id: 'schermen', title: 'De schermen',
     html: `<p>De schermafbeeldingen zijn van een voorbeeldgebruiker, Sam Demo. Trainingen, weegschaal en Apple Health zijn verzonnen. Op het overzicht van een tab staan oranje nummers. Daarna volgt per blok een close-up.</p>
+    <p>Bovenaan staan zes tabbladen: Overzicht, Plan, Doel, Lichaam, Voortgang en Instellingen. Rechts staan Sync, de knop voor het thema (donker, licht of automatisch) en je eigen menu met taal en uitloggen.</p>
     <h4>Overzicht</h4>
-    <p>Dit is de startpagina. Bovenaan een begroeting, daarna de blokken onder elkaar.</p>
+    <p>De startpagina: wat er vandaag speelt en hoe de week loopt.</p>
     <img class="guide-shot" src="/guide/overzicht.png" alt="Overzicht van Sam Demo, met een nummer op elk blok">
     <ol>
-      <li><b>Begroeting.</b> Datum, je naam en een tip, bijvoorbeeld een record of hoeveel trainingen deze week nog openstaan.</li>
-      <li><b>Herstel en score.</b> Links of je uitgerust bent (rusthartslag, HRV, gehaalde herhalingen). Rechts de gezondheidsscore van 0 tot 10, hoger is beter, met de lijn over de weken.</li>
-      <li><b>Spiervermoeidheid.</b> Het lichaamsschema en de lijnen per spiergroep tonen percentage vermoeid. De kleur begint groen (uitgerust) en loopt via oranje naar rood. Boven 100% blijft rood. De knoppen zetten een spiergroep aan of uit.</li>
-      <li><b>Volgende training.</b> De eerstvolgende training die nog openstaat, met de geschatte tijd.</li>
-      <li><b>Weekdoel.</b> De ring telt de trainingen uit het plan, ook een wandeling. Bij het weekdoel is de cirkel vol. Elke volgende ronde is een eigen ring, iets helderder dan de vorige.</li>
-      <li><b>Reeks.</b> Hoeveel weken achter elkaar je het weekdoel haalde.</li>
-      <li><b>Volume.</b> Kilo deze week, vergeleken met vorige week.</li>
-      <li><b>Minuten.</b> Trainingstijd en kcal deze week.</li>
-      <li><b>Lichaam.</b> Laatste gewicht, vetpercentage en de richting van de laatste weken.</li>
+      <li><b>Begroeting.</b> Datum en week, je naam en een tip, bijvoorbeeld een record of hoeveel trainingen deze week nog openstaan.</li>
+      <li><b>Vandaag.</b> De volgende training met tijd, oefeningen en geplande kilo’s, en de knop om hem op de Gym Monster te zetten. Rechts de ring van het weekdoel met je reeks, je herstel (rusthartslag, HRV, gehaalde herhalingen) en de spiergroepen die het meest vermoeid zijn.</li>
+      <li><b>Tegels.</b> Volume en trainingstijd deze week, je laatste gewicht met de richting, en de gezondheidsscore van 0 tot 10.</li>
+      <li><b>Deze week.</b> De sets die je deed tegenover wat er op dit moment van de week gedaan zou zijn, met trainingen en minuten. Rood is achter op schema, groen is voor.</li>
       <li><b>Gezondheidsstatus.</b> Een tekst van de AI-coach over de laatste vier weken. Zonder AI-coach blijft hier “Maak status” staan.</li>
-      <li><b>Doel.</b> Of je op schema ligt, met de streep voor kcal en eiwit van vandaag. De knop gaat naar het tabblad Doel.</li>
+      <li><b>Spiervermoeidheid.</b> Het figuur is de stand nu, de lijnen zijn het percentage vermoeid per dag. Groen is uitgerust, via oranje naar rood. Klik een spiergroep om hem te volgen.</li>
+      <li><b>Doel.</b> Of je op schema ligt, met de kcal en het eiwit van vandaag. De knop gaat naar Doel.</li>
       <li><b>Kracht.</b> Geschat 1RM van je zwaarste oefeningen in de laatste vier weken, met een kleine lijn.</li>
       <li><b>Records.</b> Nieuwe records van de laatste veertien dagen.</li>
-      <li><b>Kalender.</b> Acht weken. Een vak is een trainingsdag; de kleur is de minuten van die dag. Wijs een week aan voor het weektotaal, klik een dag voor de oefeningen.</li>
-      <li><b>Plan deze week.</b> Het lichaamsschema toont de vermoeidheid: onder 20% groen, daarna via oranje naar rood, boven 100% rood. Daarnaast het aantal trainingen, de werksets en de zwaarste spiergroepen.</li>
+      <li><b>Kalender.</b> Acht weken op een rij; de kleur is de minuten van die dag. Klik een dag voor de oefeningen.</li>
+      <li><b>Plan deze week.</b> Het figuur toont de sets per spiergroep in blauw: hoe lichter, hoe meer. Daarnaast het aantal trainingen, de werksets en het geplande volume.</li>
     </ol>
-    <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Herstel links en de gezondheidsscore rechts">
-    <p class="guide-cap muted small">Herstel en score naast elkaar. Groen betekent dat er niets tegenzit. De score noemt wat meewoog, hier vetpercentage en BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Spiervermoeidheid met lichaamsschema en lijnen">
-    <p class="guide-cap muted small">Spiervermoeidheid. Het figuur is de stand nu. De lijnen zijn percentage vermoeid per dag.</p>
-    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Volgende training en de weekring">
-    <p class="guide-cap muted small">Links de volgende training, rechts de ring van het weekdoel.</p>
-    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Tegels, gezondheidsstatus en doel">
-    <p class="guide-cap muted small">De vier tegels, daaronder de gezondheidsstatus en de samenvatting van het doel.</p>
+    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="De kaart Vandaag">
+    <p class="guide-cap muted small">Vandaag: links de volgende training, rechts het weekdoel, je herstel en de meest vermoeide spieren.</p>
+    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Tegels en Deze week">
+    <p class="guide-cap muted small">De vier tegels, en daaronder of je voor of achter ligt op het plan van deze week.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Spiervermoeidheid">
+    <p class="guide-cap muted small">Spiervermoeidheid. Het figuur is de stand nu; de lijnen zijn het percentage vermoeid per dag.</p>
     <img class="guide-shot" src="/guide/overzicht-kracht.png" alt="Kracht en records">
     <p class="guide-cap muted small">Kracht links, records rechts.</p>
-    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Trainingskalender en het plan van deze week">
-    <p class="guide-cap muted small">Kalender links, het plan van deze week rechts.</p>
+    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Kalender en het plan van deze week">
+    <p class="guide-cap muted small">De kalender van acht weken en het plan van deze week.</p>
     <h4>Plan</h4>
-    <p>Hier staat de week die op de Gym Monster komt. Je wijzigt hem alleen op de computer.</p>
+    <p>De week die op de Gym Monster komt. Wijzigen doe je hier.</p>
     <img class="guide-shot" src="/guide/plan.png" alt="Tabblad Plan van Sam Demo">
     <ol>
-      <li><b>Kop en knoppen.</b> De week, de pijlen naar een oudere week, en de knoppen voor een nieuwe training, een nieuw voorstel en de AI-coach.</li>
-      <li><b>Spieren en tijd.</b> Voor- en achterkant. De lijst ernaast is de geplande tijd en de sets per spiergroep. Klik een spiergroep om hem in het figuur te zien.</li>
-      <li><b>Trainingen.</b> Een kaart per dag: naam, minuten, oefeningen, en of hij al gedaan is. Opklappen toont sets en gewichten. Daaronder zet je hem op het toestel, bewerk je hem, of vervang je hem.</li>
-      <li><b>Sjablonen.</b> Eigen trainingen die je bewaart, en trainingen die op deze server gedeeld zijn.</li>
-      <li><b>Programma’s.</b> Wat er al op je Gym Monster-account staat. Die lijst haal je op met Toon programma’s.</li>
+      <li><b>Kop en knoppen.</b> De week, met pijlen naar vorige weken. + Nieuwe training, Zet de week op Gym Monster (het getal is hoeveel trainingen nog niet of gewijzigd op het toestel staan) en ⋯ met Nieuw voorstel. Met een AI-coach staat er ook AI-coach advies.</li>
+      <li><b>Weekstrook.</b> Maandag tot zondag, per dag de trainingen met hun status: Concept, Op toestel, Gewijzigd of Gedaan. Vandaag is omlijnd. Sleep een training naar een andere dag om hem te verplaatsen.</li>
+      <li><b>Spiergroepen.</b> Het figuur en de sets per spiergroep deze week, met de richtlijnband van 6 tot 12 sets. Standaard de top 8; “toon alle” geeft de rest. Klik een spiergroep om hem in het figuur te zien.</li>
+      <li><b>Trainingen.</b> Een kaart per training met de oefeningen, sets en gewichten. Onderaan Zet op Gym Monster, Bewerken en ⋯ (vervangen, wissen, als sjabloon bewaren). Een activiteit buiten toont je weekdoel en wat er nog resteert.</li>
+      <li><b>Beheer.</b> Je sjablonen en de programma’s die al op je Gym Monster staan, ingeklapt.</li>
     </ol>
-    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Lichaamsschema en de spierlijst van de week">
-    <p class="guide-cap muted small">Het weekoverzicht: figuur en de verdeling over de spiergroepen.</p>
-    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Drie trainingskaarten, waarvan twee al gedaan">
-    <p class="guide-cap muted small">De dagen van de week. Een gehaalde training heeft een dichte groene rand. Een balk onder het doel toont of je eroverheen ging: het extra stuk is helderder. Een activiteit buiten die al bezig is maar het weekdoel nog niet haalt, heeft een gestippelde oranje rand. Cardio buiten heeft geen programma op het toestel; die activiteit komt uit Apple Health.</p>
+    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Spiergroepen deze week">
+    <p class="guide-cap muted small">Spiergroepen deze week: het figuur en de sets per spiergroep, met de band van de richtlijn.</p>
+    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Trainingskaarten">
+    <p class="guide-cap muted small">De trainingen van de week. Gedaan heeft een groene rand. Cardio buiten heeft geen programma op het toestel; die activiteit komt uit Apple Health.</p>
     <h4>Doel</h4>
-    <p>Wat je eet tegenover wat bij het doel past. De weegschaal zelf blijft onder Lichaam.</p>
+    <p>Wat je wilt bereiken en wat je daarvoor eet. De weegschaal zelf staat onder Lichaam.</p>
     <img class="guide-shot" src="/guide/doel.png" alt="Tabblad Doel van Sam Demo">
     <ol>
-      <li><b>Streef en stand.</b> De berekende kcal en het eiwit, en of vandaag daar al op zit.</li>
-      <li><b>Doel stellen.</b> Lichaam (kilogram en weken), kracht per spiergroep, stappen per dag en activiteiten per week. Bewaren laat het doel opnieuw beginnen.</li>
+      <li><b>Kop.</b> Sinds wanneer het doel loopt, en de knop Doel aanpassen.</li>
+      <li><b>Stand per doel.</b> Een kaart per doel: gewicht, spiermassa, kracht per spiergroep, stappen (gemiddelde van 28 dagen) en elke activiteit deze week. De balk loopt naar het einddoel; het label zegt Op schema, Let op of Gehaald.</li>
+      <li><b>Vandaag eten.</b> Hoeveel kcal je vandaag nog hebt, en het eiwit. “Hoe is dit berekend?” toont de som: rustverbruik, onderhoud en het tekort of overschot voor je doel.</li>
       <li><b>Gewicht.</b> Je metingen en de rechte lijn naar het streefgewicht.</li>
-      <li><b>Inname.</b> Wat je at, tegen de streefkcal van die dag. Voorbije dagen gebruiken de echte beweging uit Apple Health. Vandaag blijft het gemiddelde van 7 dagen, en dat gaat omhoog als er een training gepland is.</li>
-      <li><b>Kracht.</b> De index van de gekozen spiergroep, hier de rug, tegen de lijn van het krachtdoel.</li>
-      <li><b>Dagen.</b> Een tabel per dag: training, stappen, inname en of het binnen het doel viel.</li>
+      <li><b>Inname.</b> Wat je at tegen de streefkcal van die dag. Voorbije dagen gebruiken de echte beweging uit Apple Health; vandaag het gemiddelde van 7 dagen, hoger als er een training gepland is.</li>
+      <li><b>Calorieën en gewicht.</b> Actieve energie per week naast je gewicht, over de laatste 12 weken.</li>
+      <li><b>Kracht.</b> De krachtindex van de gekozen spiergroep, hier de rug, tegen de lijn van het krachtdoel.</li>
+      <li><b>Per dag.</b> De laatste 7 dagen, nieuwste eerst. Kolommen zonder gegevens vallen weg; Alle dagen toont de rest.</li>
     </ol>
-    <img class="guide-shot" src="/guide/doel-formulier.png" alt="Het formulier om een doel te stellen">
-    <p class="guide-cap muted small">Het formulier. Stappen en activiteiten staan eronder; die zie je op de hele pagina hierboven.</p>
+    <img class="guide-shot" src="/guide/doel-formulier.png" alt="Het venster Doel aanpassen">
+    <p class="guide-cap muted small">Doel aanpassen opent dit venster. Kies bovenaan Afvallen, Gewicht houden, Aankomen of Alleen kracht. Vul een streefgewicht en een einddatum in (of kies 8, 16 of 26 weken), en eventueel spiermassa erbij in kg. Daaronder de krachtdoelen per spiergroep, en Bewegen: stappen en activiteiten per week. Rechts zie je meteen wat het betekent: eten en eiwit per dag, tempo, einddatum en of het haalbaar is. Te snel? Eén knop zet de vroegst haalbare datum. Wat je niet wijzigt, begint niet opnieuw.</p>
     <h4>Lichaam</h4>
-    <p>De weegschaal en de samenstelling. Geen trainingsgrafiek.</p>
+    <p>De weegschaal, je samenstelling en je herstel.</p>
     <img class="guide-shot" src="/guide/lichaam.png" alt="Tabblad Lichaam van Sam Demo">
     <ol>
-      <li><b>Titel.</b> Lichaamsgewicht.</li>
-      <li><b>Weegschaal.</b> Of Withings gekoppeld is, en een knop om zelf een meting toe te voegen.</li>
-      <li><b>Gezondheidsscore.</b> Dezelfde score als op Overzicht, hier met de categorieën lichaam, hart, conditie en overig.</li>
-      <li><b>Samenstelling.</b> Tegels voor gewicht, vet, spiermassa en de andere waarden van de weegschaal, met een grafiek. Groen of rood volgt of de score er beter of slechter van wordt, niet of het getal steeg. Sleep een rechthoek over de grafiek om die periode uit te zoomen; dubbelklik of de datumknop toont weer de gekozen periode.</li>
-      <li><b>Metingen.</b> De lijst, ingeklapt. Openen toont elke weegdag.</li>
+      <li><b>Withings.</b> Of de weegschaal gekoppeld is en wanneer de laatste meting was, met Nu ophalen of Withings koppelen, en Meting toevoegen.</li>
+      <li><b>Gezondheidsscore.</b> Dezelfde score als op Overzicht, op een vaste schaal van 0 tot 10, met de vier onderdelen ernaast. “Per meting” toont wat elke waarde bijdraagt.</li>
+      <li><b>Metingen.</b> In drie groepen: samenstelling (gewicht, vet% en spiermassa groot, met hun verloop), hart en vaten, en conditie en overig. Het label Goed, Let op of Aandacht volgt de richtwaarden voor jouw leeftijd en geslacht. Klik een meting voor de grafiek.</li>
+      <li><b>Grafiek.</b> Het verloop van de gekozen meting, met de richtwaarden als achtergrond. Sleep over de grafiek om in te zoomen; dubbelklik of de datumknop toont weer de gekozen periode.</li>
+      <li><b>Herstel.</b> Je trainingsminuten per week tegen je rusthartslag, over de laatste 8 weken, met de herstelscore.</li>
+      <li><b>Alle metingen.</b> Elke weegdag, ingeklapt.</li>
     </ol>
-    <h4>Training</h4>
-    <p>Wat je op de Gym Monster hebt gedaan. Klik een rij voor de oefeningen, sets en gewichten.</p>
-    <img class="guide-shot" src="/guide/training.png" alt="Tabblad Training van Sam Demo">
+    <p>Wijkt een weging sterk af van de dagen eromheen, bijvoorbeeld omdat iemand anders op de weegschaal stond, dan verschijnt de melding <b>Afwijkende weging</b> op Overzicht, Lichaam en Doel. Tot je kiest telt die meting nergens mee. <b>Verwijderen</b> haalt hem weg, ook bij een volgende Withings-sync; <b>Toch meetellen</b> houdt hem.</p>
+    <h4>Voortgang</h4>
+    <p>Alles over een periode die je rechtsboven kiest. Afdrukken en PDF nemen alle onderdelen mee.</p>
+    <img class="guide-shot" src="/guide/voortgang.png" alt="Tabblad Voortgang van Sam Demo, met Samenvatting open">
     <ol>
-      <li><b>Titel.</b> Training.</li>
-      <li><b>Grafieken.</b> Drie naast elkaar: trainingen per week, volume per week en minuten per week.</li>
-      <li><b>Trainingen.</b> De tabel. Een rij opent het rapport van die training.</li>
-      <li><b>Per oefening.</b> Kies een oefening. De grafiek is het verloop van het geschatte 1RM.</li>
+      <li><b>Periode en afdrukken.</b> De periode geldt voor de hele tab. Daarnaast Afdrukken, Jaaroverzicht (een PDF van 52 weken) en PDF.</li>
+      <li><b>Onderdelen.</b> Samenvatting, Trainingen, Kracht, Spiergroepen en Activiteit. Je keuze blijft bewaard.</li>
+      <li><b>Cijfers.</b> Tegels over de periode: trainingen, per week, tijd, kcal, weekreeks, favoriete dag, volume, sets, herhalingen per set, zwaarste set, records en spiergroepen.</li>
+      <li><b>Per week.</b> Trainingen, volume en minuten per week.</li>
+      <li><b>Over de jaren.</b> Alle jaren met data, los van de periode. Een balk is een maand. Je kiest de balken (minuten, trainingen of volume) en de lijn (gewicht, spiermassa of vet%).</li>
     </ol>
-    <h4>Terugkijken</h4>
-    <p>Alles over een periode die je rechtsboven kiest. Afdrukken en PDF gebruiken diezelfde periode. De pagina is lang; de nummers lopen van boven naar beneden.</p>
-    <img class="guide-shot" src="/guide/terugkijken.png" alt="Tabblad Terugkijken van Sam Demo">
-    <ol>
-      <li><b>Kop.</b> De periode, plus Afdrukken en PDF.</li>
-      <li><b>Over de jaren.</b> Alle jaren met data, los van de gekozen periode. Een balk is een maand, zonder dag. Je kiest de balken (trainingsminuten, aantal trainingen of volume) en de lijn (gewicht, spiermassa of vet%). Donkerder naarmate de maand lager lag dan je hoogste maand. Volume is alleen de Gym Monster.</li>
-      <li><b>Cijfers.</b> Tegels over de periode: trainingen, per week, tijd, kcal, weekreeks, favoriete dag, volume, sets, herhalingen per set, zwaarste gewicht, records en spiergroepen.</li>
-      <li><b>Cardio.</b> Activiteiten uit Apple Health in deze periode.</li>
-      <li><b>Balans en massa.</b> Links de verdeling van het volume, rechts spiermassa tegen het trainingsvolume.</li>
-      <li><b>Kracht.</b> De index per spiergroep. 100 is het begin van de periode. Een stip zet een spiergroep aan of uit.</li>
-      <li><b>Kilometers en stappen.</b> Kilometers per week en stappen per dag.</li>
-      <li><b>Per spiergroep.</b> Volume, sets en het beste geschatte 1RM.</li>
-      <li><b>Sets per week.</b> Een balk per spiergroep. Groen valt in de richtlijn voor beginners, ongeveer 6 tot 12 werksets.</li>
-      <li><b>Detail.</b> Dezelfde spiergroepen in een tabel, per week.</li>
-      <li><b>Per oefening.</b> Volume en het zwaarste gewicht per oefening. Progressie is het verschil in geschat 1RM tussen de laatste twee weken waarin je de oefening deed. Per week telt de mediaan van de trainingen.</li>
-      <li><b>Patronen.</b> Welke bewegingspatronen (duwen, trekken, squat) je deed.</li>
-      <li><b>Kalender.</b> Dezelfde acht weken als op Overzicht, voor de gekozen periode.</li>
-      <li><b>Wanneer.</b> Op welke dagen en uren je traint. Het vinkje telt wandelen en fietsen mee.</li>
-      <li><b>Herstel en energie.</b> Of de belasting bij je herstel past, en de verbrande energie naast het gewicht.</li>
-    </ol>
+    <img class="guide-shot" src="/guide/voortgang-trainingen.png" alt="Onderdeel Trainingen">
+    <p class="guide-cap muted small">Trainingen: het logboek met zoeken; een rij opent het rapport van die training. Ernaast de kalender met je hele historie, per maand of per jaar.</p>
+    <img class="guide-shot" src="/guide/voortgang-kracht.png" alt="Onderdeel Kracht">
+    <p class="guide-cap muted small">Kracht: de index per spiergroep (100 is het begin van de periode), Oefening in de tijd, en de tabel per oefening. Klik een oefening in de tabel en de grafiek erboven toont hem. Onderaan de records.</p>
+    <img class="guide-shot" src="/guide/voortgang-spiergroepen.png" alt="Onderdeel Spiergroepen">
+    <p class="guide-cap muted small">Spiergroepen: sets per spiergroep per week (groen valt in de richtlijn van ongeveer 6 tot 12 werksets), de balans duwen tegen trekken en boven tegen onder, spiermassa tegen volume, en de tabellen per spiergroep.</p>
+    <img class="guide-shot" src="/guide/voortgang-activiteit.png" alt="Onderdeel Activiteit">
+    <p class="guide-cap muted small">Activiteit: cardio en activiteiten uit Apple Health, kilometers per week, stappen per dag en wanneer je traint.</p>
     <h4>Instellingen</h4>
-    <p>Links het menu, rechts het open onderdeel. Sam Demo is geen beheerder, dus AI-coach en Gebruikers ontbreken. Die twee zie je alleen als beheerder.</p>
-    <img class="guide-shot" src="/guide/instellingen.png" alt="Instellingen, met Speediance-account open">
+    <p>Links het menu, rechts het open onderdeel, hier Profiel. Sam Demo is geen beheerder, dus AI-coach en Gebruikers ontbreken. Die twee zie je alleen als beheerder.</p>
+    <img class="guide-shot" src="/guide/instellingen.png" alt="Instellingen, met Profiel open">
     <ul>
       <li><b>Speediance-account.</b> E-mail, wachtwoord, regio en Gym Monster. Opslaan en testen haalt de catalogus op. Detecteer mijn toestel kiest het model.</li>
       <li><b>Training.</b> Doel, dagen, minuten, ervaring, deload, warming-up, cooldown en of de week één plan is.</li>
-      <li><b>Lichaam en doelen.</b> Geslacht, geboortejaar, geboortedatum, maximale hartslag, figuur en lengte. Die sturen de grafieken en de score.</li>
+      <li><b>Profiel.</b> Geslacht, geboortedatum, maximale hartslag, figuur en lengte. Die sturen de richtwaarden, de hartslagzones en de score.</li>
       <li><b>Apple Health.</b> Hier maak je de koppelsleutel. Hoe dat gaat staat bij Nieuw: koppelen.</li>
       <li><b>Withings.</b> De knop Koppel Withings. De Client ID vult alleen de beheerder in.</li>
       <li><b>E-mail.</b> Je adres, en of je na een training een PDF wilt. De mailserver stelt de beheerder in.</li>
@@ -213,7 +201,7 @@ export default [
       <li><b>Volume.</b> Vrouwen verdragen per training vaak iets meer volume zonder trager te herstellen. <i>GymCoach:</i> focusoefeningen tot 5 sets in plaats van 4, en basisoefeningen een extra set als de tijd het toelaat (niet in een deload-week).</li>
       <li><b>Maximale hartslag.</b> Voor vrouwen is een eigen formule die beter klopt: Gulati, 206 − 0,88 × leeftijd. Voor mannen en algemeen: Tanaka, 208 − 0,7 × leeftijd. Ken je je echte maximum uit een test, vul die dan in; die gaat altijd voor.</li>
       <li><b>Eigen herstel weegt het zwaarst.</b> De verschillen tussen mensen zijn groter dan die tussen man en vrouw. Daarom kijkt GymCoach ook naar je eigen sets: zakken je herhalingen in latere sets met gemiddeld 20% of meer, dan wordt de rust 25% langer; haal je drie keer op rij in elke set al je herhalingen, dan iets korter (−10%). Rust blijft tussen 30 s (isolatie 20 s) en 180 s.</li>
-      <li><b>Leeftijd.</b> Bepaalt de geschatte maximale hartslag, de richtwaarden voor vetpercentage, de VO2max-grenzen en de polsgolfsnelheid. De geboortedatum rekent de leeftijd in de gezondheidsstatus uit op de meetdag; zonder datum geldt het geboortejaar. De AI-coach krijgt je leeftijd en geslacht mee en weet dat krachttraining vanaf ongeveer 50 jaar extra belangrijk is voor botten en spiermassa.</li>
+      <li><b>Leeftijd.</b> Bepaalt de geschatte maximale hartslag, de richtwaarden voor vetpercentage, de VO2max-grenzen en de polsgolfsnelheid. De leeftijd komt uit je geboortedatum (Instellingen → Profiel), in de gezondheidsstatus op elke meetdag. Een eerder ingevuld geboortejaar blijft gelden zolang er geen datum is. De AI-coach krijgt je leeftijd en geslacht mee en weet dat krachttraining vanaf ongeveer 50 jaar extra belangrijk is voor botten en spiermassa.</li>
       <li><b>Lichaamsfiguur.</b> De spierkaarten tonen een mannelijk, vrouwelijk of neutraal figuur. Alleen de vorm verschilt.</li>
     </ul>
     <p class="muted small">Bij <i>non-binair</i>, <i>anders</i> of <i>zeg ik liever niet</i> kies je zelf met welke tabel GymCoach rekent (of geen: dan de algemene waarden) en welk figuur je ziet. Wat je kiest, bepaalt alleen deze berekeningen.</p>`,
@@ -228,10 +216,10 @@ export default [
       <dt>Balans</dt><dd>Werksets duwen tegenover trekken, en bovenlichaam tegenover onderlichaam. Rond 1 : 1 is evenwichtig.</dd>
       <dt>Records</dt><dd>Een record is een training waarin een oefening een hoger geschat 1RM haalde dan ooit ervoor.</dd>
       <dt>Vergelijking in het rapport</dt><dd>Met het gemiddelde van de laatste 4 keer dezelfde training op de Gym Monster (het weeknummer in de naam telt niet mee), of anders je laatste 4 trainingen. Een wandeling op dezelfde dag telt niet mee.</dd>
-      <dt>Jaaroverzicht</dt><dd>Op Terugkijken opent Jaaroverzicht een PDF van de laatste 52 weken: staven voor de gezondheidsscore, gewicht, oefeningen en minuten per week, en trainingen gestapeld per soort. De score loopt door tot de volgende meting, zodat je de verandering over het jaar ziet. Gym Monster en je andere sporten. Plus de gezondheidsscore en de belangrijkste cijfers. Eén pagina, klaar om te printen.</dd>
+      <dt>Jaaroverzicht</dt><dd>Op Voortgang opent Jaaroverzicht een PDF van de laatste 52 weken: staven voor de gezondheidsscore, gewicht, oefeningen en minuten per week, en trainingen gestapeld per soort. De score loopt door tot de volgende meting, zodat je de verandering over het jaar ziet. Gym Monster en je andere sporten. Plus de gezondheidsscore en de belangrijkste cijfers. Eén pagina, klaar om te printen.</dd>
       <dt>Tijd onder spanning en rust</dt><dd>Uit de tijden die de Gym Monster per herhaling en per pauze opslaat.</dd>
       <dt>Hartslag</dt><dd>Per set van de Gym Monster (met hartslagband); het verloop over de hele training, ook in de rust, komt van Apple Health (Apple Watch). Zones: 50–60% van je maximum herstel, 60–70% basis, 70–80% aeroob, 80–90% drempel, 90%+ maximaal.</dd>
-      <dt>Herstel</dt><dd>De herstelscore gebruikt je hartslag in rust uit Apple Health (Apple Watch): het gemiddelde van de laatste 7 dagen tegenover de 4 weken daarvoor. Zijn er minder dan 10 van die dagen, dan de metingen van de Withings-weegschaal. Op Terugkijken en op Lichaam komt de hartslag in rust uit Apple Health zodra er dagen zijn, anders van de weegschaal. 3 slagen hoger: let op; 5 of meer: waarschijnlijk niet hersteld of je wordt ziek.</dd>
+      <dt>Herstel</dt><dd>De herstelscore gebruikt je hartslag in rust uit Apple Health (Apple Watch): het gemiddelde van de laatste 7 dagen tegenover de 4 weken daarvoor. Zijn er minder dan 10 van die dagen, dan de metingen van de Withings-weegschaal. Op Lichaam komt de hartslag in rust uit Apple Health zodra er dagen zijn, anders van de weegschaal. 3 slagen hoger: let op; 5 of meer: waarschijnlijk niet hersteld of je wordt ziek.</dd>
       <dt>Lichaam</dt><dd>BMI volgens de WHO. Vetpercentage tegen de tabellen van Gallagher e.a. (2000), naar leeftijd en geslacht. FFMI (vetvrije massa ÷ lengte²), met grenzen per geslacht. Polsgolfsnelheid met grenzen per leeftijd; een hogere waarde betekent stijvere vaten. Gewicht, vet, spiermassa, FFMI, polsgolfsnelheid en ECW/TBW komen van de Withings-weegschaal. ECW/TBW is het water buiten de cellen gedeeld door al het lichaamswater; onder 0,40 is gebruikelijk, daarboven kijk je naar de trend. Hartslag in rust, HRV en VO2max op dezelfde pagina komen van de Apple Watch.</dd>
       <dt>Energie en stappen</dt><dd>Actieve energie uit Apple Health (wat je verbrandt bovenop je rustverbruik); zonder Apple Health de calorieën van je trainingen. Stappendoel standaard 8.000 per dag. Voor wandelen, zwemmen en andere activiteiten stel je op Doel een weekdoel. In het weekplan hoort die activiteit bij de hele week, niet bij één dag en uur. Het voorstel ernaast komt uit je laatste vier weken in Apple Health, of uit een vaste richtlijn als die meting er nog niet is.</dd>
       <dt>Gezondheidsscore</dt><dd>Een getal van 1,0 tot 10,0 voor jouw geslacht en leeftijd, op Overzicht en op Lichaam. Vier categorieën tellen mee: lichaamssamenstelling, hart en vaten, conditie en herstel, en overig. Elke meting in een categorie telt even zwaar. Gewicht, vet, spiermassa, FFMI, visceraal vet, botpercentage, polsgolfsnelheid, vaatleeftijd, metabole leeftijd, zenuwgezondheid en de verhouding buiten- en totaalwater komen van de Withings-weegschaal, als gemiddelde van de laatste twee wegingen. Rusthartslag en HRV zijn zeven dagen uit Apple Health; VO2max is de laatste schatting van de Apple Watch. Een hogere score is altijd beter. Bij de meting zelf is groen de gezondere richting: een BMI die naar 22 zakt is groen, een BMI die verder van 22 af gaat is rood. Het scoregetal krijgt dezelfde kleur. Dit vat je eigen cijfers samen. Het is geen diagnose.</dd>

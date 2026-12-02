@@ -60,122 +60,110 @@ export default [
       <li><b>Abrufen.</b> GymCoach holt deine Trainings aus deinem Speediance-Konto: pro Übung die Sätze, Wiederholungen, Gewichte, Zeiten und (wenn du einen Brustgurt trägst) deine Herzfrequenz.</li>
       <li><b>Planen.</b> Feste Regeln machen aus deinen Einstellungen und deinem Verlauf einen Wochenplan. Der KI-Coach (falls eingerichtet) darf danach Vorschläge machen, aber nur innerhalb von Grenzen, und du entscheidest.</li>
       <li><b>Aufs Gerät.</b> Mit einem Klick ist ein Training als Programm auf deinem Gym Monster, mit Gewichten, Wiederholungen und Pausen schon ausgefüllt.</li>
-      <li><b>Rückblick.</b> Nach jedem Training ein Bericht; dazu Training und Rückblick, zusammen mit deinen Withings-Messungen und deinen Aktivitäten aus Apple Health.</li>
+      <li><b>Rückblick.</b> Nach jedem Training ein Bericht; dazu der Tab Fortschritt, zusammen mit deinen Withings-Messungen und deinen Aktivitäten aus Apple Health.</li>
     </ol>
     <p>Alles läuft auf deinem eigenen Server. Deine Daten gehen nur an Speediance, Withings und Apple (die du selbst verbindest) und, wenn du den KI-Coach nutzt, an den KI-Dienst, den der Administrator gewählt hat.</p>`,
   },
   {
     id: 'schermen', title: 'Die Bildschirme',
-    html: `<p>Die Bilder sind von einem Beispielnutzer, Sam Demo. Training, Waage und Apple Health sind erfunden. Auf der Übersicht eines Tabs stehen orange Nummern. Danach folgt eine Nahaufnahme jedes Blocks. Die Bilder zeigen die niederländische App.</p>
+    html: `<p>Die Bildschirmfotos zeigen einen Beispielnutzer, Sam Demo. Trainings, Waage und Apple Health sind erfunden. In der Übersicht eines Tabs stehen orange Nummern. Danach folgt pro Block eine Nahaufnahme.</p>
+    <p>Oben stehen sechs Tabs: Übersicht, Plan, Ziel, Körper, Fortschritt und Einstellungen. Rechts stehen Sync, die Schaltfläche für das Thema (dunkel, hell oder automatisch) und dein eigenes Menü mit Sprache und Abmelden.</p>
     <h4>Übersicht</h4>
-    <p>Das ist die Startseite. Oben eine Begrüßung, danach die Blöcke untereinander.</p>
+    <p>Die Startseite: was heute ansteht und wie die Woche läuft.</p>
     <img class="guide-shot" src="/guide/overzicht.png" alt="Übersicht von Sam Demo, mit einer Nummer auf jedem Block">
     <ol>
-      <li><b>Begrüßung.</b> Datum, Name und ein Hinweis, zum Beispiel ein Rekord oder wie viele Trainings diese Woche noch offen sind.</li>
-      <li><b>Erholung und Score.</b> Links, ob du erholt bist (Ruhepuls, HRV, geschaffte Wiederholungen). Rechts der Gesundheitsscore von 0 bis 10, höher ist besser, mit der Linie über die Wochen.</li>
-      <li><b>Muskelermüdung.</b> Die Figur und eine Linie je Muskelgruppe zeigen Prozent ermüdet. Die Farbe beginnt grün (erholt) und läuft über Orange nach Rot. Über 100 % bleibt rot. Die Knöpfe schalten eine Muskelgruppe an oder aus.</li>
-      <li><b>Nächstes Training.</b> Das nächste Training, das noch offen ist, mit der geschätzten Zeit.</li>
-      <li><b>Wochenziel.</b> Der Ring zählt die Einheiten aus dem Plan, auch einen Spaziergang. Beim Wochenziel ist der Kreis voll. Jede weitere Runde ist ein eigener Ring, etwas heller als der vorige.</li>
-      <li><b>Serie.</b> Wie viele Wochen hintereinander du das Wochenziel geschafft hast.</li>
-      <li><b>Volumen.</b> Kilogramm diese Woche, verglichen mit der vorigen.</li>
-      <li><b>Minuten.</b> Trainingszeit und kcal diese Woche.</li>
-      <li><b>Körper.</b> Letztes Gewicht, Fettanteil und die Richtung der letzten Wochen.</li>
-      <li><b>Gesundheitsstatus.</b> Ein Text des KI-Coaches über die letzten vier Wochen. Ohne KI-Coach bleibt hier „Maak status“ stehen.</li>
-      <li><b>Ziel.</b> Ob du im Plan liegst, mit dem Balken für kcal und Eiweiß von heute. Der Knopf öffnet den Tab Ziel.</li>
-      <li><b>Kraft.</b> Geschätztes 1RM deiner schwersten Übungen der letzten vier Wochen, mit einer kleinen Linie.</li>
+      <li><b>Begrüßung.</b> Datum und Woche, dein Name und ein Tipp, zum Beispiel ein Rekord oder wie viele Trainings diese Woche noch offen sind.</li>
+      <li><b>Heute.</b> Das nächste Training mit Zeit, Übungen und geplanten Kilos, und die Schaltfläche, um es auf die Gym Monster zu senden. Rechts der Ring des Wochenziels mit deiner Serie, deine Erholung (Ruhepuls, HRV, erreichte Wiederholungen) und die am stärksten ermüdeten Muskelgruppen.</li>
+      <li><b>Kacheln.</b> Volumen und Trainingszeit dieser Woche, dein letztes Gewicht mit der Richtung, und die Gesundheitsbewertung von 0 bis 10.</li>
+      <li><b>Diese Woche.</b> Die erledigten Sätze gegenüber dem, was zu diesem Zeitpunkt der Woche erledigt wäre, mit Trainings und Minuten. Rot ist hinter dem Plan, Grün ist voraus.</li>
+      <li><b>Gesundheitsstatus.</b> Ein Text des KI-Coachs über die letzten vier Wochen. Ohne KI-Coach steht hier weiter „Status erstellen“.</li>
+      <li><b>Muskelermüdung.</b> Die Figur zeigt den Stand jetzt, die Linien den Prozentsatz Ermüdung pro Tag. Grün ist erholt, über Orange zu Rot. Klicke eine Muskelgruppe, um ihr zu folgen.</li>
+      <li><b>Ziel.</b> Ob du im Plan liegst, mit den kcal und dem Eiweiß von heute. Die Schaltfläche führt zu Ziel.</li>
+      <li><b>Kraft.</b> Geschätztes 1RM deiner schwersten Übungen in den letzten vier Wochen, mit einer kleinen Linie.</li>
       <li><b>Rekorde.</b> Neue Rekorde der letzten vierzehn Tage.</li>
-      <li><b>Kalender.</b> Acht Wochen. Ein Feld ist ein Trainingstag; die Farbe sind die Minuten des Tages. Eine Woche zeigt die Wochensumme, ein Klick auf einen Tag die Übungen.</li>
-      <li><b>Plan dieser Woche.</b> Die Figur zeigt die Ermüdung: unter 20 % grün, danach über Orange nach Rot, über 100 % rot. Daneben die Zahl der Trainings, die Arbeitssätze und die schwersten Muskelgruppen.</li>
+      <li><b>Kalender.</b> Acht Wochen in einer Reihe; die Farbe sind die Minuten des Tages. Klicke einen Tag für die Übungen.</li>
+      <li><b>Plan dieser Woche.</b> Die Figur zeigt die Sätze pro Muskelgruppe in Blau: je heller, desto mehr. Daneben die Anzahl der Trainings, die Arbeitssätze und das geplante Volumen.</li>
     </ol>
-    <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Erholung links und der Gesundheitsscore rechts">
-    <p class="guide-cap muted small">Erholung und Score nebeneinander. Grün heißt, dass nichts dagegen spricht. Der Score nennt, was mitzählte, hier Fettanteil und BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskelermüdung mit Figur und Linien">
-    <p class="guide-cap muted small">Muskelermüdung. Die Figur ist der Stand jetzt. Die Linien sind Prozent ermüdet je Tag.</p>
-    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Nächstes Training und der Wochenring">
-    <p class="guide-cap muted small">Links das nächste Training, rechts der Ring des Wochenziels.</p>
-    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Kacheln, Gesundheitsstatus und Ziel">
-    <p class="guide-cap muted small">Die vier Kacheln, darunter der Gesundheitsstatus und die Zusammenfassung des Ziels.</p>
+    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Die Karte Heute">
+    <p class="guide-cap muted small">Heute: links das nächste Training, rechts das Wochenziel, deine Erholung und die am stärksten ermüdeten Muskeln.</p>
+    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Kacheln und Diese Woche">
+    <p class="guide-cap muted small">Die vier Kacheln und darunter, ob du dem Plan dieser Woche voraus bist oder hinterher.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskelermüdung">
+    <p class="guide-cap muted small">Muskelermüdung. Die Figur ist der Stand jetzt; die Linien sind der Prozentsatz Ermüdung pro Tag.</p>
     <img class="guide-shot" src="/guide/overzicht-kracht.png" alt="Kraft und Rekorde">
     <p class="guide-cap muted small">Kraft links, Rekorde rechts.</p>
-    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Trainingskalender und der Plan dieser Woche">
-    <p class="guide-cap muted small">Kalender links, der Plan dieser Woche rechts.</p>
+    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Kalender und der Plan dieser Woche">
+    <p class="guide-cap muted small">Der Kalender über acht Wochen und der Plan dieser Woche.</p>
     <h4>Plan</h4>
-    <p>Hier steht die Woche, die auf den Gym Monster kommt. Du änderst sie nur am Computer.</p>
+    <p>Die Woche, die auf die Gym Monster kommt. Hier änderst du sie.</p>
     <img class="guide-shot" src="/guide/plan.png" alt="Tab Plan von Sam Demo">
     <ol>
-      <li><b>Kopf und Knöpfe.</b> Die Woche, die Pfeile zu einer älteren Woche und die Knöpfe für ein neues Training, einen neuen Vorschlag und den KI-Coach.</li>
-      <li><b>Muskeln und Zeit.</b> Vorne und hinten. Die Liste daneben ist die geplante Zeit und die Sätze je Muskelgruppe. Ein Klick zeigt die Gruppe in der Figur.</li>
-      <li><b>Trainings.</b> Eine Karte je Tag: Name, Minuten, Übungen und ob er schon erledigt ist. Aufklappen zeigt Sätze und Gewichte. Darunter schickst du ihn aufs Gerät, bearbeitest ihn oder ersetzt ihn.</li>
-      <li><b>Vorlagen.</b> Trainings, die du selbst speicherst, und Trainings, die auf diesem Server geteilt sind.</li>
-      <li><b>Programme.</b> Was schon auf deinem Gym-Monster-Konto steht. Die Liste holst du mit Programme anzeigen.</li>
+      <li><b>Kopf und Schaltflächen.</b> Die Woche, mit Pfeilen zu früheren Wochen. + Neues Training, Die Woche auf die Gym Monster (die Zahl ist, wie viele Trainings noch nicht oder geändert auf dem Gerät sind) und ⋯ mit Neuer Vorschlag. Mit einem KI-Coach gibt es auch KI-Coach-Rat.</li>
+      <li><b>Wochenleiste.</b> Montag bis Sonntag, pro Tag die Trainings mit ihrem Status: Entwurf, Auf dem Gerät, Geändert oder Erledigt. Heute ist umrandet. Ziehe ein Training auf einen anderen Tag, um es zu verschieben.</li>
+      <li><b>Muskelgruppen.</b> Die Figur und die Sätze pro Muskelgruppe dieser Woche, mit dem Richtwertband von 6 bis 12 Sätzen. Standardmäßig die Top 8; „alle zeigen“ gibt den Rest. Klicke eine Muskelgruppe, um sie in der Figur zu sehen.</li>
+      <li><b>Trainings.</b> Eine Karte pro Training mit den Übungen, Sätzen und Gewichten. Unten Auf die Gym Monster, Bearbeiten und ⋯ (ersetzen, löschen, als Vorlage speichern). Eine Aktivität draußen zeigt dein Wochenziel und was noch fehlt.</li>
+      <li><b>Verwaltung.</b> Deine Vorlagen und die Programme, die schon auf deiner Gym Monster sind, eingeklappt.</li>
     </ol>
-    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Figur und die Muskelliste der Woche">
-    <p class="guide-cap muted small">Die Wochenübersicht: Figur und die Verteilung auf die Muskelgruppen.</p>
-    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Drei Trainingskarten, zwei davon schon erledigt">
-    <p class="guide-cap muted small">Die Tage der Woche. Eine erledigte Einheit hat einen durchgezogenen grünen Rand. Ein Balken unter dem Ziel zeigt, wenn du darüber hinausgingst: das Extra ist heller. Eine Aktivität draußen, die schon läuft aber das Wochenziel noch nicht erreicht, hat einen gestrichelten orangen Rand. Cardio draußen hat kein Programm auf dem Gerät; die Aktivität kommt aus Apple Health.</p>
+    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Muskelgruppen diese Woche">
+    <p class="guide-cap muted small">Muskelgruppen diese Woche: die Figur und die Sätze pro Muskelgruppe, mit dem Richtwertband.</p>
+    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Trainingskarten">
+    <p class="guide-cap muted small">Die Trainings der Woche. Erledigt hat einen grünen Rand. Cardio draußen hat kein Programm auf dem Gerät; diese Aktivität kommt aus Apple Health.</p>
     <h4>Ziel</h4>
-    <p>Was du isst, gegenüber dem, was zum Ziel passt. Die Waage selbst bleibt unter Körper.</p>
+    <p>Was du erreichen willst und was du dafür isst. Die Waage selbst ist unter Körper.</p>
     <img class="guide-shot" src="/guide/doel.png" alt="Tab Ziel von Sam Demo">
     <ol>
-      <li><b>Soll und Stand.</b> Die berechneten kcal und das Eiweiß, und ob der heutige Tag schon dort ist.</li>
-      <li><b>Ziel setzen.</b> Körper (Kilogramm und Wochen), Kraft je Muskelgruppe, Schritte je Tag und Aktivitäten je Woche. Speichern lässt das Ziel neu beginnen.</li>
-      <li><b>Gewicht.</b> Deine Messungen und die gerade Linie zum Sollgewicht.</li>
-      <li><b>Aufnahme.</b> Was du gegessen hast, gegen die Soll-kcal dieses Tages. Vergangene Tage nutzen die echte Bewegung aus Apple Health. Heute bleibt der 7-Tage-Schnitt, und der steigt, wenn ein Training geplant ist.</li>
-      <li><b>Kraft.</b> Der Index der gewählten Muskelgruppe, hier der Rücken, gegen die Linie des Kraftziels.</li>
-      <li><b>Tage.</b> Eine Tabelle je Tag: Training, Schritte, Aufnahme und ob es im Ziel blieb.</li>
+      <li><b>Kopf.</b> Seit wann das Ziel läuft, und die Schaltfläche Ziel anpassen.</li>
+      <li><b>Stand pro Ziel.</b> Eine Karte pro Ziel: Gewicht, Muskelmasse, Kraft pro Muskelgruppe, Schritte (Durchschnitt über 28 Tage) und jede Aktivität dieser Woche. Der Balken läuft bis zum Endziel; das Etikett sagt Im Plan, Achtung oder Erreicht.</li>
+      <li><b>Heute essen.</b> Wie viele kcal du heute noch hast, und das Eiweiß. „Wie wird das berechnet?“ zeigt die Rechnung: Ruheumsatz, Erhaltung und das Defizit oder den Überschuss für dein Ziel.</li>
+      <li><b>Gewicht.</b> Deine Messungen und die gerade Linie zum Zielgewicht.</li>
+      <li><b>Aufnahme.</b> Was du gegessen hast gegenüber den Ziel-kcal des Tages. Vergangene Tage nutzen die echte Bewegung aus Apple Health; heute den Durchschnitt über 7 Tage, höher wenn ein Training geplant ist.</li>
+      <li><b>Kalorien und Gewicht.</b> Aktive Energie pro Woche neben deinem Gewicht, über die letzten 12 Wochen.</li>
+      <li><b>Kraft.</b> Der Kraftindex der gewählten Muskelgruppe, hier der Rücken, gegenüber der Linie des Kraftziels.</li>
+      <li><b>Pro Tag.</b> Die letzten 7 Tage, neueste zuerst. Spalten ohne Daten fallen weg; Alle Tage zeigt den Rest.</li>
     </ol>
-    <img class="guide-shot" src="/guide/doel-formulier.png" alt="Das Formular, um ein Ziel zu setzen">
-    <p class="guide-cap muted small">Das Formular. Schritte und Aktivitäten stehen darunter; die siehst du auf der ganzen Seite oben.</p>
+    <img class="guide-shot" src="/guide/doel-formulier.png" alt="Das Fenster Ziel anpassen">
+    <p class="guide-cap muted small">Ziel anpassen öffnet dieses Fenster. Wähle oben Abnehmen, Gewicht halten, Zunehmen oder Nur Kraft. Gib ein Zielgewicht und ein Enddatum ein (oder wähle 8, 16 oder 26 Wochen) und auf Wunsch Muskelmasse dazu in kg. Darunter die Kraftziele pro Muskelgruppe und Bewegen: Schritte und Aktivitäten pro Woche. Rechts siehst du sofort, was das bedeutet: Essen und Eiweiß pro Tag, Tempo, Enddatum und ob es erreichbar ist. Zu schnell? Eine Schaltfläche setzt das früheste erreichbare Datum. Was du nicht änderst, beginnt nicht neu.</p>
     <h4>Körper</h4>
-    <p>Die Waage und die Zusammensetzung. Keine Trainingsgrafik.</p>
+    <p>Die Waage, deine Zusammensetzung und deine Erholung.</p>
     <img class="guide-shot" src="/guide/lichaam.png" alt="Tab Körper von Sam Demo">
     <ol>
-      <li><b>Titel.</b> Körpergewicht.</li>
-      <li><b>Waage.</b> Ob Withings verbunden ist, und ein Knopf, um selbst eine Messung einzutragen.</li>
-      <li><b>Gesundheitsscore.</b> Derselbe Score wie in der Übersicht, hier mit den Kategorien Körper, Herz, Fitness und Sonstiges.</li>
-      <li><b>Zusammensetzung.</b> Kacheln für Gewicht, Fett, Muskelmasse und die anderen Werte der Waage, mit einer Grafik. Grün oder rot folgt, ob der Score besser oder schlechter wird, nicht ob die Zahl stieg. Ziehe ein Rechteck über die Grafik, um diesen Zeitraum zu vergrößern; ein Doppelklick oder die Datumsschaltfläche zeigt wieder den gewählten Zeitraum.</li>
-      <li><b>Messungen.</b> Die Liste, eingeklappt. Öffnen zeigt jeden Wiegetag.</li>
+      <li><b>Withings.</b> Ob die Waage verbunden ist und wann die letzte Messung war, mit Jetzt abrufen oder Withings verbinden, und Messung hinzufügen.</li>
+      <li><b>Gesundheitsbewertung.</b> Dieselbe Bewertung wie in der Übersicht, auf einer festen Skala von 0 bis 10, mit den vier Teilen daneben. „Pro Messwert“ zeigt, was jeder Wert beiträgt.</li>
+      <li><b>Messwerte.</b> In drei Gruppen: Zusammensetzung (Gewicht, Fett % und Muskelmasse groß, mit ihrem Verlauf), Herz und Gefäße, und Kondition und Sonstiges. Das Etikett Gut, Achtung oder Beachten folgt den Richtwerten für dein Alter und Geschlecht. Klicke einen Messwert für die Grafik.</li>
+      <li><b>Grafik.</b> Der Verlauf des gewählten Messwerts, mit den Richtwerten als Hintergrund. Ziehe über die Grafik, um hineinzuzoomen; Doppelklick oder die Datumsschaltfläche zeigt wieder den gewählten Zeitraum.</li>
+      <li><b>Erholung.</b> Deine Trainingsminuten pro Woche gegenüber deinem Ruhepuls, über die letzten 8 Wochen, mit der Erholungsbewertung.</li>
+      <li><b>Alle Messungen.</b> Jeder Wiegetag, eingeklappt.</li>
     </ol>
-    <h4>Training</h4>
-    <p>Was du auf dem Gym Monster gemacht hast. Eine Zeile öffnet Übungen, Sätze und Gewichte.</p>
-    <img class="guide-shot" src="/guide/training.png" alt="Tab Training von Sam Demo">
+    <p>Weicht eine Messung stark von den Tagen davor und danach ab, zum Beispiel weil jemand anderes auf der Waage stand, erscheint der Hinweis <b>Ungewöhnliche Messung</b> in der Übersicht, unter Körper und unter Ziel. Bis du wählst, zählt diese Messung nirgends. <b>Löschen</b> entfernt sie, auch bei einer späteren Withings-Synchronisierung; <b>Trotzdem mitzählen</b> behält sie.</p>
+    <h4>Fortschritt</h4>
+    <p>Alles über einen Zeitraum, den du oben rechts wählst. Drucken und PDF nehmen alle Bereiche mit.</p>
+    <img class="guide-shot" src="/guide/voortgang.png" alt="Tab Fortschritt von Sam Demo, mit geöffneter Übersicht">
     <ol>
-      <li><b>Titel.</b> Training.</li>
-      <li><b>Grafiken.</b> Drei nebeneinander: Trainings je Woche, Volumen je Woche und Minuten je Woche.</li>
-      <li><b>Trainings.</b> Die Tabelle. Eine Zeile öffnet den Bericht dieses Trainings.</li>
-      <li><b>Je Übung.</b> Wähle eine Übung. Die Grafik ist der Verlauf des geschätzten 1RM.</li>
+      <li><b>Zeitraum und Drucken.</b> Der Zeitraum gilt für den ganzen Tab. Daneben Drucken, Jahresbericht (ein PDF über 52 Wochen) und PDF.</li>
+      <li><b>Bereiche.</b> Übersicht, Trainings, Kraft, Muskelgruppen und Aktivität. Deine Wahl bleibt gespeichert.</li>
+      <li><b>Zahlen.</b> Kacheln über den Zeitraum: Trainings, pro Woche, Zeit, kcal, Wochenserie, Lieblingstag, Volumen, Sätze, Wiederholungen pro Satz, schwerster Satz, Rekorde und Muskelgruppen.</li>
+      <li><b>Pro Woche.</b> Trainings, Volumen und Minuten pro Woche.</li>
+      <li><b>Über die Jahre.</b> Alle Jahre mit Daten, unabhängig vom Zeitraum. Ein Balken ist ein Monat. Du wählst die Balken (Minuten, Trainings oder Volumen) und die Linie (Gewicht, Muskelmasse oder Fett %).</li>
     </ol>
-    <h4>Rückblick</h4>
-    <p>Alles über einen Zeitraum, den du rechts oben wählst. Drucken und PDF nutzen denselben Zeitraum. Die Seite ist lang; die Nummern laufen von oben nach unten.</p>
-    <img class="guide-shot" src="/guide/terugkijken.png" alt="Tab Rückblick von Sam Demo">
-    <ol>
-      <li><b>Kopf.</b> Der Zeitraum, plus Drucken und PDF.</li>
-      <li><b>Über die Jahre.</b> Alle Jahre mit Daten, unabhängig vom gewählten Zeitraum. Ein Balken ist ein Monat, ohne Tag. Du wählst die Balken (Trainingsminuten, Anzahl Trainings oder Volumen) und die Linie (Gewicht, Muskelmasse oder Fett %). Dunkler, wenn der Monat niedriger lag als dein höchster Monat. Volumen ist nur der Gym Monster.</li>
-      <li><b>Zahlen.</b> Kacheln für den Zeitraum: Trainings, je Woche, Zeit, kcal, Wochenserie, Lieblingstag, Volumen, Sätze, Wiederholungen je Satz, schwerstes Gewicht, Rekorde und Muskelgruppen.</li>
-      <li><b>Cardio.</b> Aktivitäten aus Apple Health in diesem Zeitraum.</li>
-      <li><b>Balance und Masse.</b> Links die Verteilung des Volumens, rechts Muskelmasse gegen das Trainingsvolumen.</li>
-      <li><b>Kraft.</b> Der Index je Muskelgruppe. 100 ist der Anfang des Zeitraums. Ein Punkt schaltet eine Gruppe an oder aus.</li>
-      <li><b>Kilometer und Schritte.</b> Kilometer je Woche und Schritte je Tag.</li>
-      <li><b>Je Muskelgruppe.</b> Volumen, Sätze und das beste geschätzte 1RM.</li>
-      <li><b>Sätze je Woche.</b> Ein Balken je Muskelgruppe. Grün liegt in der Richtlinie für Anfänger, etwa 6 bis 12 Arbeitssätze.</li>
-      <li><b>Detail.</b> Dieselben Muskelgruppen in einer Tabelle, je Woche.</li>
-      <li><b>Je Übung.</b> Volumen und das schwerste Gewicht je Übung. Die Progression ist der Unterschied im geschätzten 1RM zwischen den letzten zwei Wochen, in denen du die Übung gemacht hast. Pro Woche zählt der Median der Einheiten.</li>
-      <li><b>Muster.</b> Welche Bewegungsmuster (Drücken, Ziehen, Kniebeuge) du gemacht hast.</li>
-      <li><b>Kalender.</b> Dieselben acht Wochen wie in der Übersicht, für den gewählten Zeitraum.</li>
-      <li><b>Wann.</b> An welchen Tagen und Stunden du trainierst. Das Häkchen zählt Gehen und Radfahren mit.</li>
-      <li><b>Erholung und Energie.</b> Ob die Belastung zur Erholung passt, und die verbrannte Energie neben dem Gewicht.</li>
-    </ol>
+    <img class="guide-shot" src="/guide/voortgang-trainingen.png" alt="Bereich Trainings">
+    <p class="guide-cap muted small">Trainings: das Protokoll mit Suche; eine Zeile öffnet den Bericht dieses Trainings. Daneben der Kalender mit deiner ganzen Historie, pro Monat oder pro Jahr.</p>
+    <img class="guide-shot" src="/guide/voortgang-kracht.png" alt="Bereich Kraft">
+    <p class="guide-cap muted small">Kraft: der Index pro Muskelgruppe (100 ist der Beginn des Zeitraums), Übung im Zeitverlauf und die Tabelle pro Übung. Klicke eine Übung in der Tabelle und die Grafik darüber zeigt sie. Unten die Rekorde.</p>
+    <img class="guide-shot" src="/guide/voortgang-spiergroepen.png" alt="Bereich Muskelgruppen">
+    <p class="guide-cap muted small">Muskelgruppen: Sätze pro Muskelgruppe pro Woche (Grün liegt im Richtwert von etwa 6 bis 12 Arbeitssätzen), die Balance Drücken gegen Ziehen und oben gegen unten, Muskelmasse gegen Volumen und die Tabellen pro Muskelgruppe.</p>
+    <img class="guide-shot" src="/guide/voortgang-activiteit.png" alt="Bereich Aktivität">
+    <p class="guide-cap muted small">Aktivität: Cardio und Aktivitäten aus Apple Health, Kilometer pro Woche, Schritte pro Tag und wann du trainierst.</p>
     <h4>Einstellungen</h4>
-    <p>Links das Menü, rechts der offene Teil. Sam Demo ist kein Administrator, deshalb fehlen KI-Coach und Benutzer. Die beiden siehst du nur als Administrator.</p>
-    <img class="guide-shot" src="/guide/instellingen.png" alt="Einstellungen, mit dem Speediance-Konto offen">
+    <p>Links das Menü, rechts der geöffnete Bereich, hier Profil. Sam Demo ist kein Administrator, darum fehlen KI-Coach und Benutzer. Diese beiden siehst du nur als Administrator.</p>
+    <img class="guide-shot" src="/guide/instellingen.png" alt="Einstellungen, mit geöffnetem Profil">
     <ul>
-      <li><b>Speediance-Konto.</b> E-Mail, Passwort, Region und Gym Monster. Speichern und testen holt den Katalog. Mein Gerät erkennen wählt das Modell.</li>
-      <li><b>Training.</b> Ziel, Tage, Minuten, Erfahrung, Deload, Aufwärmen, Abwärmen und ob die Woche ein Plan ist.</li>
-      <li><b>Körper und Ziele.</b> Geschlecht, Geburtsjahr, Geburtsdatum, maximale Herzfrequenz, Figur und Größe. Die steuern die Grafiken und den Score.</li>
+      <li><b>Speediance-Konto.</b> E-Mail, Passwort, Region und Gym Monster. Speichern und testen ruft den Katalog ab. Mein Gerät erkennen wählt das Modell.</li>
+      <li><b>Training.</b> Ziel, Tage, Minuten, Erfahrung, Deload, Aufwärmen, Abkühlen und ob die Woche ein Plan ist.</li>
+      <li><b>Profil.</b> Geschlecht, Geburtsdatum, maximale Herzfrequenz, Figur und Größe. Diese steuern die Richtwerte, die Herzfrequenzzonen und die Bewertung.</li>
       <li><b>Apple Health.</b> Hier erstellst du den Verbindungsschlüssel. Wie das geht, steht unter Neu: verbinden.</li>
-      <li><b>Withings.</b> Der Knopf Withings verbinden. Die Client ID trägt nur der Administrator ein.</li>
+      <li><b>Withings.</b> Die Schaltfläche Withings verbinden. Die Client ID trägt nur der Administrator ein.</li>
       <li><b>E-Mail.</b> Deine Adresse, und ob du nach einem Training ein PDF willst. Den Mailserver richtet der Administrator ein.</li>
-      <li><b>Sync und Katalog.</b> Wann die letzte Synchronisation war und wie viele Übungen es für dein Gerät gibt.</li>
+      <li><b>Sync und Katalog.</b> Wann die letzte Synchronisierung war, und wie viele Übungen es für dein Gerät gibt.</li>
       <li><b>Anleitung.</b> Dieser Text.</li>
       <li><b>Bedingungen.</b> Der Text, den du beim ersten Start akzeptierst.</li>
       <li><b>Über GymCoach.</b> Version und Lizenz.</li>
@@ -213,7 +201,7 @@ export default [
       <li><b>Volumen.</b> Frauen vertragen oft etwas mehr Volumen pro Training, ohne sich langsamer zu erholen. <i>GymCoach:</i> Fokusübungen bis zu 5 Sätze statt 4, und Grundübungen einen zusätzlichen Satz, wenn die Zeit es zulässt (nicht in einer Deload-Woche).</li>
       <li><b>Maximale Herzfrequenz.</b> Für Frauen gibt es eine eigene, besser passende Formel: Gulati, 206 − 0,88 × Alter. Für Männer und allgemein: Tanaka, 208 − 0,7 × Alter. Wenn du dein echtes Maximum aus einem Test kennst, trage es ein; es hat immer Vorrang.</li>
       <li><b>Deine eigene Erholung zählt am meisten.</b> Die Unterschiede zwischen Menschen sind größer als zwischen Männern und Frauen. Darum schaut GymCoach auch auf deine eigenen Sätze: Sinken deine Wiederholungen in späteren Sätzen im Schnitt um 20 % oder mehr, wird die Pause 25 % länger; schaffst du dreimal hintereinander in jedem Satz alle Wiederholungen, etwas kürzer (−10 %). Die Pause bleibt zwischen 30 s (Isolation 20 s) und 180 s.</li>
-      <li><b>Alter.</b> Bestimmt die geschätzte maximale Herzfrequenz, die Richtwerte für Körperfett, die VO2max-Grenzen und die Pulswellengeschwindigkeit. Das Geburtsdatum setzt das Alter im Gesundheitsstatus am Messtag; ohne Datum gilt das Geburtsjahr. Der KI-Coach erhält dein Alter und Geschlecht und weiß, dass Krafttraining ab etwa 50 Jahren für Knochen und Muskelmasse besonders wichtig wird.</li>
+      <li><b>Alter.</b> Bestimmt die geschätzte maximale Herzfrequenz, die Richtwerte für Körperfett, die VO2max-Grenzen und die Pulswellengeschwindigkeit. Dein Alter kommt aus deinem Geburtsdatum (Einstellungen → Profil), im Gesundheitsstatus an jedem Messtag. Ein früher eingetragenes Geburtsjahr gilt weiter, solange es kein Datum gibt. Der KI-Coach erhält dein Alter und Geschlecht und weiß, dass Krafttraining ab etwa 50 Jahren für Knochen und Muskelmasse besonders wichtig wird.</li>
       <li><b>Körperfigur.</b> Die Muskelkarten zeigen eine männliche, weibliche oder neutrale Figur. Nur die Form unterscheidet sich.</li>
     </ul>
     <p class="muted small">Bei <i>nicht-binär</i>, <i>anderes</i> oder <i>möchte ich nicht angeben</i> wählst du selbst, welche Tabelle GymCoach verwendet (oder keine: dann die allgemeinen Werte) und welche Figur du siehst. Was du wählst, wirkt sich nur auf diese Berechnungen aus.</p>`,
@@ -228,10 +216,10 @@ export default [
       <dt>Gleichgewicht</dt><dd>Arbeitssätze Drücken gegenüber Ziehen und Oberkörper gegenüber Unterkörper. Etwa 1 : 1 ist ausgeglichen.</dd>
       <dt>Rekorde</dt><dd>Ein Rekord ist ein Training, in dem eine Übung ein höheres geschätztes 1RM erreicht hat als je zuvor.</dd>
       <dt>Vergleich im Bericht</dt><dd>Mit dem Durchschnitt der letzten 4 Male, die du dasselbe Training auf dem Gym Monster gemacht hast (die Wochennummer im Namen zählt nicht), sonst mit deinen letzten 4 Trainings. Ein Spaziergang am selben Tag zählt nicht.</dd>
-      <dt>Jahresbericht</dt><dd>Unter Rückblick öffnet Jahresbericht ein PDF der letzten 52 Wochen: Balken für den Gesundheitsscore, Gewicht, Übungen und Minuten pro Woche, und Trainings gestapelt nach Art. Der Score bleibt stehen bis zur nächsten Messung, damit du die Veränderung über das Jahr siehst. Gym Monster und deine anderen Sportarten. Plus Gesundheitsscore und die wichtigsten Zahlen. Eine Seite, druckfertig.</dd>
+      <dt>Jahresbericht</dt><dd>Unter Fortschritt öffnet Jahresbericht ein PDF der letzten 52 Wochen: Balken für den Gesundheitsscore, Gewicht, Übungen und Minuten pro Woche, und Trainings gestapelt nach Art. Der Score bleibt stehen bis zur nächsten Messung, damit du die Veränderung über das Jahr siehst. Gym Monster und deine anderen Sportarten. Plus Gesundheitsscore und die wichtigsten Zahlen. Eine Seite, druckfertig.</dd>
       <dt>Zeit unter Spannung und Pausen</dt><dd>Aus den Zeiten, die der Gym Monster pro Wiederholung und pro Pause speichert.</dd>
       <dt>Herzfrequenz</dt><dd>Pro Satz vom Gym Monster (mit Brustgurt); der Verlauf über das ganze Training, einschließlich der Pausen, kommt aus Apple Health (Apple Watch). Zonen: 50–60 % deines Maximums Erholung, 60–70 % Grundlage, 70–80 % aerob, 80–90 % Schwelle, 90 %+ Maximum.</dd>
-      <dt>Erholung</dt><dd>Der Erholungswert nutzt deinen Ruhepuls aus Apple Health (Apple Watch): den Durchschnitt der letzten 7 Tage gegenüber den 4 Wochen davor. Gibt es weniger als 10 solcher Tage, dann die Messungen der Withings-Waage. Im Rückblick und unter Körper kommt der Ruhepuls aus Apple Health, sobald es Tage gibt, sonst von der Waage. 3 Schläge höher: Achtung; 5 oder mehr: wahrscheinlich nicht erholt, oder du wirst krank.</dd>
+      <dt>Erholung</dt><dd>Der Erholungswert nutzt deinen Ruhepuls aus Apple Health (Apple Watch): den Durchschnitt der letzten 7 Tage gegenüber den 4 Wochen davor. Gibt es weniger als 10 solcher Tage, dann die Messungen der Withings-Waage. Unter Körper kommt der Ruhepuls aus Apple Health, sobald es Tage gibt, sonst von der Waage. 3 Schläge höher: Achtung; 5 oder mehr: wahrscheinlich nicht erholt, oder du wirst krank.</dd>
       <dt>Körper</dt><dd>BMI nach der WHO. Körperfett nach den Tabellen von Gallagher et al. (2000), nach Alter und Geschlecht. FFMI (fettfreie Masse ÷ Größe²), mit Grenzen nach Geschlecht. Pulswellengeschwindigkeit mit Grenzen nach Alter; ein höherer Wert bedeutet steifere Gefäße. Gewicht, Fett, Muskelmasse, FFMI, Pulswellengeschwindigkeit und ECW/TBW kommen von der Withings-Waage. ECW/TBW ist das Wasser außerhalb der Zellen geteilt durch das gesamte Körperwasser; unter 0,40 ist üblich, darüber zählt die Tendenz. Ruhepuls, HRV und VO2max auf derselben Seite kommen von der Apple Watch.</dd>
       <dt>Energie und Schritte</dt><dd>Aktive Energie aus Apple Health (was du über deinen Grundumsatz hinaus verbrennst); ohne Apple Health die Kalorien deiner Trainings. Schrittziel standardmäßig 8.000 pro Tag. Für Gehen, Schwimmen und andere Aktivitäten stellst du unter Ziel ein Wochenziel. Im Wochenplan gehört die Aktivität zur ganzen Woche, nicht zu einem Tag und einer Uhrzeit. Der Vorschlag daneben kommt aus deinen letzten vier Wochen in Apple Health, oder aus einer festen Richtlinie, wenn diese Messung noch fehlt.</dd>
       <dt>Gesundheitsscore</dt><dd>Eine Zahl von 1,0 bis 10,0 für dein Geschlecht und dein Alter, auf der Übersicht und unter Körper. Vier Kategorien zählen: Körperzusammensetzung, Herz und Gefäße, Kondition und Erholung, und Sonstiges. Jede Messung in einer Kategorie zählt gleich schwer. Gewicht, Fett, Muskelmasse, FFMI, viszerales Fett, Knochenanteil, Pulswellengeschwindigkeit, Gefäßalter, Stoffwechselalter, Nervengesundheit und das Verhältnis von extrazellulärem zu Gesamtkörperwasser kommen von der Withings-Waage, als Mittel der letzten zwei Wägungen. Ruhepuls und HRV sind sieben Tage aus Apple Health; VO2max ist die letzte Schätzung der Apple Watch. Ein höherer Score ist immer besser. Bei der Messung selbst ist Grün die gesündere Richtung: ein BMI, der auf 22 zugeht, ist grün, ein BMI, der sich weiter von 22 entfernt, ist rot. Die Scorezahl bekommt dieselbe Farbe. Das fasst deine eigenen Zahlen zusammen. Es ist keine Diagnose.</dd>

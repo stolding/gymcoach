@@ -60,124 +60,112 @@ export default [
       <li><b>Hent.</b> GymCoach henter treningsøktene dine fra Speediance-kontoen din: per øvelse sett, repetisjoner, vekter, tider og (hvis du bruker pulsbånd) pulsen din.</li>
       <li><b>Planlegg.</b> Faste regler gjør innstillingene og historikken din om til en ukeplan. KI-coachen (hvis den er satt opp) kan deretter komme med forslag, men bare innenfor grenser, og du bestemmer.</li>
       <li><b>På maskinen.</b> Med ett klikk ligger en treningsøkt på Gym Monster som et program, med vekter, repetisjoner og pause allerede fylt inn.</li>
-      <li><b>Se tilbake.</b> En rapport etter hver treningsøkt; pluss Trening og Tilbakeblikk, sammen med Withings-målingene dine og aktivitetene dine fra Apple Health.</li>
+      <li><b>Se tilbake.</b> En rapport etter hver treningsøkt; pluss fanen Fremgang, sammen med Withings-målingene dine og aktivitetene dine fra Apple Health.</li>
     </ol>
     <p>Alt kjører på din egen server. Dataene dine går bare til Speediance, Withings og Apple (som du kobler til selv) og, hvis du bruker KI-coachen, til KI-tjenesten administratoren har valgt.</p>`,
   },
   {
     id: 'schermen', title: 'Skjermene',
-    html: `<p>Skjermbildene er av en eksempelbruker, Sam Demo. Treninger, vekt og Apple Health er oppdiktet. På oversikten av en fane står oransje nummer. Deretter kommer et nærbilde av hver blokk. Bildene viser den nederlandske appen.</p>
+    html: `<p>Skjermbildene viser en eksempelbruker, Sam Demo. Økter, vekt og Apple Health er oppdiktet. Oversikten for en fane har oransje numre. Etter det kommer et nærbilde per blokk.</p>
+    <p>Øverst er det seks faner: Oversikt, Plan, Mål, Kropp, Fremgang og Innstillinger. Til høyre står Synk, knappen for tema (mørkt, lyst eller automatisk) og din egen meny med språk og logg ut.</p>
     <h4>Oversikt</h4>
-    <p>Dette er startsiden. En hilsen øverst, deretter blokkene under hverandre.</p>
-    <img class="guide-shot" src="/guide/overzicht.png" alt="Oversikten til Sam Demo, med et nummer på hver blokk">
+    <p>Startsiden: hva som skjer i dag og hvordan uken går.</p>
+    <img class="guide-shot" src="/guide/overzicht.png" alt="Oversikt for Sam Demo, med et nummer på hver blokk">
     <ol>
-      <li><b>Hilsen.</b> Dato, navnet ditt og et tips, for eksempel en rekord eller hvor mange treninger som fortsatt er åpne denne uken.</li>
-      <li><b>Restitusjon og poeng.</b> Til venstre om du er uthvilt (hvilepuls, HRV, fullførte repetisjoner). Til høyre helsepoengene fra 0 til 10, høyere er bedre, med linjen over ukene.</li>
-      <li><b>Muskeltrøtthet.</b> Figuren og en linje per muskelgruppe viser prosent trett. Fargen starter grønn (uthvilt) og går via oransje mot rødt. Over 100 % forblir rødt. Knappene slår en muskelgruppe av eller på.</li>
-      <li><b>Neste trening.</b> Den neste treningen som fortsatt er åpen, med beregnet tid.</li>
-      <li><b>Ukemål.</b> Ringen teller øktene i planen, også en gåtur. Ved ukemålet er sirkelen full. Hver neste runde er en egen ring, litt lysere enn den forrige.</li>
-      <li><b>Rekke.</b> Hvor mange uker på rad du nådde ukemålet.</li>
-      <li><b>Volum.</b> Kilo denne uken, sammenlignet med forrige uke.</li>
-      <li><b>Minutter.</b> Treningstid og kcal denne uken.</li>
-      <li><b>Kropp.</b> Siste vekt, fettprosent og retningen de siste ukene.</li>
-      <li><b>Helsestatus.</b> En tekst fra KI-coachen om de siste fire ukene. Uten KI-coach står det «Maak status» her.</li>
-      <li><b>Mål.</b> Om du ligger på skjema, med streken for dagens kcal og protein. Knappen åpner fanen Mål.</li>
-      <li><b>Styrke.</b> Beregnet 1RM for de tyngste øvelsene de siste fire ukene, med en liten linje.</li>
+      <li><b>Hilsen.</b> Dato og uke, navnet ditt og et tips, for eksempel en rekord eller hvor mange økter som gjenstår denne uken.</li>
+      <li><b>I dag.</b> Neste økt med tid, øvelser og planlagte kilo, og knappen for å sende den til Gym Monster. Til høyre ringen for ukemålet med rekken din, restitusjonen din (hvilepuls, HRV, oppnådde repetisjoner) og de mest slitne muskelgruppene.</li>
+      <li><b>Fliser.</b> Volum og treningstid denne uken, siste vekt med retning, og helsepoengsummen fra 0 til 10.</li>
+      <li><b>Denne uken.</b> Settene du har gjort mot det som ville vært gjort på dette tidspunktet i uken, med økter og minutter. Rødt er bak planen, grønt er foran.</li>
+      <li><b>Helsestatus.</b> En tekst fra KI-coachen om de siste fire ukene. Uten KI-coach står det fortsatt «Lag status» her.</li>
+      <li><b>Muskeltretthet.</b> Figuren er tilstanden nå, linjene er prosent sliten per dag. Grønt er uthvilt, via oransje til rødt. Klikk en muskelgruppe for å følge den.</li>
+      <li><b>Mål.</b> Om du er i rute, med dagens kcal og protein. Knappen går til Mål.</li>
+      <li><b>Styrke.</b> Anslått 1RM for de tyngste øvelsene dine de siste fire ukene, med en liten linje.</li>
       <li><b>Rekorder.</b> Nye rekorder de siste fjorten dagene.</li>
-      <li><b>Kalender.</b> Åtte uker. En rute er en treningsdag; fargen er minuttene den dagen. Pek på en uke for ukessummen, klikk en dag for øvelsene.</li>
-      <li><b>Planen denne uken.</b> Figuren viser utmattelse: under 20 % grønt, deretter via oransje mot rødt, over 100 % rødt. Ved siden av antall treninger, arbeidssettene og de tyngste muskelgruppene.</li>
+      <li><b>Kalender.</b> Åtte uker på rad; fargen er minuttene den dagen. Klikk en dag for øvelsene.</li>
+      <li><b>Plan denne uken.</b> Figuren viser settene per muskelgruppe i blått: jo lysere, jo flere. Ved siden av antall økter, arbeidssett og planlagt volum.</li>
     </ol>
-    <img class="guide-shot" src="/guide/overzicht-herstel.png" alt="Restitusjon til venstre og helsepoengene til høyre">
-    <p class="guide-cap muted small">Restitusjon og poeng ved siden av hverandre. Grønt betyr at ingenting står imot. Poengene nevner hva som telte, her fettprosent og BMI.</p>
-    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskeltrøtthet med figur og linjer">
-    <p class="guide-cap muted small">Muskeltrøtthet. Figuren er standen nå. Linjene er prosent trett per dag.</p>
-    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Neste trening og ukeringen">
-    <p class="guide-cap muted small">Neste trening til venstre, ringen for ukemålet til høyre.</p>
-    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Fliser, helsestatus og mål">
-    <p class="guide-cap muted small">De fire flisene, deretter helsestatusen og sammendraget av målet.</p>
+    <img class="guide-shot" src="/guide/overzicht-volgende.png" alt="Kortet I dag">
+    <p class="guide-cap muted small">I dag: til venstre neste økt, til høyre ukemålet, restitusjonen din og de mest slitne musklene.</p>
+    <img class="guide-shot" src="/guide/overzicht-midden.png" alt="Fliser og Denne uken">
+    <p class="guide-cap muted small">De fire flisene, og under dem om du ligger foran eller bak denne ukens plan.</p>
+    <img class="guide-shot" src="/guide/overzicht-spieren.png" alt="Muskeltretthet">
+    <p class="guide-cap muted small">Muskeltretthet. Figuren er tilstanden nå; linjene er prosent sliten per dag.</p>
     <img class="guide-shot" src="/guide/overzicht-kracht.png" alt="Styrke og rekorder">
     <p class="guide-cap muted small">Styrke til venstre, rekorder til høyre.</p>
-    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Treningskalender og planen for denne uken">
-    <p class="guide-cap muted small">Kalender til venstre, planen for denne uken til høyre.</p>
+    <img class="guide-shot" src="/guide/overzicht-kalender.png" alt="Kalender og denne ukens plan">
+    <p class="guide-cap muted small">Kalenderen over åtte uker og denne ukens plan.</p>
     <h4>Plan</h4>
-    <p>Her ligger uken som går til Gym Monster. Du endrer den bare på datamaskinen.</p>
+    <p>Uken som går til Gym Monster. Her endrer du den.</p>
     <img class="guide-shot" src="/guide/plan.png" alt="Fanen Plan for Sam Demo">
     <ol>
-      <li><b>Topp og knapper.</b> Uken, pilene til en eldre uke, og knappene for en ny trening, et nytt forslag og KI-coachen.</li>
-      <li><b>Muskler og tid.</b> Foran og bak. Listen ved siden av er planlagt tid og sett per muskelgruppe. Klikk en gruppe for å se den på figuren.</li>
-      <li><b>Treninger.</b> Ett kort per dag: navn, minutter, øvelser, og om den allerede er gjort. Utviding viser sett og vekter. Under sender du den til apparatet, redigerer den eller bytter den ut.</li>
-      <li><b>Maler.</b> Treninger du lagrer selv, og treninger som er delt på denne serveren.</li>
-      <li><b>Programmer.</b> Det som allerede ligger på Gym Monster-kontoen din. Listen henter du med Vis programmer.</li>
+      <li><b>Topp og knapper.</b> Uken, med piler til tidligere uker. + Ny økt, Send uken til Gym Monster (tallet er hvor mange økter som ennå ikke, eller endret, ligger på apparatet) og ⋯ med Nytt forslag. Med en KI-coach finnes også KI-coach-råd.</li>
+      <li><b>Ukestripe.</b> Mandag til søndag, per dag øktene med status: Utkast, På apparatet, Endret eller Fullført. I dag har en ramme. Dra en økt til en annen dag for å flytte den.</li>
+      <li><b>Muskelgrupper.</b> Figuren og settene per muskelgruppe denne uken, med retningslinjebåndet på 6 til 12 sett. Topp 8 som standard; «vis alle» gir resten. Klikk en muskelgruppe for å se den i figuren.</li>
+      <li><b>Økter.</b> Et kort per økt med øvelser, sett og vekter. Nederst Send til Gym Monster, Rediger og ⋯ (bytt ut, slett, lagre som mal). En utendørsaktivitet viser ukemålet ditt og hva som gjenstår.</li>
+      <li><b>Administrasjon.</b> Malene dine og programmene som allerede ligger på Gym Monster, sammenslått.</li>
     </ol>
-    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Figuren og muskellisten for uken">
-    <p class="guide-cap muted small">Ukeoversikten: figuren og fordelingen på muskelgruppene.</p>
-    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Tre treningskort, to av dem allerede gjort">
-    <p class="guide-cap muted small">Dagene i uken. En fullført økt har en heltrukken grønn kant. En stolpe under målet viser om du gikk forbi det: den ekstra delen er lysere. En uteaktivitet som er i gang men ikke har nådd ukemålet, har en stiplet oransje kant. Kardio ute har ikke et program på apparatet; aktiviteten kommer fra Apple Health.</p>
+    <img class="guide-shot" src="/guide/plan-spieren.png" alt="Muskelgrupper denne uken">
+    <p class="guide-cap muted small">Muskelgrupper denne uken: figuren og settene per muskelgruppe, med retningslinjebåndet.</p>
+    <img class="guide-shot" src="/guide/plan-sessies.png" alt="Øktkort">
+    <p class="guide-cap muted small">Ukens økter. Fullført har en grønn ramme. Kondisjon ute har ikke noe program på apparatet; den aktiviteten kommer fra Apple Health.</p>
     <h4>Mål</h4>
-    <p>Det du spiser mot det som passer målet. Vekten selv blir under Kropp.</p>
+    <p>Hva du vil oppnå og hva du spiser for det. Selve vekten ligger under Kropp.</p>
     <img class="guide-shot" src="/guide/doel.png" alt="Fanen Mål for Sam Demo">
     <ol>
-      <li><b>Mål og stand.</b> De beregnede kcal og proteinet, og om dagen allerede er der.</li>
-      <li><b>Sett et mål.</b> Kropp (kilo og uker), styrke per muskelgruppe, skritt per dag og aktiviteter per uke. Lagring lar målet begynne på nytt.</li>
-      <li><b>Vekt.</b> Målingene dine og den rette linjen til målvekten.</li>
-      <li><b>Inntak.</b> Det du spiste, mot målkcal den dagen. Tidligere dager bruker den ekte aktiviteten fra Apple Health. I dag blir snittet av 7 dager, og det går opp når en trening er planlagt.</li>
-      <li><b>Styrke.</b> Indeksen for den valgte muskelgruppen, her ryggen, mot linjen for styrkemålet.</li>
-      <li><b>Dager.</b> En tabell per dag: trening, skritt, inntak og om det holdt seg innenfor målet.</li>
+      <li><b>Topp.</b> Siden når målet har pågått, og knappen Juster målet.</li>
+      <li><b>Status per mål.</b> Et kort per mål: vekt, muskelmasse, styrke per muskelgruppe, skritt (snitt over 28 dager) og hver aktivitet denne uken. Linjen går mot sluttmålet; etiketten sier I rute, Obs eller Nådd.</li>
+      <li><b>Spise i dag.</b> Hvor mange kcal du har igjen i dag, og proteinet. «Hvordan er dette beregnet?» viser regnestykket: hvileforbruk, vedlikehold og underskuddet eller overskuddet for målet ditt.</li>
+      <li><b>Vekt.</b> Målingene dine og den rette linjen mot målvekten.</li>
+      <li><b>Inntak.</b> Hva du spiste mot dagens mål-kcal. Tidligere dager bruker ekte bevegelse fra Apple Health; i dag snittet over 7 dager, høyere når en økt er planlagt.</li>
+      <li><b>Kalorier og vekt.</b> Aktiv energi per uke ved siden av vekten din, over de siste 12 ukene.</li>
+      <li><b>Styrke.</b> Styrkeindeksen for valgt muskelgruppe, her ryggen, mot linjen for styrkemålet.</li>
+      <li><b>Per dag.</b> De siste 7 dagene, nyeste først. Kolonner uten data utelates; Alle dager viser resten.</li>
     </ol>
-    <img class="guide-shot" src="/guide/doel-formulier.png" alt="Skjemaet for å sette et mål">
-    <p class="guide-cap muted small">Skjemaet. Skritt og aktiviteter står under; dem ser du på hele siden ovenfor.</p>
+    <img class="guide-shot" src="/guide/doel-formulier.png" alt="Vinduet Juster målet">
+    <p class="guide-cap muted small">Juster målet åpner dette vinduet. Velg øverst Gå ned, Hold vekten, Gå opp eller Bare styrke. Skriv inn en målvekt og en sluttdato (eller velg 8, 16 eller 26 uker), og eventuelt mer muskelmasse i kg. Under det styrkemålene per muskelgruppe, og Bevegelse: skritt og aktiviteter per uke. Til høyre ser du med en gang hva det betyr: mat og protein per dag, tempo, sluttdato og om det er mulig. For raskt? Én knapp setter den tidligste mulige datoen. Det du ikke endrer, starter ikke på nytt.</p>
     <h4>Kropp</h4>
-    <p>Vekten og sammensetningen. Ingen treningsgraf.</p>
+    <p>Vekten, sammensetningen din og restitusjonen din.</p>
     <img class="guide-shot" src="/guide/lichaam.png" alt="Fanen Kropp for Sam Demo">
     <ol>
-      <li><b>Tittel.</b> Kroppsvekt.</li>
-      <li><b>Vekt.</b> Om Withings er koblet til, og en knapp for å legge inn en måling selv.</li>
-      <li><b>Helsepoeng.</b> Samme poengsum som på Oversikt, her med kategoriene kropp, hjerte, kondisjon og annet.</li>
-      <li><b>Sammensetning.</b> Fliser for vekt, fett, muskelmasse og de andre verdiene fra vekten, med en graf. Grønt eller rødt følger om poengsummen blir bedre eller dårligere, ikke om tallet steg. Dra et rektangel over grafen for å zoome inn på den perioden; dobbeltklikk eller datoknappen viser den valgte perioden igjen.</li>
-      <li><b>Målinger.</b> Listen, sammenfoldet. Åpne den for hver veiedag.</li>
+      <li><b>Withings.</b> Om vekten er tilkoblet og når siste måling var, med Hent nå eller Koble til Withings, og Legg til måling.</li>
+      <li><b>Helsepoengsum.</b> Samme poengsum som på Oversikt, på en fast skala fra 0 til 10, med de fire delene ved siden av. «Per måling» viser hva hver verdi bidrar med.</li>
+      <li><b>Målinger.</b> I tre grupper: sammensetning (vekt, fett % og muskelmasse store, med utviklingen), hjerte og kar, og kondisjon og annet. Etiketten Bra, Obs eller Viktig følger referanseverdiene for alder og kjønn. Klikk en måling for grafen.</li>
+      <li><b>Graf.</b> Utviklingen for valgt måling, med referanseverdiene som bakgrunn. Dra over grafen for å zoome inn; dobbeltklikk eller datoknappen viser valgt periode igjen.</li>
+      <li><b>Restitusjon.</b> Treningsminuttene dine per uke mot hvilepulsen, over de siste 8 ukene, med restitusjonspoengsummen.</li>
+      <li><b>Alle målinger.</b> Hver veiedag, sammenslått.</li>
     </ol>
-    <h4>Trening</h4>
-    <p>Det du gjorde på Gym Monster. Klikk en rad for øvelser, sett og vekter.</p>
-    <img class="guide-shot" src="/guide/training.png" alt="Fanen Trening for Sam Demo">
+    <p>Avviker en veiing mye fra dagene rundt, for eksempel fordi noen andre stod på vekten, vises meldingen <b>Uvanlig veiing</b> på Oversikt, Kropp og Mål. Til du velger, teller den målingen ikke noe sted. <b>Slett</b> fjerner den, også ved en senere Withings-synkronisering; <b>Tell med likevel</b> beholder den.</p>
+    <h4>Fremgang</h4>
+    <p>Alt om en periode du velger øverst til høyre. Skriv ut og PDF tar med alle delene.</p>
+    <img class="guide-shot" src="/guide/voortgang.png" alt="Fanen Fremgang for Sam Demo, med Sammendrag åpen">
     <ol>
-      <li><b>Tittel.</b> Trening.</li>
-      <li><b>Grafer.</b> Tre ved siden av hverandre: treninger per uke, volum per uke og minutter per uke.</li>
-      <li><b>Treninger.</b> Tabellen. En rad åpner rapporten for den treningen.</li>
-      <li><b>Per øvelse.</b> Velg en øvelse. Grafen er utviklingen i beregnet 1RM.</li>
+      <li><b>Periode og utskrift.</b> Perioden gjelder hele fanen. Ved siden av Skriv ut, Årsoversikt (en PDF over 52 uker) og PDF.</li>
+      <li><b>Deler.</b> Sammendrag, Treningsøkter, Styrke, Muskelgrupper og Aktivitet. Valget ditt huskes.</li>
+      <li><b>Tall.</b> Fliser over perioden: økter, per uke, tid, kcal, ukerekke, favorittdag, volum, sett, repetisjoner per sett, tyngste sett, rekorder og muskelgrupper.</li>
+      <li><b>Per uke.</b> Økter, volum og minutter per uke.</li>
+      <li><b>Gjennom årene.</b> Alle år med data, uavhengig av perioden. En stolpe er en måned. Du velger stolpene (minutter, økter eller volum) og linjen (vekt, muskelmasse eller fett %).</li>
     </ol>
-    <h4>Tilbakeblikk</h4>
-    <p>Alt for en periode du velger øverst til høyre. Utskrift og PDF bruker samme periode. Siden er lang; numrene går ovenfra og ned.</p>
-    <img class="guide-shot" src="/guide/terugkijken.png" alt="Fanen Tilbakeblikk for Sam Demo">
-    <ol>
-      <li><b>Topp.</b> Perioden, pluss Skriv ut og PDF.</li>
-      <li><b>Over årene.</b> Alle år med data, uavhengig av den valgte perioden. En stolpe er en måned, uten dag. Du velger stolpene (treningsminutter, antall treninger eller volum) og linjen (vekt, muskelmasse eller fett %). Mørkere når måneden lå lavere enn din høyeste måned. Volum er bare Gym Monster.</li>
-      <li><b>Tall.</b> Fliser for perioden: treninger, per uke, tid, kcal, ukerekke, favorittdag, volum, sett, repetisjoner per sett, tyngste vekt, rekorder og muskelgrupper.</li>
-      <li><b>Kardio.</b> Aktiviteter fra Apple Health i denne perioden.</li>
-      <li><b>Balanse og masse.</b> Fordelingen av volumet til venstre, muskelmasse mot treningsvolumet til høyre.</li>
-      <li><b>Styrke.</b> Indeksen per muskelgruppe. 100 er starten av perioden. En prikk slår en gruppe av eller på.</li>
-      <li><b>Kilometer og skritt.</b> Kilometer per uke og skritt per dag.</li>
-      <li><b>Per muskelgruppe.</b> Volum, sett og det beste beregnede 1RM.</li>
-      <li><b>Sett per uke.</b> En stolpe per muskelgruppe. Grønt ligger i retningslinjen for nybegynnere, omtrent 6 til 12 arbeidssett.</li>
-      <li><b>Detalj.</b> De samme muskelgruppene i en tabell, per uke.</li>
-      <li><b>Per øvelse.</b> Volum og den tyngste vekten per øvelse. Progresjon er endringen i beregnet 1RM mellom de to siste ukene du gjorde øvelsen. Hver uke bruker medianen av øktene.</li>
-      <li><b>Mønstre.</b> Hvilke bevegelsesmønstre (press, trekk, knebøy) du gjorde.</li>
-      <li><b>Kalender.</b> De samme åtte ukene som på Oversikt, for den valgte perioden.</li>
-      <li><b>Når.</b> Hvilke dager og timer du trener. Avkrysningen teller med gange og sykling.</li>
-      <li><b>Restitusjon og energi.</b> Om belastningen passer restitusjonen, og forbrent energi ved siden av vekten.</li>
-    </ol>
+    <img class="guide-shot" src="/guide/voortgang-trainingen.png" alt="Delen Treningsøkter">
+    <p class="guide-cap muted small">Treningsøkter: loggen med søk; en rad åpner rapporten for den økten. Ved siden av kalenderen med hele historikken, per måned eller per år.</p>
+    <img class="guide-shot" src="/guide/voortgang-kracht.png" alt="Delen Styrke">
+    <p class="guide-cap muted small">Styrke: indeksen per muskelgruppe (100 er starten av perioden), Øvelse over tid og tabellen per øvelse. Klikk en øvelse i tabellen, så viser grafen over den. Nederst rekordene.</p>
+    <img class="guide-shot" src="/guide/voortgang-spiergroepen.png" alt="Delen Muskelgrupper">
+    <p class="guide-cap muted small">Muskelgrupper: sett per muskelgruppe per uke (grønt er innenfor retningslinjen på omtrent 6 til 12 arbeidssett), balansen skyv mot trekk og over mot under, muskelmasse mot volum, og tabellene per muskelgruppe.</p>
+    <img class="guide-shot" src="/guide/voortgang-activiteit.png" alt="Delen Aktivitet">
+    <p class="guide-cap muted small">Aktivitet: kondisjon og aktiviteter fra Apple Health, kilometer per uke, skritt per dag og når du trener.</p>
     <h4>Innstillinger</h4>
-    <p>Menyen til venstre, den åpne delen til høyre. Sam Demo er ikke administrator, så KI-coach og Brukere mangler. De to ser du bare som administrator.</p>
-    <img class="guide-shot" src="/guide/instellingen.png" alt="Innstillinger, med Speediance-kontoen åpen">
+    <p>Menyen til venstre, den åpne delen til høyre, her Profil. Sam Demo er ikke administrator, så KI-coach og Brukere mangler. De to ser du bare som administrator.</p>
+    <img class="guide-shot" src="/guide/instellingen.png" alt="Innstillinger, med Profil åpen">
     <ul>
-      <li><b>Speediance-konto.</b> E-post, passord, region og Gym Monster. Lagre og test henter katalogen. Finn maskinen min velger modellen.</li>
-      <li><b>Trening.</b> Mål, dager, minutter, erfaring, deload, oppvarming, nedkjøling og om uken er én plan.</li>
-      <li><b>Kropp og mål.</b> Kjønn, fødselsår, fødselsdato, maksimal puls, figur og høyde. De styrer grafene og poengsummen.</li>
-      <li><b>Apple Health.</b> Her lager du tilkoblingsnøkkelen. Hvordan det gjøres, står under Ny: koble til.</li>
+      <li><b>Speediance-konto.</b> E-post, passord, region og Gym Monster. Lagre og test henter katalogen. Finn apparatet mitt velger modellen.</li>
+      <li><b>Trening.</b> Mål, dager, minutter, erfaring, deload, oppvarming, nedtrapping og om uken er én plan.</li>
+      <li><b>Profil.</b> Kjønn, fødselsdato, makspuls, figur og høyde. De styrer referanseverdiene, pulssonene og poengsummen.</li>
+      <li><b>Apple Health.</b> Her lager du koblingsnøkkelen. Hvordan står under Nytt: koble til.</li>
       <li><b>Withings.</b> Knappen Koble til Withings. Bare administratoren fyller inn Client ID.</li>
-      <li><b>E-post.</b> Adressen din, og om du vil ha en PDF etter en trening. Administratoren setter opp e-postserveren.</li>
-      <li><b>Synk og katalog.</b> Når siste synkronisering var, og hvor mange øvelser det finnes for maskinen din.</li>
-      <li><b>Håndbok.</b> Denne teksten.</li>
-      <li><b>Vilkår.</b> Teksten du godtar ved første start.</li>
+      <li><b>E-post.</b> Adressen din, og om du vil ha en PDF etter en økt. Administratoren setter opp e-postserveren.</li>
+      <li><b>Synk og katalog.</b> Når siste synkronisering var, og hvor mange øvelser det finnes for apparatet ditt.</li>
+      <li><b>Brukerveiledning.</b> Denne teksten.</li>
+      <li><b>Vilkår.</b> Teksten du godtar ved første oppstart.</li>
       <li><b>Om GymCoach.</b> Versjon og lisens.</li>
     </ul>`,
   },
@@ -213,7 +201,7 @@ export default [
       <li><b>Volum.</b> Kvinner tåler ofte litt mer volum per treningsøkt uten å restituere saktere. <i>GymCoach:</i> fokusøvelser opptil 5 sett i stedet for 4, og baseøvelser et ekstra sett når tiden tillater det (ikke i en deload-uke).</li>
       <li><b>Maksimal puls.</b> For kvinner finnes det en egen formel som passer bedre: Gulati, 206 − 0,88 × alder. For menn og generelt: Tanaka, 208 − 0,7 × alder. Hvis du kjenner den virkelige makspulsen din fra en test, legger du den inn; den har alltid forrang.</li>
       <li><b>Din egen restitusjon teller mest.</b> Forskjellene mellom personer er større enn mellom menn og kvinner. Derfor ser GymCoach også på dine egne sett: hvis repetisjonene dine i snitt faller med 20% eller mer i senere sett, blir pausen 25% lenger; hvis du klarer alle repetisjonene i hvert sett tre ganger på rad, litt kortere (−10%). Pausen holder seg mellom 30 s (isolasjonsøvelse 20 s) og 180 s.</li>
-      <li><b>Alder.</b> Bestemmer den anslåtte makspulsen, referanseområdene for kroppsfett, VO2max-grensene og pulsbølgehastigheten. Fødselsdatoen setter alderen i helsestatusen på måledagen; uten dato gjelder fødselsåret. KI-coachen får alderen og kjønnet ditt og vet at styrketrening blir ekstra viktig for skjelett og muskelmasse fra omtrent 50 år.</li>
+      <li><b>Alder.</b> Bestemmer den anslåtte makspulsen, referanseområdene for kroppsfett, VO2max-grensene og pulsbølgehastigheten. Alderen kommer fra fødselsdatoen din (Innstillinger → Profil), i helsestatusen på hver måledag. Et tidligere utfylt fødselsår gjelder så lenge det ikke finnes noen dato. KI-coachen får alderen og kjønnet ditt og vet at styrketrening blir ekstra viktig for skjelett og muskelmasse fra omtrent 50 år.</li>
       <li><b>Kroppsfigur.</b> Muskelkartene viser en mannlig, kvinnelig eller nøytral figur. Bare formen er forskjellig.</li>
     </ul>
     <p class="muted small">Med <i>ikke-binær</i>, <i>annet</i> eller <i>ønsker ikke å oppgi</i> velger du selv hvilken tabell GymCoach bruker (eller ingen: da de generelle verdiene) og hvilken figur du ser. Det du velger, påvirker bare disse beregningene.</p>`,
@@ -228,10 +216,10 @@ export default [
       <dt>Balanse</dt><dd>Arbeidssett press mot trekk, og overkropp mot underkropp. Omtrent 1 : 1 er balansert.</dd>
       <dt>Rekorder</dt><dd>En rekord er en treningsøkt der en øvelse nådde et høyere anslått 1RM enn noen gang før.</dd>
       <dt>Sammenligning i rapporten</dt><dd>Med gjennomsnittet av de siste 4 gangene du gjorde den samme økten på Gym Monster (ukenummeret i navnet teller ikke), ellers de siste 4 treningsøktene dine. En gåtur samme dag teller ikke.</dd>
-      <dt>Årsoversikt</dt><dd>Under Tilbakeblikk åpner Årsoversikt en PDF for de siste 52 ukene: stolper for helsescore, vekt, øvelser og minutter per uke, og økter stablet etter type. Scoren står til neste måling, så du ser endringen gjennom året. Gym Monster og øvrig idrett. Pluss helsescoren og de viktigste tallene. Én side, klar til utskrift.</dd>
+      <dt>Årsoversikt</dt><dd>Under Fremgang åpner Årsoversikt en PDF for de siste 52 ukene: stolper for helsescore, vekt, øvelser og minutter per uke, og økter stablet etter type. Scoren står til neste måling, så du ser endringen gjennom året. Gym Monster og øvrig idrett. Pluss helsescoren og de viktigste tallene. Én side, klar til utskrift.</dd>
       <dt>Tid under spenning og pause</dt><dd>Fra tidene Gym Monster lagrer per repetisjon og per pause.</dd>
       <dt>Puls</dt><dd>Per sett fra Gym Monster (med pulsbånd); forløpet over hele treningsøkten, også i pausene, kommer fra Apple Health (Apple Watch). Soner: 50–60% av makspulsen din restitusjon, 60–70% basis, 70–80% aerob, 80–90% terskel, 90%+ maksimal.</dd>
-      <dt>Restitusjon</dt><dd>Restitusjonsscoren bruker hvilepulsen din fra Apple Health (Apple Watch): gjennomsnittet av de siste 7 dagene mot de 4 ukene før. Er det færre enn 10 slike dager, brukes Withings-vekten. I Tilbakeblikk og under Kropp kommer hvilepulsen fra Apple Health så snart det finnes dager, ellers fra vekten. 3 slag høyere: pass på; 5 eller mer: sannsynligvis ikke restituert, eller du er i ferd med å bli syk.</dd>
+      <dt>Restitusjon</dt><dd>Restitusjonsscoren bruker hvilepulsen din fra Apple Health (Apple Watch): gjennomsnittet av de siste 7 dagene mot de 4 ukene før. Er det færre enn 10 slike dager, brukes Withings-vekten. Under Kropp kommer hvilepulsen fra Apple Health så snart det finnes dager, ellers fra vekten. 3 slag høyere: pass på; 5 eller mer: sannsynligvis ikke restituert, eller du er i ferd med å bli syk.</dd>
       <dt>Kropp</dt><dd>BMI ifølge WHO. Kroppsfett mot tabellene til Gallagher et al. (2000), etter alder og kjønn. FFMI (fettfri masse ÷ høyde²), med grenser etter kjønn. Pulsbølgehastighet med grenser etter alder; en høyere verdi betyr stivere årer. Vekt, fett, muskelmasse, FFMI, pulsbølgehastighet og ECW/TBW kommer fra Withings-vekten. ECW/TBW er vannet utenfor cellene delt på alt kroppsvann; under 0,40 er vanlig, og over det følger du trenden. Hvilepuls, HRV og VO2max på samme side kommer fra Apple Watch.</dd>
       <dt>Energi og skritt</dt><dd>Aktiv energi fra Apple Health (det du forbrenner oppå hvileforbrenningen); uten Apple Health kaloriene fra treningsøktene dine. Skrittmål 8 000 per dag som standard. For gange, svømming og andre aktiviteter setter du et ukemål under Mål. I ukeplanen hører aktiviteten til hele uken, ikke til én dag og ett klokkeslett. Forslaget ved siden av kommer fra de siste fire ukene i Apple Health, eller fra en fast retningslinje når den målingen ikke er der ennå.</dd>
       <dt>Helsescore</dt><dd>Et tall fra 1,0 til 10,0 for kjønn og alder, på Oversikt og under Kropp. Fire kategorier teller: kroppssammensetning, hjerte og årer, kondisjon og restitusjon, og annet. Hver måling i en kategori teller likt. Vekt, fett, muskelmasse, FFMI, visceralt fett, beinprosent, pulsbølgehastighet, karalder, metabolsk alder, nervehelse og forholdet mellom ekstracellulært vann og totalt kroppsvann kommer fra Withings-vekten, som gjennomsnitt av de to siste veiingene. Hvilepuls og HRV er sju dager fra Apple Health; VO2max er det siste anslaget fra Apple Watch. En høyere score er alltid bedre. For selve målingen er grønt den sunnere retningen: en BMI som går mot 22 er grønn, en BMI som går lenger fra 22 er rød. Scoretallet får samme farge. Dette oppsummerer dine egne tall. Det er ingen diagnose.</dd>

@@ -57,7 +57,7 @@ export function lineChart(el, series, { yLabel = '', fromZero = false, yUnit, ma
     if (top <= bot) continue;
     g += `<rect class="band ${b.cls}" x="${L}" width="${W - R - L}" y="${Y(top)}" height="${Y(bot) - Y(top)}"/>`;
   }
-  g += shadeRects(shades, X, T, H - B);
+  g += shadeRects(shades, X, T, H - B, L, W - R);
   for (let i = 0; i <= 4; i++) {
     const v = lo + ((hi - lo) * i) / 4;
     g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(fmtTick(v, dec, unit))}</text>`;
@@ -258,7 +258,8 @@ export function barChart(el, items, { unit = '' } = {}) {
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 // Achtergrond van het tekort: de hele kolom van die dag, niet alleen het vlak tussen twee lijnen.
-function shadeRects(shades, X, top, bottom) {
+// Achtergrondvlakken per dag; nooit buiten het grafiekvlak (left–right).
+function shadeRects(shades, X, top, bottom, left = -Infinity, right = Infinity) {
   const rows = (shades || []).filter((s) => s.x);
   rows.sort((a, b) => String(a.x).localeCompare(String(b.x)));
   let out = '';
@@ -270,7 +271,9 @@ function shadeRects(shades, X, top, bottom) {
     const next = i < rows.length - 1 ? X(rows[i + 1].x) : null;
     const halfL = prev == null ? (next == null ? 6 : (next - x) / 2) : (x - prev) / 2;
     const halfR = next == null ? (prev == null ? 6 : (x - prev) / 2) : (next - x) / 2;
-    out += `<rect class="kcal-gap ${s.cls}" x="${x - halfL}" y="${top}" width="${Math.max(1, halfL + halfR)}" height="${Math.max(1, bottom - top)}"/>`;
+    const x0 = Math.max(left, x - halfL), x1 = Math.min(right, x + halfR);
+    if (x1 <= x0) continue;
+    out += `<rect class="kcal-gap ${s.cls}" x="${x0}" y="${top}" width="${Math.max(1, x1 - x0)}" height="${Math.max(1, bottom - top)}"/>`;
   }
   return out;
 }

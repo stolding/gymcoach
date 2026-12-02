@@ -1,4 +1,4 @@
-// GymCoach — Tabblad Training: statistieken, jaaroverzicht, voortgang, cardio en de extra grafieken.
+// GymCoach — Tabblad Voortgang: statistieken, jaaroverzicht, trainingen, kracht, spiergroepen, cardio en de extra grafieken.
 // Deel van de app in de browser; public/app.js start alles.
 import { t, t as tx, tmap, localeOf } from '../i18n.js';
 import { askConfirm } from '../dialogs.js';
@@ -9,7 +9,7 @@ import { PACE_KEY, fmt } from './overview.js';
 import { PALETTE, drawExercise, loadWorkouts, n1nl } from './workouts.js';
 import { bodyCompRange, bodySegRange, runningMax, setBodyCompRange, setBodySegRange } from './body.js';
 import { goalNum, goalView } from './goal.js';
-import { loadAnalysis } from './review.js';
+import { loadAnalysis, renderAnalysis, renderBigCal } from './review.js';
 
 // ---------- statistieken ----------
 export let stats = null, statDays = '84', statMetric = 'volume';
@@ -132,7 +132,60 @@ function bindYearsPick(id, set) {
 bindYearsPick('yearsBars', (v) => { yearsBar = v; });
 bindYearsPick('yearsLine', (v) => { yearsLine = v; });
 
-// Tabblad Statistieken.
+// ---------- onderdelen van Voortgang ----------
+// Eén onderdeel tegelijk zichtbaar; de keuze blijft bewaard. Grafieken meten hun breedte bij het tekenen,
+// dus een onderdeel dat zichtbaar wordt, wordt opnieuw getekend uit de gegevens die er al zijn.
+const SECS = ['sum', 'tr', 'kr', 'sp', 'ac'];
+export let progSec = 'sum';
+try { const v = localStorage.getItem('gc-prog-sec'); if (SECS.includes(v)) progSec = v; } catch {}
+export function showProgSec(sec, redraw = true) {
+  progSec = SECS.includes(sec) ? sec : 'sum';
+  try { localStorage.setItem('gc-prog-sec', progSec); } catch {}
+  document.querySelectorAll('#progSeg [data-sec]').forEach((b) => {
+    const on = b.dataset.sec === progSec;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll('#tab-stats .psec').forEach((p) => { p.hidden = p.dataset.sec !== progSec; });
+  if (redraw) redrawProgress();
+}
+// Alles op Voortgang opnieuw tekenen zonder iets op te halen (wisselen, venstergrootte, thema).
+export function redrawProgress() {
+  if (!state) return;
+  if (stats) renderStats();
+  renderAnalysis(); renderBigCal(); renderProgressCharts();
+}
+$('#progSeg')?.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-sec]'); if (b) showProgSec(b.dataset.sec);
+});
+$('#progSeg')?.addEventListener('keydown', (ev) => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) return;
+  ev.preventDefault();
+  const i = SECS.indexOf(progSec);
+  const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? SECS.length - 1 : (i + (ev.key === 'ArrowRight' ? 1 : SECS.length - 1)) % SECS.length;
+  showProgSec(SECS[next]);
+  $(`#progSeg [data-sec="${SECS[next]}"]`)?.focus();
+});
+showProgSec(progSec, false);
+
+// Klik op een oefening in de tabel: die oefening in de grafiek erboven.
+function pickExercise(tr) {
+  const name = tr?.dataset.name; if (!name || !state) return;
+  const i = (state.progress || []).findIndex((p) => p.name === name);
+  if (i < 0) { toast(t('prog.exNoChart')); return; }
+  $('#exSelect').value = String(i);
+  drawExercise();
+  $('#exTable').querySelectorAll('tr.sel').forEach((x) => x.classList.remove('sel'));
+  tr.classList.add('sel');
+  $('#exChartCard')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+}
+$('#exTable').addEventListener('click', (ev) => { const tr = ev.target.closest('tbody tr[data-name]'); if (tr) pickExercise(tr); });
+$('#exTable').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  const tr = ev.target.closest('tbody tr[data-name]'); if (!tr) return;
+  ev.preventDefault(); pickExercise(tr);
+});
+
+// Cijfers en tabellen voor de gekozen periode.
 function renderStats() {
   renderYears();
   const t = stats.totals;
@@ -207,7 +260,7 @@ function renderSortable(id, rows, cols) {
     return `<td>${esc(v ?? '—')}</td>`;
   };
   $('#' + id).innerHTML = `<thead><tr>${cols.map(([k, l, t]) => `<th data-k="${k}" class="${t ? 'num' : ''} ${st.k === k ? 'sorted' : ''}">${l}${st.k === k ? (st.d < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${sorted.length ? sorted.map((r) => `<tr>${cols.map((c) => cell(r, c)).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty">${t('app.nogGeenData')}</td></tr>`}</tbody>`;
+    <tbody>${sorted.length ? sorted.map((r) => `<tr${id === 'exTable' ? ` class="click" tabindex="0" data-name="${esc(r.name)}"` : ''}>${cols.map((c) => cell(r, c)).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty">${t('app.nogGeenData')}</td></tr>`}</tbody>`;
   $('#' + id).querySelector('thead').onclick = (ev) => {
     const k = ev.target.closest('th')?.dataset.k; if (!k) return;
     st.d = st.k === k ? -st.d : -1; st.k = k;
@@ -265,7 +318,9 @@ function renderProgressGoals() {
     lineChart(el, series, { yLabel: name, yUnit: unit, spanDates: true, ySpan: index ? [row.line[0].y, row.line[1].y] : undefined });
   });
 }
-export function renderProgress() {
+// Weekgrafieken en de grafiek per oefening (zonder iets op te halen).
+function renderProgressCharts() {
+  if (!state) return;
   const weeks = state.weekly || [];
   barChart($('#chartSessions'), weeks.map((w) => ({ x: w.week, y: w.sessions })), { unit: '×' });
   barChart($('#chartVolume'), weeks.map((w) => ({ x: w.week, y: Math.round(w.volume) })), { unit: 'kg' });
@@ -276,6 +331,9 @@ export function renderProgress() {
     sel.dataset.n = state.progress.length;
   }
   drawExercise();
+}
+export function renderProgress() {
+  renderProgressCharts();
   loadWorkouts();
 }
 
@@ -398,8 +456,11 @@ function reviewQuery() {
   return new URLSearchParams(from ? { from } : { days: String(statDays) }).toString();
 }
 $('#reviewPrint')?.addEventListener('click', () => {
+  // afdrukken toont alle onderdelen; daarna weer alleen het gekozen onderdeel
   document.body.classList.add('print-review');
-  const done = () => { document.body.classList.remove('print-review'); window.removeEventListener('afterprint', done); };
+  document.querySelectorAll('#tab-stats .psec').forEach((p) => { p.hidden = false; });
+  redrawProgress();
+  const done = () => { document.body.classList.remove('print-review'); showProgSec(progSec); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
   window.print();
 });

@@ -6,7 +6,7 @@ import { langPicker, storedLang } from '../langpick.js';
 import { $, api, busy, renderSyncStatus, setState, state, toast } from './core.js';
 import { renderCoach, renderPlan } from './plan.js';
 import { renderHome, renderMuscleRecovery, renderSignals } from './overview.js';
-import { applySavedPeriods, loadStats, renderProgress } from './stats.js';
+import { applySavedPeriods, loadStats, redrawProgress, renderProgress } from './stats.js';
 import { renderBody } from './body.js';
 import { drawGoalCharts, goalView, renderGoal, setGoalView } from './goal.js';
 import { fillSettings, pickLang, renderMe, renderWithingsSettings, showAuth } from './settings.js';
@@ -46,14 +46,13 @@ export async function load() {
   renderSyncStatus(); renderPlan(); fillSettings(); renderWithingsSettings();
   if ($('#tab-plan')?.classList.contains('active')) loadTemplates();
   if ($('#tab-home').classList.contains('active')) renderHome();
-  if ($('#tab-stats').classList.contains('active')) { loadStats(); loadAnalysis(); renderBigCal(); }
+  if ($('#tab-stats').classList.contains('active')) { loadStats(); loadAnalysis(); renderBigCal(); renderProgress(); }
   renderCoach(state.meta?.coach || null);
-  if ($('#tab-progress').classList.contains('active')) renderProgress();
   if ($('#tab-body').classList.contains('active')) renderBody();
   if ($('#tab-goal').classList.contains('active')) renderGoal();
   startUpdateWatch();
   // een nieuwe gebruiker kiest eerst zijn voorkeuren; pas daarna een plan
   if (!state.plan && !state.setup?.needed) { state.plan = (await api('POST', '/api/plan/generate')).plan; renderPlan(); }
 }
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!state) return; if ($('#tab-home').classList.contains('active')) { renderSignals(); renderMuscleRecovery(); } if ($('#tab-progress').classList.contains('active')) renderProgress(); if ($('#tab-body').classList.contains('active')) renderBody(); if ($('#tab-goal').classList.contains('active')) drawGoalCharts(); }, 150); });
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!state) return; if ($('#tab-home').classList.contains('active')) { renderSignals(); renderMuscleRecovery(); } if ($('#tab-stats').classList.contains('active')) redrawProgress(); if ($('#tab-body').classList.contains('active')) renderBody(); if ($('#tab-goal').classList.contains('active')) drawGoalCharts(); }, 150); });
 boot().catch((e) => toast(e.message, true));

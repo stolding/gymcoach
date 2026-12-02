@@ -5,6 +5,13 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.53.0 — 2 december 2026
+- Training en Terugkijken zijn samen het tabblad Voortgang. Eén periode bovenaan geldt voor alles; Afdrukken, PDF en Jaaroverzicht staan ernaast.
+- Een schakelaar met vijf onderdelen: Samenvatting, Trainingen, Kracht, Spiergroepen en Activiteit. De keuze blijft bewaard; pijltjestoetsen werken ook.
+- Kracht: klik op een oefening in de tabel en de grafiek erboven toont die oefening.
+- Afdrukken en PDF nemen alle onderdelen mee.
+- Herstel en Calorieën en gewicht staan voorlopig bij Activiteit; ze verhuizen naar Lichaam en Doel.
+
 ## 2.52.0 — 2 december 2026
 - Nieuw tabblad Plan. Bovenaan een weekstrook van maandag tot zondag: per dag de trainingen met hun status, of Rust; vandaag is omlijnd. Sleep een training naar een andere dag om hem te verplaatsen. Trainingen zonder dag en buitentrainingen staan eronder.
 - Status per training: Concept, Op toestel, Gewijzigd (na het zetten) of Gedaan.

@@ -1,4 +1,4 @@
-// GymCoach — Tabblad Terugkijken: analyse, panelen, de grote kalender en de dagtips.
+// GymCoach — Tabblad Voortgang (patronen): analyse, panelen, de grote kalender en de dagtips.
 // Deel van de app in de browser; public/app.js start alles.
 import { t, tmap, localeOf } from '../i18n.js';
 import { $, actColor, actLine, actName, api, esc, fmtDate, state, toast } from './core.js';
@@ -18,8 +18,9 @@ export async function loadAnalysis() {
   try { analysisData = await api('GET', '/api/analysis?' + (from ? `from=${from}` : `days=${statDays}`)); renderAnalysis(); } catch (e) { toast(e.message, true); }
 }
 // Tabblad Analyse: kalender, wanneer je traint, records, energie en herstel.
-function renderAnalysis() {
+export function renderAnalysis() {
   const a = analysisData;
+  if (!a) return;
   // 6. heatmap weekdag × dagdeel
   const withActs = $('#heatActs').checked;
   const val = (c) => c.gym + (withActs ? c.act : 0);

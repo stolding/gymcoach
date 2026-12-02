@@ -22,8 +22,7 @@
     <button class="tab" data-tab="plan" data-i18n="ui.tabs.plan">Plan</button>
     <button class="tab" data-tab="goal" data-i18n="ui.tabs.doel">Doel</button>
     <button class="tab" data-tab="body" data-i18n="ui.tabs.lichaam">Lichaam</button>
-    <button class="tab" data-tab="progress" data-i18n="ui.tabs.voortgang">Training</button>
-    <button class="tab" data-tab="stats" data-i18n="ui.tabs.statistieken">Terugkijken</button>
+    <button class="tab" data-tab="stats" data-i18n="ui.tabs.voortgang">Voortgang</button>
     <button class="tab" data-tab="settings" data-i18n="ui.tabs.instellingen">Instellingen</button>
   </nav>
   <div class="sync">
@@ -108,7 +107,7 @@
 
   <section id="tab-stats" class="panel">
     <div class="row between wrap gap">
-      <h1 data-i18n="ui.tabs.statistieken">Terugkijken</h1>
+      <h1 data-i18n="ui.tabs.voortgang">Voortgang</h1>
       <div class="row gap wrap">
         <div class="row gap no-print">
           <button type="button" class="btn small ghost" id="reviewPrint" data-i18n="ui.stats.print">Afdrukken</button>
@@ -123,104 +122,120 @@
       </label>
       </div>
     </div>
-    <div class="card hidden" id="yearsCard">
-      <h2 data-i18n="years.title">Over de jaren</h2>
-      <p class="muted small" data-i18n="years.hint">Elke balk is een maand, zonder dag. Kies de balken en de lijn. De kleur is die maand tegen je eigen hoogste maand. Volume is alleen de Gym Monster. Dit overzicht volgt niet de periode hierboven.</p>
-      <div class="row between wrap gap">
-        <div class="chips small" id="yearsBars">
-          <button type="button" data-y="minutes" class="on" data-i18n="years.minutes">Trainingsminuten</button>
-          <button type="button" data-y="sessions" data-i18n="years.sessions">Trainingen</button>
-          <button type="button" data-y="volume" data-i18n="years.volume">Volume</button>
+    <div class="segbar no-print" id="progSeg" role="tablist" aria-label="Onderdelen van Voortgang" data-i18n-aria-label="prog.seg.label">
+      <button type="button" role="tab" data-sec="sum" data-i18n="prog.seg.sum">Samenvatting</button>
+      <button type="button" role="tab" data-sec="tr" data-i18n="prog.seg.tr">Trainingen</button>
+      <button type="button" role="tab" data-sec="kr" data-i18n="prog.seg.kr">Kracht</button>
+      <button type="button" role="tab" data-sec="sp" data-i18n="prog.seg.sp">Spiergroepen</button>
+      <button type="button" role="tab" data-sec="ac" data-i18n="prog.seg.ac">Activiteit</button>
+    </div>
+    <div class="psec" data-sec="sum" role="tabpanel">
+      <div class="tiles6" id="statTotals"></div>
+      <div id="statNote"></div>
+      <div class="grid3">
+        <div class="card"><h2 data-i18n="ui.progress.trainingenPerWeek">Trainingen per week</h2><div id="chartSessions" class="chart"></div></div>
+        <div class="card"><h2 data-i18n="ui.progress.volumePerWeekKg">Volume per week (kg)</h2><div id="chartVolume" class="chart"></div></div>
+        <div class="card"><h2 data-i18n="ui.progress.minutenPerWeek">Minuten per week</h2><div id="chartMinutes" class="chart"></div></div>
+      </div>
+      <div class="card hidden" id="yearsCard">
+        <h2 data-i18n="years.title">Over de jaren</h2>
+        <p class="muted small" data-i18n="years.hint">Elke balk is een maand, zonder dag. Kies de balken en de lijn. De kleur is die maand tegen je eigen hoogste maand. Volume is alleen de Gym Monster. Dit overzicht volgt niet de periode hierboven.</p>
+        <div class="row between wrap gap">
+          <div class="chips small" id="yearsBars">
+            <button type="button" data-y="minutes" class="on" data-i18n="years.minutes">Trainingsminuten</button>
+            <button type="button" data-y="sessions" data-i18n="years.sessions">Trainingen</button>
+            <button type="button" data-y="volume" data-i18n="years.volume">Volume</button>
+          </div>
+          <div class="chips small" id="yearsLine">
+            <button type="button" data-y="kg" class="on" data-i18n="years.weight">Gewicht</button>
+            <button type="button" data-y="muscle" data-i18n="years.muscle">Spiermassa</button>
+            <button type="button" data-y="fat" data-i18n="years.fat">Vet%</button>
+          </div>
         </div>
-        <div class="chips small" id="yearsLine">
-          <button type="button" data-y="kg" class="on" data-i18n="years.weight">Gewicht</button>
-          <button type="button" data-y="muscle" data-i18n="years.muscle">Spiermassa</button>
-          <button type="button" data-y="fat" data-i18n="years.fat">Vet%</button>
+        <p class="muted small" id="yearsDelta"></p>
+        <div id="chartYears" class="chart tall"></div>
+        <div class="legend" id="yearsLegend"></div>
+      </div>
+    </div>
+    <div class="psec" data-sec="tr" role="tabpanel" hidden>
+      <div class="tr-grid">
+        <div class="card"><div class="row between wrap gap"><h2 data-i18n="tp.title">Trainingen</h2><input type="search" id="woSearch" placeholder="Zoek op naam of datum…" data-i18n-placeholder="ui.progress.zoekOpNaamOf" aria-label="Zoek trainingen" data-i18n-aria-label="ui.progress.zoekTrainingen" style="max-width:240px"></div>
+          <p class="muted small" style="margin-top:-.4rem" data-i18n="ui.progress.klikOpEenTraining">Klik op een training voor de oefeningen, sets en gewichten.</p>
+          <div id="recent"></div></div>
+        <div class="card" id="bigCal"></div>
+      </div>
+    </div>
+    <div class="psec" data-sec="kr" role="tabpanel" hidden>
+      <div class="card" id="strengthCard">
+        <h2 data-i18n="ui.stats.krachtontwikkelingPerSpiergroep">Krachtontwikkeling per spiergroep</h2>
+        <p class="muted" style="margin-top:-.4rem" data-i18n="ui.stats.geschat1rmPerOefening">Geschat 1RM per oefening, de mediaan per spiergroep. Een sessie die meer dan 15% van de mediaan van die oefening afwijkt telt niet mee. Het begin van de periode is 100: 110 betekent 10% sterker. Klik een spiergroep aan of uit.</p>
+        <div class="chips small sgchips" id="strengthChips"></div>
+        <div id="chartStrength" class="chart tall"></div>
+      </div>
+      <div class="card" id="exChartCard">
+        <div class="row between wrap gap"><h2 data-i18n="prog.exChart">Oefening in de tijd</h2><select id="exSelect"></select></div>
+        <div id="chartExercise" class="chart tall"></div>
+        <div class="legend"><span class="dot a"></span><span data-i18n="ui.leg.e1rm">Geschat 1RM</span> <span class="dot b"></span><span data-i18n="ui.leg.heaviest">Zwaarste set</span></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="ui.stats.perOefening">Per oefening</h2>
+        <p class="muted small" data-i18n="ui.stats.progressHint">Progressie vergelijkt de laatste twee weken waarin je de oefening deed. Per week telt de mediaan van het geschatte 1RM, niet één training.</p>
+        <p class="muted small" data-i18n="prog.exPickHint">Klik op een oefening om de grafiek hierboven te zien.</p>
+        <div class="tablewrap"><table id="exTable" class="sortable ex-pick"></table></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2 data-i18n="ui.analysis.records">Records</h2>
+          <div id="chartRecords" class="chart" style="height:140px"></div>
+          <div id="recordList" class="reclist"></div></div>
+      </div>
+    </div>
+    <div class="psec" data-sec="sp" role="tabpanel" hidden>
+      <div class="card">
+        <h2 data-i18n="ui.stats.setsPerSpiergroepPer">Sets per spiergroep per week</h2>
+        <p class="muted" style="margin-top:-.4rem" data-i18n="ui.stats.richtlijnVoorBeginnersCa">Richtlijn voor beginners: ca. 6–12 werksets per spiergroep per week. Groen = binnen de richtlijn.</p>
+        <div class="tablewrap"><table id="weekMatrix" class="matrix"></table></div>
+      </div>
+      <div class="grid2 stat2">
+        <div class="card" id="balanceCard"></div>
+        <div class="card"><h2 data-i18n="ui.stats.spiermassaEnTrainingsvolume">Spiermassa en trainingsvolume</h2>
+          <div id="chartVolMass" class="chart"></div>
+          <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.volumePerWeek">Volume per week</span></span><span class="lg"><i style="background:var(--b);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.muscleWithings">Spiermassa (Withings)</span></span></div>
+          <p class="muted small" id="volMassNote" style="margin:.3rem 0 0"></p></div>
+      </div>
+      <div class="card">
+        <div class="row between wrap gap"><h2 data-i18n="ui.stats.perSpiergroep">Per spiergroep</h2>
+          <div class="chips small" id="muscleMetric"><button data-m="volume" class="on" data-i18n="ed.volume">Volume</button><button data-m="sets" data-i18n="ed.sets">Sets</button><button data-m="reps" data-i18n="ui.stats.herhalingen">Herhalingen</button><button data-m="sessions" data-i18n="tp.title">Trainingen</button></div>
+        </div>
+        <div id="muscleBars" class="hbars"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="ui.stats.spiergroepenInDetail">Spiergroepen in detail</h2>
+        <div class="tablewrap"><table id="muscleTable" class="sortable"></table></div>
+      </div>
+    </div>
+    <div class="psec" data-sec="ac" role="tabpanel" hidden>
+      <div class="card hidden" id="cardioCard"></div>
+      <div class="card hidden" id="cardioKmCard">
+        <div class="grid2" style="gap:1.5rem">
+          <div><h2 data-i18n="ui.stats.kilometersPerWeek">Kilometers per week</h2><div id="chartKm" class="chart"></div><div id="kmLegend"></div></div>
+          <div><h2 data-i18n="ui.stats.stappenPerDag">Stappen per dag</h2><div id="chartSteps" class="chart"></div><p class="muted small" id="stepsNote" style="margin:.3rem 0 0"></p></div>
         </div>
       </div>
-      <p class="muted small" id="yearsDelta"></p>
-      <div id="chartYears" class="chart tall"></div>
-      <div class="legend" id="yearsLegend"></div>
-    </div>
-    <h2 data-i18n="ui.review.numbers">Cijfers</h2>
-    <div class="tiles6" id="statTotals"></div>
-    <div id="statNote"></div>
-    <div class="card hidden" id="cardioCard"></div>
-    <div class="grid2 stat2">
-      <div class="card" id="balanceCard"></div>
-      <div class="card"><h2 data-i18n="ui.stats.spiermassaEnTrainingsvolume">Spiermassa en trainingsvolume</h2>
-        <div id="chartVolMass" class="chart"></div>
-        <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.volumePerWeek">Volume per week</span></span><span class="lg"><i style="background:var(--b);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.muscleWithings">Spiermassa (Withings)</span></span></div>
-        <p class="muted small" id="volMassNote" style="margin:.3rem 0 0"></p></div>
-    </div>
-    <div class="card" id="strengthCard">
-      <h2 data-i18n="ui.stats.krachtontwikkelingPerSpiergroep">Krachtontwikkeling per spiergroep</h2>
-      <p class="muted" style="margin-top:-.4rem" data-i18n="ui.stats.geschat1rmPerOefening">Geschat 1RM per oefening, de mediaan per spiergroep. Een sessie die meer dan 15% van de mediaan van die oefening afwijkt telt niet mee. Het begin van de periode is 100: 110 betekent 10% sterker. Klik een spiergroep aan of uit.</p>
-      <div class="chips small sgchips" id="strengthChips"></div>
-      <div id="chartStrength" class="chart tall"></div>
-    </div>
-    <div class="card hidden" id="cardioKmCard">
-      <div class="grid2" style="gap:1.5rem">
-        <div><h2 data-i18n="ui.stats.kilometersPerWeek">Kilometers per week</h2><div id="chartKm" class="chart"></div><div id="kmLegend"></div></div>
-        <div><h2 data-i18n="ui.stats.stappenPerDag">Stappen per dag</h2><div id="chartSteps" class="chart"></div><p class="muted small" id="stepsNote" style="margin:.3rem 0 0"></p></div>
+      <div class="grid2">
+        <div class="card"><div class="row between wrap gap"><h2 data-i18n="ui.analysis.wanneerTrainJe">Wanneer train je?</h2>
+          <label class="small inline-check"><input type="checkbox" id="heatActs" checked> <span data-i18n="ui.analysis.wandelenEnFietsenMeetellen">wandelen en fietsen meetellen</span></label></div>
+          <div id="heatmap"></div><p class="muted small" id="heatNote" style="margin:.4rem 0 0"></p></div>
+        <div class="card"><h2 data-i18n="ui.analysis.herstel">Herstel</h2>
+          <div id="chartRecovery" class="chart"></div>
+          <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.trainingMinutes">Trainingsminuten per week</span></span><span class="lg"><i style="background:var(--warn);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.restHr">Hartslag in rust</span></span></div>
+          <div id="recoveryNote"></div></div>
       </div>
-    </div>
-    <div class="card">
-      <div class="row between wrap gap"><h2 data-i18n="ui.stats.perSpiergroep">Per spiergroep</h2>
-        <div class="chips small" id="muscleMetric"><button data-m="volume" class="on" data-i18n="ed.volume">Volume</button><button data-m="sets" data-i18n="ed.sets">Sets</button><button data-m="reps" data-i18n="ui.stats.herhalingen">Herhalingen</button><button data-m="sessions" data-i18n="tp.title">Trainingen</button></div>
+      <div class="grid2">
+        <div class="card"><h2 data-i18n="ui.analysis.calorieenEnGewicht">Calorieën en gewicht</h2>
+          <div id="chartEnergy" class="chart"></div>
+          <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.activeEnergy">Actieve energie per week</span></span><span class="lg"><i style="background:var(--b);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.weight">Gewicht</span></span></div>
+          <p class="muted small" id="energyNote" style="margin:.3rem 0 0"></p></div>
       </div>
-      <div id="muscleBars" class="hbars"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="ui.stats.setsPerSpiergroepPer">Sets per spiergroep per week</h2>
-      <p class="muted" style="margin-top:-.4rem" data-i18n="ui.stats.richtlijnVoorBeginnersCa">Richtlijn voor beginners: ca. 6–12 werksets per spiergroep per week. Groen = binnen de richtlijn.</p>
-      <div class="tablewrap"><table id="weekMatrix" class="matrix"></table></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="ui.stats.spiergroepenInDetail">Spiergroepen in detail</h2>
-      <div class="tablewrap"><table id="muscleTable" class="sortable"></table></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="ui.stats.perOefening">Per oefening</h2>
-      <p class="muted small" data-i18n="ui.stats.progressHint">Progressie vergelijkt de laatste twee weken waarin je de oefening deed. Per week telt de mediaan van het geschatte 1RM, niet één training.</p>
-      <div class="tablewrap"><table id="exTable" class="sortable"></table></div>
-    </div>
-    <h2 data-i18n="ui.review.patterns">Patronen</h2>
-    <div class="card" id="bigCal"></div>
-    <div class="grid2">
-      <div class="card"><div class="row between wrap gap"><h2 data-i18n="ui.analysis.wanneerTrainJe">Wanneer train je?</h2>
-        <label class="small inline-check"><input type="checkbox" id="heatActs" checked> <span data-i18n="ui.analysis.wandelenEnFietsenMeetellen">wandelen en fietsen meetellen</span></label></div>
-        <div id="heatmap"></div><p class="muted small" id="heatNote" style="margin:.4rem 0 0"></p></div>
-      <div class="card"><h2 data-i18n="ui.analysis.herstel">Herstel</h2>
-        <div id="chartRecovery" class="chart"></div>
-        <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.trainingMinutes">Trainingsminuten per week</span></span><span class="lg"><i style="background:var(--warn);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.restHr">Hartslag in rust</span></span></div>
-        <div id="recoveryNote"></div></div>
-    </div>
-    <div class="grid2">
-      <div class="card"><h2 data-i18n="ui.analysis.calorieenEnGewicht">Calorieën en gewicht</h2>
-        <div id="chartEnergy" class="chart"></div>
-        <div class="legend"><span class="lg"><i style="background:var(--a)"></i><span data-i18n="ui.leg.activeEnergy">Actieve energie per week</span></span><span class="lg"><i style="background:var(--b);height:3px;border-radius:2px"></i><span data-i18n="ui.leg.weight">Gewicht</span></span></div>
-        <p class="muted small" id="energyNote" style="margin:.3rem 0 0"></p></div>
-      <div class="card"><h2 data-i18n="ui.analysis.records">Records</h2>
-        <div id="chartRecords" class="chart" style="height:140px"></div>
-        <div id="recordList" class="reclist"></div></div>
-    </div>
-  </section>
-
-  <section id="tab-progress" class="panel">
-    <h1 data-i18n="ui.tabs.voortgang">Training</h1>
-    <div class="grid3">
-      <div class="card"><h2 data-i18n="ui.progress.trainingenPerWeek">Trainingen per week</h2><div id="chartSessions" class="chart"></div></div>
-      <div class="card"><h2 data-i18n="ui.progress.volumePerWeekKg">Volume per week (kg)</h2><div id="chartVolume" class="chart"></div></div>
-      <div class="card"><h2 data-i18n="ui.progress.minutenPerWeek">Minuten per week</h2><div id="chartMinutes" class="chart"></div></div>
-    </div>
-    <div class="card"><div class="row between wrap gap"><h2 data-i18n="tp.title">Trainingen</h2><input type="search" id="woSearch" placeholder="Zoek op naam of datum…" data-i18n-placeholder="ui.progress.zoekOpNaamOf" aria-label="Zoek trainingen" data-i18n-aria-label="ui.progress.zoekTrainingen" style="max-width:240px"></div>
-      <p class="muted small" style="margin-top:-.4rem" data-i18n="ui.progress.klikOpEenTraining">Klik op een training voor de oefeningen, sets en gewichten.</p>
-      <div id="recent"></div></div>
-    <div class="card">
-      <div class="row between wrap gap"><h2 data-i18n="ui.stats.perOefening">Per oefening</h2><select id="exSelect"></select></div>
-      <div id="chartExercise" class="chart tall"></div>
-      <div class="legend"><span class="dot a"></span><span data-i18n="ui.leg.e1rm">Geschat 1RM</span> <span class="dot b"></span><span data-i18n="ui.leg.heaviest">Zwaarste set</span></div>
     </div>
   </section>
 

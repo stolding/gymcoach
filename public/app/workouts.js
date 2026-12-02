@@ -218,7 +218,7 @@ export function drawExercise() {
 $('#exSelect').addEventListener('change', drawExercise);
 $('#progressSeries')?.addEventListener('toggle', () => {
   if (!$('#progressSeries').open || !state) return;
-  requestAnimationFrame(() => { if ($('#tab-progress').classList.contains('active')) renderProgress(); });
+  requestAnimationFrame(() => { if ($('#tab-stats').classList.contains('active')) renderProgress(); });
 });
 
 // ---------- extra grafieken ----------

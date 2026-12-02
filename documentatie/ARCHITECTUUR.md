@@ -23,7 +23,7 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
                                          │            │
                                          │     lib/muscleRecovery.js ─► lib/weekbalance.js (spierherstel, dagverdeling)
                                          │
-                                 lib/summary.js, lib/year.js + lib/pdf.js (PDF's) ─ lib/mail.js (SMTP)
+                                 lib/summary.js, lib/report.js, lib/year.js + lib/pdf.js (PDF's) ─ lib/mail.js (SMTP)
                                  lib/phone.js ──► GymCoach Sync (scherm onderweg, widgets)
                                          │
                                public/ (app in de browser: app.js + app/<tabblad>.js, bodymap.js, explain.js, terms.js)
@@ -57,8 +57,9 @@ Hoe de code in elkaar zit, voor wie GymCoach wil aanpassen of uitbreiden. Wat de
 | `lib/acttypes.js` | Soorten activiteiten uit Apple Health → Nederlandse naam en categorie. |
 | `lib/auth.js` | Gebruikers, scrypt-wachtwoorden, sessies en cookies. |
 | `lib/summary.js` | Trainingsrapport als PDF en als mail. |
-| `lib/year.js` | Jaaroverzicht als PDF: 52 weken op één A4, staven per week, trainingen gestapeld per soort. |
-| `lib/pdf.js` | Minimale PDF-schrijver (tekst, lijnen, vlakken, SVG-paden). |
+| `lib/report.js` | Rapport van Voortgang als PDF en de gedeelde opmaak (kop, voet, tegels, tabellen, grafieken) die ook het jaaroverzicht gebruikt. |
+| `lib/year.js` | Jaaroverzicht als PDF: 52 weken op één A4, met de opmaak uit `lib/report.js`. |
+| `lib/pdf.js` | Minimale PDF-schrijver (tekst met getekende pijl, lijnen, vlakken, ronde hoeken, SVG-paden). |
 | `lib/mail.js` | Minimale SMTP-client (TLS/STARTTLS, AUTH, bijlagen). |
 | `public/index.html`, `style.css` | De pagina en de opmaak (thema's via CSS-variabelen). |
 | `public/app.js` | Startpunt in de browser: laadt de modules in `public/app/` in vaste volgorde. |

@@ -453,17 +453,8 @@ function renderStatsExtra() {
 }
 function reviewQuery() {
   const from = periodStart(statDays);
-  return new URLSearchParams(from ? { from } : { days: String(statDays) }).toString();
+  return new URLSearchParams(from ? { from, days: String(statDays) } : { days: String(statDays) }).toString();
 }
-$('#reviewPrint')?.addEventListener('click', () => {
-  // afdrukken toont alle onderdelen; daarna weer alleen het gekozen onderdeel
-  document.body.classList.add('print-review');
-  document.querySelectorAll('#tab-stats .psec').forEach((p) => { p.hidden = false; });
-  redrawProgress();
-  const done = () => { document.body.classList.remove('print-review'); showProgSec(progSec); window.removeEventListener('afterprint', done); };
-  window.addEventListener('afterprint', done);
-  window.print();
-});
 // Links en knoppen met data-go-tab openen dat tabblad (zonder inline onclick, vanwege de CSP).
 document.addEventListener('click', (ev) => {
   const go = ev.target.closest?.('[data-go-tab]'); if (!go) return;

@@ -5,6 +5,12 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.60.0 — 2 december 2026
+- Rapporten in één opmaak (ontwerp op het canvas). Op Voortgang staan nu twee knoppen: **Rapport (PDF)** en **Jaaroverzicht (PDF)**. Afdrukken is vervallen: dat drukte het scherm af, met knoppen, een lege kalender en 9 pagina's. Afdrukken doe je vanuit de PDF.
+- Rapport (nieuw, lib/report.js): kop met naam, periode en datum van maken; samenvatting met acht tegels, een alinea in gewone taal en de drie weekgrafieken; de trainingen van de periode met het verschil tegen de vorige keer; kracht per spiergroep en per oefening; sets per spiergroep tegen de richtlijn 6–12 met label; balans als zin; spiermassa en volume; activiteit uit Apple Health; patronen in volzinnen; records met een gewone datum. Het heette nog "Terugkijken", met een te kleine inhoud. Komma's, gewone datums en een pijl die werkt (het standaardlettertype van PDF kent geen pijl; die tekent GymCoach nu zelf).
+- Jaaroverzicht: dezelfde kop, tegels en kleuren als het rapport. Score en gewicht als lijn, trainingen per week (Gym Monster en buiten) en minuten. Weken vóór je eerste gegevens zijn grijs met "nog geen gegevens". De voettekst past.
+- Bestandsnaam met de periode, bijvoorbeeld "GymCoach Voortgang 9 sep - 2 dec 2026.pdf".
+
 ## 2.59.1 — 2 december 2026
 - iPhone-app 2.0.1: de app stopte direct bij het openen. De achtergrondtaak (elk kwartier) wordt nu eerst bij iOS aangemeld en pas daarna ingepland, en de afhandelingen van Apple Health draaien niet meer vast aan de hoofdthread.
 

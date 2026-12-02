@@ -20,6 +20,7 @@ import * as weekbalance from './lib/weekbalance.js';
 import { alignPlanDays, assignFreeWeekday, moveTrainingDay, preferNamedOutdoor, slotNum, weekdayNum } from './lib/weekdays.js';
 import * as goal from './lib/goal.js';
 import * as phone from './lib/phone.js';
+import * as report from './lib/report.js';
 import { guideSections } from './lib/guide.js';
 import { TERMS_VERSION } from './public/terms.js';
 import * as ai from './lib/ai.js';
@@ -563,7 +564,12 @@ const routes = {
     const extra = insights.statsExtra({ history: ctx.history, workouts: ctx.workouts, activities, daily, bodyLog: ctx.bodyLog, settings: ctx.settings }, since);
     const an = insights.analysis({ history: ctx.history, workouts: ctx.workouts, sessions: ctx.sessions, workoutHealth, activities, daily, bodyLog: ctx.bodyLog }, since);
     const who = store.currentUser()?.name || '';
-    return { __binary: { type: 'application/pdf', data: insights.reviewPdf({ stats: st, extra, analysis: an, since, userName: who }), filename: 'GymCoach-terugkijken.pdf' } };
+    const detail = Object.fromEntries(Object.entries(ctx.sessions || {}).map(([id, sess]) => [id, Array.isArray(sess?.detail) ? sess.detail.length : 0]));
+    const r = report.reviewReport({
+      stats: st, extra, analysis: an, workouts: ctx.workouts, detail, health: workoutHealth, settings: ctx.settings,
+      from: since, to: goal.todayISO(), days: Number(url.searchParams.get('days')) || (from ? null : days), userName: who,
+    });
+    return { __binary: { type: 'application/pdf', data: r.buffer, filename: r.filename } };
   },
   'GET /api/stats/year.pdf': async () => {
     const ctx = await context();

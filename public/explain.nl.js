@@ -127,10 +127,10 @@ export default [
     </ol>
     <p>Wijkt een weging sterk af van de dagen eromheen, bijvoorbeeld omdat iemand anders op de weegschaal stond, dan verschijnt de melding <b>Afwijkende weging</b> op Overzicht, Lichaam en Doel. Tot je kiest telt die meting nergens mee. <b>Verwijderen</b> haalt hem weg, ook bij een volgende Withings-sync; <b>Toch meetellen</b> houdt hem.</p>
     <h4>Voortgang</h4>
-    <p>Alles over een periode die je rechtsboven kiest. Afdrukken en PDF nemen alle onderdelen mee.</p>
+    <p>Alles over een periode die je rechtsboven kiest. Rapport (PDF) zet de hele periode op papier.</p>
     <img class="guide-shot" src="/guide/voortgang.png" alt="Tabblad Voortgang van Sam Demo, met Samenvatting open">
     <ol>
-      <li><b>Periode en afdrukken.</b> De periode geldt voor de hele tab. Daarnaast Afdrukken, Jaaroverzicht (een PDF van 52 weken) en PDF.</li>
+      <li><b>Periode en rapporten.</b> De periode geldt voor de hele tab. <b>Rapport (PDF)</b> zet die periode op papier: samenvatting met een korte uitleg in gewone taal, trainingen, kracht, spiergroepen (met de balans als zin), activiteit, patronen en records. <b>Jaaroverzicht (PDF)</b> toont de laatste 52 weken op één A4. Beide in dezelfde opmaak; afdrukken doe je vanuit de PDF.</li>
       <li><b>Onderdelen.</b> Samenvatting, Trainingen, Kracht, Spiergroepen en Activiteit. Je keuze blijft bewaard.</li>
       <li><b>Cijfers.</b> Tegels over de periode: trainingen, per week, tijd, kcal, weekreeks, favoriete dag, volume, sets, herhalingen per set, zwaarste set, records en spiergroepen.</li>
       <li><b>Per week.</b> Trainingen, volume en minuten per week.</li>
@@ -207,7 +207,7 @@ export default [
       <dt>Balans</dt><dd>Werksets duwen tegenover trekken, en bovenlichaam tegenover onderlichaam. Rond 1 : 1 is evenwichtig.</dd>
       <dt>Records</dt><dd>Een record is een training waarin een oefening een hoger geschat 1RM haalde dan ooit ervoor.</dd>
       <dt>Vergelijking in het rapport</dt><dd>Met het gemiddelde van de laatste 4 keer dezelfde training op de Gym Monster (het weeknummer in de naam telt niet mee), of anders je laatste 4 trainingen. Een wandeling op dezelfde dag telt niet mee.</dd>
-      <dt>Jaaroverzicht</dt><dd>Op Voortgang opent Jaaroverzicht een PDF van de laatste 52 weken: staven voor de gezondheidsscore, gewicht, oefeningen en minuten per week, en trainingen gestapeld per soort. De score loopt door tot de volgende meting, zodat je de verandering over het jaar ziet. Gym Monster en je andere sporten. Plus de gezondheidsscore en de belangrijkste cijfers. Eén pagina, klaar om te printen.</dd>
+      <dt>Jaaroverzicht</dt><dd>Op Voortgang opent Jaaroverzicht een PDF van de laatste 52 weken: de gezondheidsscore en het gewicht als lijn, trainingen per week (Gym Monster en buiten) en minuten per week. Weken vóór je eerste gegevens zijn grijs. De score loopt door tot de volgende meting, zodat je de verandering over het jaar ziet. Gym Monster en je andere sporten. Plus de gezondheidsscore en de belangrijkste cijfers. Eén pagina, klaar om te printen.</dd>
       <dt>Tijd onder spanning en rust</dt><dd>Uit de tijden die de Gym Monster per herhaling en per pauze opslaat.</dd>
       <dt>Hartslag</dt><dd>Per set van de Gym Monster (met hartslagband); het verloop over de hele training, ook in de rust, komt van Apple Health (Apple Watch). Zones: 50–60% van je maximum herstel, 60–70% basis, 70–80% aeroob, 80–90% drempel, 90%+ maximaal.</dd>
       <dt>Herstel</dt><dd>De herstelscore gebruikt je hartslag in rust uit Apple Health (Apple Watch): het gemiddelde van de laatste 7 dagen tegenover de 4 weken daarvoor. Zijn er minder dan 10 van die dagen, dan de metingen van de Withings-weegschaal. Op Lichaam komt de hartslag in rust uit Apple Health zodra er dagen zijn, anders van de weegschaal. 3 slagen hoger: let op; 5 of meer: waarschijnlijk niet hersteld of je wordt ziek.</dd>

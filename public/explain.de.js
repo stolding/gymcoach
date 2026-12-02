@@ -127,10 +127,10 @@ export default [
     </ol>
     <p>Weicht eine Messung stark von den Tagen davor und danach ab, zum Beispiel weil jemand anderes auf der Waage stand, erscheint der Hinweis <b>Ungewöhnliche Messung</b> in der Übersicht, unter Körper und unter Ziel. Bis du wählst, zählt diese Messung nirgends. <b>Löschen</b> entfernt sie, auch bei einer späteren Withings-Synchronisierung; <b>Trotzdem mitzählen</b> behält sie.</p>
     <h4>Fortschritt</h4>
-    <p>Alles über einen Zeitraum, den du oben rechts wählst. Drucken und PDF nehmen alle Bereiche mit.</p>
+    <p>Alles über einen Zeitraum, den du oben rechts wählst. Bericht (PDF) bringt den ganzen Zeitraum aufs Papier.</p>
     <img class="guide-shot" src="/guide/voortgang.png" alt="Tab Fortschritt von Sam Demo, mit geöffneter Übersicht">
     <ol>
-      <li><b>Zeitraum und Drucken.</b> Der Zeitraum gilt für den ganzen Tab. Daneben Drucken, Jahresbericht (ein PDF über 52 Wochen) und PDF.</li>
+      <li><b>Zeitraum und Berichte.</b> Der Zeitraum gilt für den ganzen Tab. <b>Bericht (PDF)</b> bringt diesen Zeitraum aufs Papier: Zusammenfassung mit einer kurzen Erklärung in einfachen Worten, Trainings, Kraft, Muskelgruppen (mit der Balance als Satz), Aktivität, Muster und Rekorde. <b>Jahresübersicht (PDF)</b> zeigt die letzten 52 Wochen auf einer A4-Seite. Beide im gleichen Layout; gedruckt wird aus dem PDF.</li>
       <li><b>Bereiche.</b> Übersicht, Trainings, Kraft, Muskelgruppen und Aktivität. Deine Wahl bleibt gespeichert.</li>
       <li><b>Zahlen.</b> Kacheln über den Zeitraum: Trainings, pro Woche, Zeit, kcal, Wochenserie, Lieblingstag, Volumen, Sätze, Wiederholungen pro Satz, schwerster Satz, Rekorde und Muskelgruppen.</li>
       <li><b>Pro Woche.</b> Trainings, Volumen und Minuten pro Woche.</li>
@@ -207,7 +207,7 @@ export default [
       <dt>Gleichgewicht</dt><dd>Arbeitssätze Drücken gegenüber Ziehen und Oberkörper gegenüber Unterkörper. Etwa 1 : 1 ist ausgeglichen.</dd>
       <dt>Rekorde</dt><dd>Ein Rekord ist ein Training, in dem eine Übung ein höheres geschätztes 1RM erreicht hat als je zuvor.</dd>
       <dt>Vergleich im Bericht</dt><dd>Mit dem Durchschnitt der letzten 4 Male, die du dasselbe Training auf dem Gym Monster gemacht hast (die Wochennummer im Namen zählt nicht), sonst mit deinen letzten 4 Trainings. Ein Spaziergang am selben Tag zählt nicht.</dd>
-      <dt>Jahresbericht</dt><dd>Unter Fortschritt öffnet Jahresbericht ein PDF der letzten 52 Wochen: Balken für den Gesundheitsscore, Gewicht, Übungen und Minuten pro Woche, und Trainings gestapelt nach Art. Der Score bleibt stehen bis zur nächsten Messung, damit du die Veränderung über das Jahr siehst. Gym Monster und deine anderen Sportarten. Plus Gesundheitsscore und die wichtigsten Zahlen. Eine Seite, druckfertig.</dd>
+      <dt>Jahresbericht</dt><dd>Unter Fortschritt öffnet Jahresbericht ein PDF der letzten 52 Wochen: Gesundheitsscore und Gewicht als Linie, Trainings pro Woche (Gym Monster und draußen) und Minuten pro Woche. Wochen vor deinen ersten Daten sind grau. Der Score bleibt stehen bis zur nächsten Messung, damit du die Veränderung über das Jahr siehst. Gym Monster und deine anderen Sportarten. Plus Gesundheitsscore und die wichtigsten Zahlen. Eine Seite, druckfertig.</dd>
       <dt>Zeit unter Spannung und Pausen</dt><dd>Aus den Zeiten, die der Gym Monster pro Wiederholung und pro Pause speichert.</dd>
       <dt>Herzfrequenz</dt><dd>Pro Satz vom Gym Monster (mit Brustgurt); der Verlauf über das ganze Training, einschließlich der Pausen, kommt aus Apple Health (Apple Watch). Zonen: 50–60 % deines Maximums Erholung, 60–70 % Grundlage, 70–80 % aerob, 80–90 % Schwelle, 90 %+ Maximum.</dd>
       <dt>Erholung</dt><dd>Der Erholungswert nutzt deinen Ruhepuls aus Apple Health (Apple Watch): den Durchschnitt der letzten 7 Tage gegenüber den 4 Wochen davor. Gibt es weniger als 10 solcher Tage, dann die Messungen der Withings-Waage. Unter Körper kommt der Ruhepuls aus Apple Health, sobald es Tage gibt, sonst von der Waage. 3 Schläge höher: Achtung; 5 oder mehr: wahrscheinlich nicht erholt, oder du wirst krank.</dd>

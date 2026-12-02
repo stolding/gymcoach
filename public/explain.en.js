@@ -127,10 +127,10 @@ export default [
     </ol>
     <p>If a weighing differs a lot from the days around it, for example because someone else stood on the scale, the notice <b>Unusual weighing</b> appears on Overview, Body and Goal. Until you choose, that measurement does not count anywhere. <b>Delete</b> removes it, also for a later Withings sync; <b>Count it anyway</b> keeps it.</p>
     <h4>Progress</h4>
-    <p>Everything about a period you choose at the top right. Print and PDF include all sections.</p>
+    <p>Everything about a period you choose at the top right. Report (PDF) puts the whole period on paper.</p>
     <img class="guide-shot" src="/guide/voortgang.png" alt="Progress tab of Sam Demo, with Summary open">
     <ol>
-      <li><b>Period and print.</b> The period applies to the whole tab. Next to it Print, Year (a PDF of 52 weeks) and PDF.</li>
+      <li><b>Period and reports.</b> The period applies to the whole tab. <b>Report (PDF)</b> puts that period on paper: a summary with a short explanation in plain words, workouts, strength, muscle groups (with the balance as a sentence), activity, patterns and records. <b>Year overview (PDF)</b> shows the last 52 weeks on one A4 page. Both in the same layout; print from the PDF.</li>
       <li><b>Sections.</b> Summary, Workouts, Strength, Muscle groups and Activity. Your choice is remembered.</li>
       <li><b>Numbers.</b> Tiles over the period: workouts, per week, time, kcal, week streak, favourite day, volume, sets, reps per set, heaviest set, records and muscle groups.</li>
       <li><b>Per week.</b> Workouts, volume and minutes per week.</li>
@@ -207,7 +207,7 @@ export default [
       <dt>Balance</dt><dd>Working sets push versus pull, and upper body versus lower body. Around 1 : 1 is balanced.</dd>
       <dt>Records</dt><dd>A record is a workout in which an exercise reached a higher estimated 1RM than ever before.</dd>
       <dt>Comparison in the report</dt><dd>With the average of the last 4 times you did the same workout on the Gym Monster (the week number in the name does not count), or otherwise your last 4 workouts. A walk on the same day does not count.</dd>
-      <dt>Year in review</dt><dd>On Progress, Year opens a PDF of the last 52 weeks: bars for the health score, weight, exercises and minutes per week, and workouts stacked by type. The score holds until the next reading, so you can see the change over the year. The Gym Monster and your other sports. Plus your health score and the main figures. One page, ready to print.</dd>
+      <dt>Year in review</dt><dd>On Progress, Year opens a PDF of the last 52 weeks: the health score and weight as a line, workouts per week (Gym Monster and outdoor) and minutes per week. Weeks before your first data are grey. The score holds until the next reading, so you can see the change over the year. The Gym Monster and your other sports. Plus your health score and the main figures. One page, ready to print.</dd>
       <dt>Time under tension and rest</dt><dd>From the times the Gym Monster stores per rep and per pause.</dd>
       <dt>Heart rate</dt><dd>Per set from the Gym Monster (with a heart rate strap); the course over the whole workout, including rest, comes from Apple Health (Apple Watch). Zones: 50–60% of your maximum recovery, 60–70% base, 70–80% aerobic, 80–90% threshold, 90%+ maximum.</dd>
       <dt>Recovery</dt><dd>The recovery score uses your resting heart rate from Apple Health (Apple Watch): the average of the last 7 days against the 4 weeks before. With fewer than 10 of those days, it uses the Withings scale. On Body, resting heart rate comes from Apple Health as soon as there are days, otherwise from the scale. 3 beats higher: take care; 5 or more: probably not recovered, or you are getting ill.</dd>

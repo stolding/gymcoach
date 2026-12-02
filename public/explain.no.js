@@ -127,10 +127,10 @@ export default [
     </ol>
     <p>Avviker en veiing mye fra dagene rundt, for eksempel fordi noen andre stod på vekten, vises meldingen <b>Uvanlig veiing</b> på Oversikt, Kropp og Mål. Til du velger, teller den målingen ikke noe sted. <b>Slett</b> fjerner den, også ved en senere Withings-synkronisering; <b>Tell med likevel</b> beholder den.</p>
     <h4>Fremgang</h4>
-    <p>Alt om en periode du velger øverst til høyre. Skriv ut og PDF tar med alle delene.</p>
+    <p>Alt om en periode du velger øverst til høyre. Rapport (PDF) setter hele perioden på papir.</p>
     <img class="guide-shot" src="/guide/voortgang.png" alt="Fanen Fremgang for Sam Demo, med Sammendrag åpen">
     <ol>
-      <li><b>Periode og utskrift.</b> Perioden gjelder hele fanen. Ved siden av Skriv ut, Årsoversikt (en PDF over 52 uker) og PDF.</li>
+      <li><b>Periode og rapporter.</b> Perioden gjelder hele fanen. <b>Rapport (PDF)</b> setter perioden på papir: sammendrag med en kort forklaring i vanlige ord, økter, styrke, muskelgrupper (med balansen som en setning), aktivitet, mønstre og rekorder. <b>Årsoversikt (PDF)</b> viser de siste 52 ukene på én A4-side. Begge i samme oppsett; skriv ut fra PDF-en.</li>
       <li><b>Deler.</b> Sammendrag, Treningsøkter, Styrke, Muskelgrupper og Aktivitet. Valget ditt huskes.</li>
       <li><b>Tall.</b> Fliser over perioden: økter, per uke, tid, kcal, ukerekke, favorittdag, volum, sett, repetisjoner per sett, tyngste sett, rekorder og muskelgrupper.</li>
       <li><b>Per uke.</b> Økter, volum og minutter per uke.</li>
@@ -207,7 +207,7 @@ export default [
       <dt>Balanse</dt><dd>Arbeidssett press mot trekk, og overkropp mot underkropp. Omtrent 1 : 1 er balansert.</dd>
       <dt>Rekorder</dt><dd>En rekord er en treningsøkt der en øvelse nådde et høyere anslått 1RM enn noen gang før.</dd>
       <dt>Sammenligning i rapporten</dt><dd>Med gjennomsnittet av de siste 4 gangene du gjorde den samme økten på Gym Monster (ukenummeret i navnet teller ikke), ellers de siste 4 treningsøktene dine. En gåtur samme dag teller ikke.</dd>
-      <dt>Årsoversikt</dt><dd>Under Fremgang åpner Årsoversikt en PDF for de siste 52 ukene: stolper for helsescore, vekt, øvelser og minutter per uke, og økter stablet etter type. Scoren står til neste måling, så du ser endringen gjennom året. Gym Monster og øvrig idrett. Pluss helsescoren og de viktigste tallene. Én side, klar til utskrift.</dd>
+      <dt>Årsoversikt</dt><dd>Under Fremgang åpner Årsoversikt en PDF for de siste 52 ukene: helsescoren og vekten som linje, økter per uke (Gym Monster og ute) og minutter per uke. Uker før dine første data er grå. Scoren står til neste måling, så du ser endringen gjennom året. Gym Monster og øvrig idrett. Pluss helsescoren og de viktigste tallene. Én side, klar til utskrift.</dd>
       <dt>Tid under spenning og pause</dt><dd>Fra tidene Gym Monster lagrer per repetisjon og per pause.</dd>
       <dt>Puls</dt><dd>Per sett fra Gym Monster (med pulsbånd); forløpet over hele treningsøkten, også i pausene, kommer fra Apple Health (Apple Watch). Soner: 50–60% av makspulsen din restitusjon, 60–70% basis, 70–80% aerob, 80–90% terskel, 90%+ maksimal.</dd>
       <dt>Restitusjon</dt><dd>Restitusjonsscoren bruker hvilepulsen din fra Apple Health (Apple Watch): gjennomsnittet av de siste 7 dagene mot de 4 ukene før. Er det færre enn 10 slike dager, brukes Withings-vekten. Under Kropp kommer hvilepulsen fra Apple Health så snart det finnes dager, ellers fra vekten. 3 slag høyere: pass på; 5 eller mer: sannsynligvis ikke restituert, eller du er i ferd med å bli syk.</dd>

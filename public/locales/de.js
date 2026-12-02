@@ -2038,4 +2038,11 @@ export default {
   'today.allRested': 'Alle Muskelgruppen sind erholt.',
   'today.tiredOpen': 'Muskelerholung von {name} anzeigen',
   'rec.others': '+ {n} weitere Gruppen in Grau',
+  // Legenda bij het intensiteitsfiguur (aandacht per spiergroep)
+  'int.legend': 'Sätze diese Woche:',
+  'int.legendSession': 'Sätze in diesem Training:',
+  'int.none': 'keine',
+  'int.few': 'wenige',
+  'int.mid': 'mittel',
+  'int.many': 'viele',
 };

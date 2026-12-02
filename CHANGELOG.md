@@ -5,6 +5,11 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.50.1 — 2 december 2026
+- Het intensiteitsfiguur (Plan deze week, trainingsoverzicht, editor) heeft vaste blauwe trappen. In het donkere thema: hoe lichter het blauw, hoe meer sets een spiergroep krijgt. In het lichte thema: hoe voller het blauw, hoe meer (lichtblauw valt op wit weg).
+- Bij Plan deze week en in het trainingsoverzicht staat een legenda: geen, weinig, gemiddeld en veel sets (deze week of in deze training).
+- Het vermoeidheidsfiguur houdt groen → amber → rood: dat is een status, geen hoeveelheid.
+
 ## 2.50.0 — 2 december 2026
 - Nieuw Overzicht. Bovenaan staat de kaart Vandaag: de volgende training (tijd, oefeningen, sets en gepland volume, de oefeningen als labels, Zet op Gym Monster en Bekijk in plan), het weekdoel met de reeks, het herstel en de drie meest vermoeide spiergroepen. Een klik op een spiergroep toont die in het spierherstel.
 - Daaronder vier tegels van deze week: volume, trainingstijd, lichaamsgewicht en de gezondheidsscore met een kleine lijn. Historie gaat naar de volledige score op Lichaam. De reeks staat nu bij het weekdoel.

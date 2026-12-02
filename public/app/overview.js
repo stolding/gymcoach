@@ -7,7 +7,7 @@ import { askConfirm } from '../dialogs.js';
 import { weekRingCircles } from '../weekring.js';
 import { $, GOAL, actColor, actLine, api, busy, esc, fmtDate, planIso, progName, state, toast } from './core.js';
 import { lineChart } from './charts.js';
-import { FOCUS_LABELS, doneOf, planRingCount, recoveryReading, renderPlan } from './plan.js';
+import { FOCUS_LABELS, doneOf, intensityLegend, planRingCount, recoveryReading, renderPlan } from './plan.js';
 import { openDay } from './workouts.js';
 import { goalInt, goalNum, goalSigned, goalView } from './goal.js';
 import { weekdaysShort } from './review.js';
@@ -784,7 +784,7 @@ export function renderHome() {
         <button class="btn small ghost" id="wpOpen">${t('app.openPlan')}</button></div>
       ${pl.deload ? '<span class="badge warn" style="margin-top:.4rem;display:inline-block">' + t('app.deloadWeek') + '</span>' : ''}
       <div class="wp">
-        <div>${bodyMap(pl.muscles || {}, { height: 190, title: t('app.spiergroepenDezeWeek') })}</div>
+        <div>${bodyMap(pl.muscles || {}, { height: 190, title: t('app.spiergroepenDezeWeek') })}${intensityLegend()}</div>
         <div>
           ${pl.focus?.length ? `<div class="chips-inline" style="margin-bottom:.5rem">${pl.focus.map((f) => `<span class="chip on">${esc(FOCUS_LABELS[f] || f)}</span>`).join('')}</div>` : ''}
           <div class="wp-stats">

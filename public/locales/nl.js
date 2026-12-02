@@ -2039,4 +2039,11 @@ export default {
   'today.allRested': 'Alle spiergroepen zijn uitgerust.',
   'today.tiredOpen': 'Bekijk het spierherstel van {name}',
   'rec.others': '+ {n} andere groepen in grijs',
+  // Legenda bij het intensiteitsfiguur (aandacht per spiergroep)
+  'int.legend': 'Sets deze week:',
+  'int.legendSession': 'Sets in deze training:',
+  'int.none': 'geen',
+  'int.few': 'weinig',
+  'int.mid': 'gemiddeld',
+  'int.many': 'veel',
 };

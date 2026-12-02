@@ -2038,4 +2038,11 @@ export default {
   'today.allRested': 'Alle muskelgrupper er uthvilt.',
   'today.tiredOpen': 'Vis muskelrestitusjon for {name}',
   'rec.others': '+ {n} andre grupper i grått',
+  // Legenda bij het intensiteitsfiguur (aandacht per spiergroep)
+  'int.legend': 'Sett denne uken:',
+  'int.legendSession': 'Sett i denne økten:',
+  'int.none': 'ingen',
+  'int.few': 'få',
+  'int.mid': 'middels',
+  'int.many': 'mange',
 };

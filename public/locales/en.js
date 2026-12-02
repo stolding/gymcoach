@@ -2038,4 +2038,11 @@ export default {
   'today.allRested': 'All muscle groups are rested.',
   'today.tiredOpen': 'Show muscle recovery for {name}',
   'rec.others': '+ {n} other groups in grey',
+  // Legenda bij het intensiteitsfiguur (aandacht per spiergroep)
+  'int.legend': 'Sets this week:',
+  'int.legendSession': 'Sets in this session:',
+  'int.none': 'none',
+  'int.few': 'few',
+  'int.mid': 'medium',
+  'int.many': 'many',
 };

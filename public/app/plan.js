@@ -478,6 +478,11 @@ function slotInColumn(dayBlock, fromSlot) {
   const half = Number(fromSlot) % 2 === 1 ? 1 : 0;
   return found[Math.min(half, found.length - 1)];
 }
+// Legenda bij het intensiteitsfiguur: geen, weinig, gemiddeld en veel sets (zelfde trappen als bodyMap). titleKey: week of één training.
+export function intensityLegend(titleKey = 'int.legend') {
+  const item = (lv, key) => `<span class="int-item"><span class="sq m${lv}"></span>${esc(t(key))}</span>`;
+  return `<div class="int-legend small"><span class="muted int-title">${esc(t(titleKey))}</span>${item(0, 'int.none')}${item(1, 'int.few')}${item(2, 'int.mid')}${item(3, 'int.many')}</div>`;
+}
 // Herstelpercentage zoals het binnenkomt. Alleen de balkhoogte blijft binnen 0–100; het getal niet.
 export function recoveryReading(pct) {
   const n = Number(pct);
@@ -815,7 +820,7 @@ export function openSession(session) {
         <div class="eyebrow">${esc(t('ui.plan.intensity'))}</div>
         ${bodyMap(session.muscles || {}, { height: 168, title: t('ui.plan.intensity'), figure: fig, selected: pick })}
         <p class="muted small">${esc(t('ui.plan.intensityNote'))}</p>
-        <div class="legend"><span class="sq m1"></span>${t('app.licht')} <span class="sq m2"></span>${t('app.gemiddeld')} <span class="sq m3"></span>${t('app.veel')}</div>
+        ${intensityLegend('int.legendSession')}
       </div>
       <div class="plan-fig">
         <div class="eyebrow">${esc(t('ui.plan.fatigue'))}</div>

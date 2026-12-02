@@ -3,7 +3,7 @@
 :root {
   --bg: #f2f1ed; --surface: #ffffff; --surface-2: #fbfaf7; --surface-3: #ebe9e4; --ink: #1c1d1f; --muted: #62656b;
   --line: #e6e4de; --line-strong: #c9c6be; --accent: #e8590c; --accent-ink: #fff;
-  --data: #2f62d9; --data-soft: #b9c9f2; --data-ink: #fff; --a: #2f62d9; --b: #9a6a1f;
+  --data: #2f62d9; --data-soft: #b9c9f2; --data-ink: #fff; --int-1: #c9d7f5; --int-2: #7d9fe6; --int-3: #2f62d9; --a: #2f62d9; --b: #9a6a1f;
   --ok: #2b8a3e; --attn: #a86a00; --warn: #c92a2a; --need: #243044; --base: #7a6230;
   --r-s: 6px; --r-m: 10px; --r-l: 16px; --radius: var(--r-l);
   --fs-xs: 12px; --fs-s: 13px; --fs-m: 15px; --fs-l: 22px; --fs-xl: 28px; --fs-xxl: 40px;
@@ -11,9 +11,9 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-:root[data-theme="dark"] { --bg: #0d0e10; --surface: #16171a; --surface-2: #1d1f23; --surface-3: #26282d; --ink: #eceae6; --muted: #9b9ea4; --line: #23252a; --line-strong: #3a3d43; --accent: #ff7a2e; --accent-ink: #0d0e10; --data: #7aa2ff; --data-soft: #3d5a99; --data-ink: #0d0e10; --a: #7aa2ff; --b: #e0b47a; --ok: #5fd17b; --attn: #f2b544; --warn: #ff6b6b; --need: #e7ebf2; --base: #e0c36a; color-scheme: dark; }
+:root[data-theme="dark"] { --bg: #0d0e10; --surface: #16171a; --surface-2: #1d1f23; --surface-3: #26282d; --ink: #eceae6; --muted: #9b9ea4; --line: #23252a; --line-strong: #3a3d43; --accent: #ff7a2e; --accent-ink: #0d0e10; --data: #7aa2ff; --data-soft: #3d5a99; --data-ink: #0d0e10; --int-1: #33497a; --int-2: #5b84d8; --int-3: #b8cfff; --a: #7aa2ff; --b: #e0b47a; --ok: #5fd17b; --attn: #f2b544; --warn: #ff6b6b; --need: #e7ebf2; --base: #e0c36a; color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #0d0e10; --surface: #16171a; --surface-2: #1d1f23; --surface-3: #26282d; --ink: #eceae6; --muted: #9b9ea4; --line: #23252a; --line-strong: #3a3d43; --accent: #ff7a2e; --accent-ink: #0d0e10; --data: #7aa2ff; --data-soft: #3d5a99; --data-ink: #0d0e10; --a: #7aa2ff; --b: #e0b47a; --ok: #5fd17b; --attn: #f2b544; --warn: #ff6b6b; --need: #e7ebf2; --base: #e0c36a; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #0d0e10; --surface: #16171a; --surface-2: #1d1f23; --surface-3: #26282d; --ink: #eceae6; --muted: #9b9ea4; --line: #23252a; --line-strong: #3a3d43; --accent: #ff7a2e; --accent-ink: #0d0e10; --data: #7aa2ff; --data-soft: #3d5a99; --data-ink: #0d0e10; --int-1: #33497a; --int-2: #5b84d8; --int-3: #b8cfff; --a: #7aa2ff; --b: #e0b47a; --ok: #5fd17b; --attn: #f2b544; --warn: #ff6b6b; --need: #e7ebf2; --base: #e0c36a; color-scheme: dark; }
 }
 :root[data-theme="light"] { color-scheme: light; }
 .theme-btn { font-size: 1rem; line-height: 1; padding: .45rem .6rem; }
@@ -306,9 +306,15 @@ dialog:has(.act-goal) { width: min(760px, 96vw); }
 .bm-base { fill: color-mix(in srgb, var(--ink) 9%, var(--surface)); }
 .bm { stroke: var(--surface); stroke-width: 1.2; transition: fill .2s; }
 .bm.m0 { fill: color-mix(in srgb, var(--ink) 16%, var(--surface)); }
-.bm.m1, .sq.m1 { fill: color-mix(in srgb, var(--data) 38%, var(--surface)); background: color-mix(in srgb, var(--data) 38%, var(--surface)); }
-.bm.m2, .sq.m2 { fill: color-mix(in srgb, var(--data) 70%, var(--surface)); background: color-mix(in srgb, var(--data) 70%, var(--surface)); }
-.bm.m3, .sq.m3 { fill: var(--data); background: var(--data); }
+/* Aandacht per spiergroep (geplande sets): in het donkere thema hoe lichter, hoe meer; in het lichte thema hoe voller, hoe meer. */
+.sq.m0 { background: color-mix(in srgb, var(--ink) 16%, var(--surface)); }
+.bm.m1, .sq.m1 { fill: var(--int-1); background: var(--int-1); }
+.bm.m2, .sq.m2 { fill: var(--int-2); background: var(--int-2); }
+.bm.m3, .sq.m3 { fill: var(--int-3); background: var(--int-3); }
+.int-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-top: .5rem; color: var(--ink); }
+.int-legend .int-title { flex-basis: 100%; }
+.int-item { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.int-item .sq { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex: none; }
 .bm-lbl { fill: var(--muted); font-size: 12px; }
 .week-map { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 1.5rem; align-items: start; }
 .wm-fig { position: sticky; top: 84px; }

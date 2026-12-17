@@ -38,6 +38,7 @@ import * as acttypes from './lib/acttypes.js';
 import * as actgoal from './lib/actgoal.js';
 import * as gym from './lib/gym.js';
 import * as gymex from './lib/gymex.js';
+import { gymPdf } from './lib/gympdf.js';
 import { splitBodyLog } from './lib/outliers.js';
 import * as ghUpdate from './lib/update.js';
 import { createReadStream } from 'node:fs';
@@ -526,7 +527,7 @@ const routes = {
       planDone: engine.planStatus(plan, ctx.workouts, ctx.sessions, null, ctx.activities),
       // sportschool: afgevinkte sets van de laatste tijd en de lijst oefeningen (voor ruilen)
       gymLogs: (ctx.gymLogs || []).slice(-60),
-      gymCatalog: gymex.GYM_EXERCISES.map(({ id, name, pattern, equipment }) => ({ id, name, pattern, equipment })),
+      gymCatalog: gymex.GYM_EXERCISES.map(({ id, name, pattern, equipment }) => ({ id, name, pattern, equipment, gear: gymex.gearOf(id) })),
       weekly: engine.weeklyStats(ctx.workouts),
       recent: ctx.workouts.slice(-15).reverse(),
       activities: (await store.getActivities()).map(({ id, date, start, type, label, name, minutes, km, kcal, hrAvg }) => ({ id, date, start, type, label, name, minutes, km, kcal, hrAvg })),
@@ -592,6 +593,23 @@ const routes = {
       from: since, to: goal.todayISO(), days: Number(url.searchParams.get('days')) || (from ? null : days), userName: who,
     });
     return { __binary: { type: 'application/pdf', data: r.buffer, filename: r.filename } };
+  },
+  // Sportschoolsessie om mee te nemen: oefeningen, toestellen en vakjes per set (A4).
+  'GET /api/plan/gym.pdf': async (req, url) => {
+    const plan = await store.getPlan();
+    const s = plan?.sessions.find((x) => x.key === url.searchParams.get('key'));
+    if (!s || !gym.isGym(s)) throw Object.assign(new Error(tr('srv.sessieNietGevonden')), { status: 404 });
+    const local = engine.localizePlan(plan).sessions.find((x) => x.key === s.key) || s;
+    // dag van de sessie in de week van het plan (maandag + weekdag)
+    const m = /^(\d{4})-W(\d{2})$/.exec(engine.planLabel(plan) || '');
+    let date = null;
+    if (m && weekdayNum(s.weekday) != null) {
+      const jan4 = new Date(Date.UTC(+m[1], 0, 4));
+      const mon = new Date(jan4); mon.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + (+m[2] - 1) * 7 + weekdayNum(s.weekday));
+      date = mon.toISOString().slice(0, 10);
+    }
+    const name = String(local.name || 'Sportschool').replace(/[^\w .-]+/g, '');
+    return { __binary: { type: 'application/pdf', data: gymPdf(local, { userName: store.currentUser()?.name || '', date }), filename: `GymCoach ${date || ''} ${name}.pdf`.replace(/\s+/g, ' ').trim() } };
   },
   'GET /api/stats/year.pdf': async () => {
     const ctx = await context();

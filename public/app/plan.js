@@ -254,7 +254,22 @@ const gymSetsText = (sets) => {
   const r = reps.length === 1 ? `${sets.length} × ${reps[0]}` : sets.map((x) => x.reps).join('/');
   return `${r} · ${kg > 0 ? `${fmtNum(kg)} kg` : t('gym.bodyweight')}`;
 };
-// Oefeningen van een sportschoolsessie: voorschrift, wat je afvinkte, en ruilen of weghalen.
+// Toestellen en spullen die de sessie nodig heeft (zelfde lijst als lib/gymex.js gearList), met het bereik van de dumbbells.
+function gymGear(s) {
+  const byId = new Map((state.gymCatalog || []).map((x) => [x.id, x.gear || []]));
+  const order = [], db = [];
+  for (const e of s.exercises || []) {
+    const g = byId.get(String(e.id)) || [];
+    for (const k of g) if (!order.includes(k)) order.push(k);
+    if (g.includes('dumbbells')) for (const x of e.sets || []) if (Number(x.weight) > 0) db.push(Number(x.weight));
+  }
+  return order.map((k) => {
+    if (k !== 'dumbbells' || !db.length) return t('gymgear.' + k);
+    const lo = Math.min(...db), hi = Math.max(...db);
+    return `${t('gymgear.' + k)} (${lo === hi ? fmtNum(lo) : `${fmtNum(lo)}–${fmtNum(hi)}`} kg)`;
+  });
+}
+// Oefeningen van een sportschoolsessie: wat je nodig hebt, voorschrift, wat je afvinkte, en ruilen of weghalen.
 function gymRows(s, plan, done) {
   const doneBy = gymDoneSets(s, plan);
   const rows = (s.exercises || []).map((e, i) => {
@@ -265,7 +280,9 @@ function gymRows(s, plan, done) {
   }).join('');
   if (!rows) return '';
   const firstNote = !done && (s.exercises || []).some((e) => e.first) ? `<p class="muted small">* ${esc(t('gym.first'))}</p>` : '';
-  return `<div class="ex-fold">${rows}</div>${firstNote}${done ? '' : `<p class="muted small">${esc(t('gym.exercisesNote'))} <button type="button" class="linklike" data-act="gym-rebuild">${esc(t('gym.rebuild'))}</button></p>`}`;
+  const gear = gymGear(s);
+  const need = gear.length ? `<p class="small gym-need"><span class="muted">${esc(t('gym.need'))}:</span> ${gear.map((g) => `<span class="gym-gear">${esc(g)}</span>`).join(' ')}</p>` : '';
+  return `${need}<div class="ex-fold">${rows}</div>${firstNote}${done ? '' : `<p class="muted small">${esc(t('gym.exercisesNote'))} <button type="button" class="linklike" data-act="gym-rebuild">${esc(t('gym.rebuild'))}</button></p>`}`;
 }
 // Kaart van een sportschoolsessie: oefeningen (of alleen duur en focus); starten gaat op de iPhone of de Watch, de Watch meet.
 function gymCard(s, plan, slotBtns) {
@@ -278,7 +295,7 @@ function gymCard(s, plan, slotBtns) {
       ${s.exercises?.length ? '' : `<p class="small">${esc(s.advice || '')}</p>`}
       ${gymRows(s, plan, !!d)}
       ${gymDoneLine(s)}${st}
-      <footer>${slotBtns}</footer>` };
+      <footer>${s.exercises?.length ? `<button class="btn ghost" data-act="gym-print">${esc(t('gym.print'))}</button>` : ''}${slotBtns}</footer>` };
 }
 // Gegevens voor één trainingskaart (plan-view.js tekent hem). selMuscle licht oefeningen van die spiergroep uit.
 function sessionCard(s, plan) {
@@ -1026,6 +1043,7 @@ $('#sessions').addEventListener('click', async (ev) => {
   if (!btn) return;
   btn.closest('details')?.removeAttribute('open');
   const act = btn.dataset.act;
+  if (act === 'gym-print') { window.open('/api/plan/gym.pdf?key=' + encodeURIComponent(session.key), '_blank', 'noopener'); return; }
   if (act === 'gym-rebuild' || act === 'gym-swap' || act === 'gym-drop') {
     const action = act === 'gym-rebuild' ? 'rebuild' : act === 'gym-swap' ? 'swap' : 'remove';
     await busy(btn, async () => {

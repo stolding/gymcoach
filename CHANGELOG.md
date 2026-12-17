@@ -5,6 +5,10 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.68.0 — 17 december 2026
+- Sportschool: *Afdrukken* op de kaart (`GET /api/plan/gym.pdf?key=…`, `lib/gympdf.js`): één A4 in de stijl van GymCoach met duur, oefeningen, sets en rust, wat je nodig hebt, en per oefening een vak per set om op te schrijven wat je deed, plus ruimte voor notities.
+- *Nodig*: per oefening de toestellen en spullen (leg press, kabelstation, dumbbells met het gewichtsbereik, bankje …; `gearOf`/`gearList` in `lib/gymex.js`, namen in `gymgear.*`), op de kaart en op de afdruk.
+
 ## 2.67.1 — 17 december 2026
 - Plan, kaart Sportschool: één regel per oefening (naam, sets, ruilen en weghalen als kleine knoppen); "startgewicht" als sterretje bij de kilo's met één regel uitleg onder de lijst.
 

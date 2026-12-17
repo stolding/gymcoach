@@ -1413,6 +1413,8 @@ button.badge { cursor: pointer; font: inherit; font-size: var(--fs-xs); backgrou
 .row-item.gym-ex { grid-template-columns: 10px minmax(0, 1fr) auto 28px 28px; gap: .5rem; cursor: default; padding: .45rem .2rem; }
 .row-item.gym-ex.gx-done { grid-template-columns: 14px minmax(0, 1fr) auto; }
 .row-item.gym-ex .ri-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gym-need { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin: .2rem 0 .5rem; }
+.gym-gear { background: var(--surface-3); border-radius: 999px; padding: .1rem .55rem; font-size: var(--fs-xs); white-space: nowrap; }
 .gx-btn { width: 28px; height: 28px; display: grid; place-items: center; background: none; border: 0; border-radius: var(--r-s); color: var(--muted); cursor: pointer; font: inherit; }
 .gx-btn:hover, .gx-btn:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .gym-done { color: var(--ok); }

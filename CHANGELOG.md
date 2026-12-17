@@ -5,6 +5,12 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.66.0 — 17 december 2026
+- Watch als centrale plek: ook wandelen, fietsen en hardlopen buiten start je op de Watch. De geplande buitensessies van de week staan erbij (*Start Wandelen*, deze week), en *Wandelen* staat er altijd, ook zonder plan. De Watch meet buiten ook de afstand; de workout telt via Apple Health mee voor het wandeldoel en de buitensessie van de week.
+- `/api/phone`: buitensessies hebben `activity` (wandelen, fietsen …).
+- GymCoach Sync 2.3.0: een workout die op de Watch begint, meldt zelf titel, soort en sleutel aan de iPhone (geen gok meer naar de sportschoolsessie van vandaag); buiten toont het live scherm de afstand, en het cijfer vraagt de iPhone alleen bij een sportschoolsessie.
+- Reparatie iOS-build: `HKHealthStore.startWatchApp(with:completion:)` (was een verkeerd argumentlabel).
+
 ## 2.65.2 — 17 december 2026
 - GymCoach Sync 2.2.0 en de Watch-app: starten zonder iPhone. De iPhone stuurt de open sportschoolsessies van deze week naar de Watch (WatchConnectivity); op de Watch staat *Start <naam>* met sleutel en focus, zodat de server de juiste sessie afvinkt, ook op een andere dag. *Start zonder plan* blijft.
 - Watch: nieuwe pagina met de hartslag van de laatste 30 minuten als lijn, en de tijd per zone (Z1–2, Z3, Z4, Z5) als balk. Zones naar 220 min leeftijd (geboortedatum uit Apple Health), anders 190.

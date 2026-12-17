@@ -1,7 +1,7 @@
 import Foundation
 import WatchConnectivity
 
-/// Stuurt de open sportschoolsessies van deze week naar de Apple Watch (applicationContext).
+/// Stuurt de open sportschool- en buitensessies van deze week naar de Apple Watch (applicationContext).
 /// Zo weet "Start" op de Watch ook zonder iPhone in de buurt welke sessie het is (sleutel en focus),
 /// en vinkt de server de juiste training af, ook op een andere dag dan gepland.
 final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
@@ -19,9 +19,10 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
     /// Na elke verversing van het plan: de sportschoolsessies die nog niet gedaan zijn, met hun datum.
     func update(_ snap: PhoneSnapshot) {
         let days = snap.days ?? []
-        let list: [[String: Any]] = snap.sessions.filter { $0.gym && $0.state != "done" }.map { s in
-            var o: [String: Any] = ["key": s.key, "name": s.name, "minutes": s.minutes ?? 60, "focusLabel": s.focusLabel]
+        let list: [[String: Any]] = snap.sessions.filter { ($0.gym || $0.outdoor) && $0.state != "done" && !$0.done }.map { s in
+            var o: [String: Any] = ["key": s.key, "name": s.name, "minutes": s.minutes ?? (s.outdoor ? 45 : 60), "focusLabel": s.focusLabel]
             if let f = s.focus { o["focus"] = f }
+            if s.outdoor { o["activity"] = s.activity ?? "wandelen" }
             if let d = s.weekday, let day = days.first(where: { $0.d == d }) { o["date"] = day.iso }
             return o
         }

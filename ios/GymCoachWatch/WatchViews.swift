@@ -18,7 +18,7 @@ struct WatchRoot: View {
     }
 }
 
-/// Tijd, hartslag en actieve energie.
+/// Tijd, hartslag, actieve energie en buiten de afstand.
 struct MetricsView: View {
     @EnvironmentObject var m: WorkoutManager
     private let accent = Color(red: 1, green: 0.48, blue: 0.18)
@@ -39,6 +39,12 @@ struct MetricsView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(Int(m.activeKcal.rounded()))").font(.title3.weight(.semibold)).monospacedDigit()
                     Text("kcal actief").font(.footnote).foregroundStyle(.secondary)
+                }
+                if m.kind != "gym" {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(String(format: "%.2f", m.distanceKm ?? 0).replacingOccurrences(of: ".", with: ",")).font(.title3.weight(.semibold)).monospacedDigit()
+                        Text("km").font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,7 +77,7 @@ struct ControlsView: View {
     }
 }
 
-/// Geen sessie: de geplande sportschoolsessies om te starten (ook zonder iPhone), of de bevestiging dat de vorige is bewaard.
+/// Geen sessie: de geplande sportschool- en buitensessies om te starten, en altijd Wandelen (ook zonder iPhone), of de bevestiging dat de vorige is bewaard.
 struct IdleView: View {
     @EnvironmentObject var m: WorkoutManager
     @EnvironmentObject var plan: PlanLink
@@ -86,18 +92,21 @@ struct IdleView: View {
                 ForEach(plan.available) { p in
                     Button { Task { await m.startHere(p) } } label: {
                         VStack(alignment: .leading, spacing: 1) {
-                            Label("Start \(p.name)", systemImage: "play.fill").font(.headline)
+                            Label("Start \(p.name)", systemImage: icon(p)).font(.headline)
                             Text(subtitle(p)).font(.caption2).foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .tint(accent)
                 }
-                Text(plan.available.isEmpty ? "Start de sessie op je iPhone in GymCoach Sync, of hier zonder plan." : "Of start op je iPhone; deze app gaat dan vanzelf meten.")
-                    .font(.footnote)
-                Button { Task { await m.startHere() } } label: {
-                    Label(plan.available.isEmpty ? "Start hier" : "Start zonder plan", systemImage: "play").frame(maxWidth: .infinity)
+                Button { Task { await m.startWalk() } } label: {
+                    Label("Wandelen", systemImage: "figure.walk").frame(maxWidth: .infinity)
                 }
+                Button { Task { await m.startHere() } } label: {
+                    Label("Sportschool zonder plan", systemImage: "dumbbell").frame(maxWidth: .infinity)
+                }
+                Text("Een sportschoolsessie kun je ook op je iPhone starten; deze app gaat dan vanzelf meten.")
+                    .font(.footnote).foregroundStyle(.secondary)
                 if !m.error.isEmpty {
                     Text(m.error).font(.footnote).foregroundStyle(.red)
                 }
@@ -105,10 +114,19 @@ struct IdleView: View {
         }
     }
 
-    /// "vandaag · 60 min · bovenlichaam"
+    private func icon(_ p: PlannedGym) -> String {
+        switch p.activity {
+        case "wandelen"?: return "figure.walk"
+        case "fietsen"?: return "figure.outdoor.cycle"
+        case "hardlopen"?: return "figure.run"
+        default: return "dumbbell.fill"
+        }
+    }
+
+    /// "vandaag · 60 min · bovenlichaam", of "deze week · 45 min" voor buiten
     private func subtitle(_ p: PlannedGym) -> String {
         var bits: [String] = []
-        if p.date == PlanLink.todayISO() { bits.append("vandaag") }
+        if p.date == PlanLink.todayISO() { bits.append("vandaag") } else if p.date == nil { bits.append("deze week") }
         bits.append("\(p.minutes) min")
         if !p.focusLabel.isEmpty { bits.append(p.focusLabel.lowercased()) }
         return bits.joined(separator: " · ")

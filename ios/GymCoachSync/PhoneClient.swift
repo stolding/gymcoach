@@ -370,11 +370,13 @@ struct PhoneSession: Codable, Identifiable {
     var doneHrAvg: Int?
     var doneHrMax: Int?
     var rating: Int?
+    /// Buiten: de soort ("wandelen", "fietsen", "hardlopen" …), voor de Watch.
+    var activity: String?
     var id: String { key }
 
     enum CodingKeys: String, CodingKey {
         case key, name, minutes, when, outdoor, advice, done, doneDate, onDevice, superset, exercises, shifts, weekday, hour, state, short
-        case gym, focus, focusLabel, liveStart, doneMinutes, doneKcal, doneHrAvg, doneHrMax, rating
+        case gym, focus, focusLabel, liveStart, doneMinutes, doneKcal, doneHrAvg, doneHrMax, rating, activity
     }
 
     init(from decoder: Decoder) throws {
@@ -404,6 +406,7 @@ struct PhoneSession: Codable, Identifiable {
         doneHrAvg = try c.decodeIfPresent(Int.self, forKey: .doneHrAvg)
         doneHrMax = try c.decodeIfPresent(Int.self, forKey: .doneHrMax)
         rating = try c.decodeIfPresent(Int.self, forKey: .rating)
+        activity = try c.decodeIfPresent(String.self, forKey: .activity)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -433,6 +436,7 @@ struct PhoneSession: Codable, Identifiable {
         try c.encodeIfPresent(doneHrAvg, forKey: .doneHrAvg)
         try c.encodeIfPresent(doneHrMax, forKey: .doneHrMax)
         try c.encodeIfPresent(rating, forKey: .rating)
+        try c.encodeIfPresent(activity, forKey: .activity)
     }
 }
 

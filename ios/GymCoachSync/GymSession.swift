@@ -28,6 +28,9 @@ final class GymSession: NSObject, ObservableObject {
     @Published var avgHeartRate: Double?
     @Published var maxHeartRate: Double?
     @Published var activeKcal: Double = 0
+    /// "gym" of de soort buiten ("wandelen" …), zoals de Watch die meldt.
+    @Published var kind = "gym"
+    @Published var distanceKm: Double?
     /// true: de Apple Watch meet; false: alleen de tijd op de iPhone.
     @Published var watch = false
     /// Korte melding op het scherm (Watch start, verbinding kwijt …).
@@ -86,7 +89,7 @@ final class GymSession: NSObject, ObservableObject {
     private func startWatch(_ config: HKWorkoutConfiguration) async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
         return await withCheckedContinuation { (cont: CheckedContinuation<Bool, Never>) in
-            store.startWatchApp(toHandle: config) { ok, _ in cont.resume(returning: ok) }
+            store.startWatchApp(with: config) { ok, _ in cont.resume(returning: ok) }
         }
     }
 
@@ -104,13 +107,9 @@ final class GymSession: NSObject, ObservableObject {
         fallback?.cancel()
         fallback = nil
         if phase == .idle || phase == .finished {
-            // de Watch startte zelf (zonder de knop hier): neem de sportschoolsessie van vandaag
+            // de Watch startte zelf (zonder de knop hier): titel, soort en sleutel komen in het eerste bericht van de Watch
             reset()
-            if let snap = PhoneModel.shared.snapshot, let t = snap.todayKey, let ps = snap.sessions.first(where: { $0.key == t && $0.gym }) {
-                key = ps.key; name = ps.name; focus = ps.focus; focusLabel = ps.focusLabel; plannedMinutes = ps.minutes ?? 60
-            } else {
-                name = "Sportschool"
-            }
+            name = "Workout"
         }
         session = mirrored
         mirrored.delegate = self
@@ -225,7 +224,7 @@ final class GymSession: NSObject, ObservableObject {
         phase = .idle
         key = nil; name = ""; focus = nil; focusLabel = ""
         start = nil; heartRate = nil; avgHeartRate = nil; maxHeartRate = nil; activeKcal = 0
-        watch = false; note = ""
+        watch = false; note = ""; kind = "gym"; distanceKm = nil
         pausedAt = nil; pausedTotal = 0; finalElapsed = nil
         session = nil
     }
@@ -248,14 +247,18 @@ final class GymSession: NSObject, ObservableObject {
         }
     }
 
-    /// Meting van de Watch: {"hr": …, "avg": …, "max": …, "kcal": …}.
+    /// Van de Watch: eerst {"title", "kind", "key"}, daarna metingen {"hr", "avg", "max", "kcal", "km"}.
     fileprivate func received(_ data: [Data]) {
         for d in data {
-            guard let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Double] else { continue }
-            if let v = o["hr"] { heartRate = v }
-            if let v = o["avg"] { avgHeartRate = v }
-            if let v = o["max"] { maxHeartRate = v }
-            if let v = o["kcal"] { activeKcal = v }
+            guard let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { continue }
+            if let t = o["title"] as? String { name = t }
+            if let k = o["kind"] as? String { kind = k }
+            if let k = o["key"] as? String, key == nil { key = k }
+            if let v = o["hr"] as? Double { heartRate = v }
+            if let v = o["avg"] as? Double { avgHeartRate = v }
+            if let v = o["max"] as? Double { maxHeartRate = v }
+            if let v = o["kcal"] as? Double { activeKcal = v }
+            if let v = o["km"] as? Double { distanceKm = v }
         }
     }
 }
@@ -383,7 +386,11 @@ struct GymLiveView: View {
             if gym.watch {
                 HStack(spacing: 10) {
                     tile("Hartslag", gym.heartRate.map { "\(Int($0.rounded()))" } ?? "—", "bpm", PhoneChrome.bad)
-                    tile("Gemiddeld", gym.avgHeartRate.map { "\(Int($0.rounded()))" } ?? "—", gym.maxHeartRate.map { "max \(Int($0.rounded()))" } ?? "bpm", PhoneChrome.ink)
+                    if gym.kind == "gym" {
+                        tile("Gemiddeld", gym.avgHeartRate.map { "\(Int($0.rounded()))" } ?? "—", gym.maxHeartRate.map { "max \(Int($0.rounded()))" } ?? "bpm", PhoneChrome.ink)
+                    } else {
+                        tile("Afstand", km(gym.distanceKm), "km", PhoneChrome.ink)
+                    }
                     tile("Actief", "\(Int(gym.activeKcal.rounded()))", "kcal", PhoneChrome.ink)
                 }
             }
@@ -427,11 +434,13 @@ struct GymLiveView: View {
                     tile("Actieve energie", "\(Int(gym.activeKcal.rounded())) kcal", "", PhoneChrome.ink)
                     tile("Hartslag gem.", gym.avgHeartRate.map { "\(Int($0.rounded())) bpm" } ?? "—", "", PhoneChrome.ink)
                     tile("Hartslag max", gym.maxHeartRate.map { "\(Int($0.rounded())) bpm" } ?? "—", "", PhoneChrome.ink)
+                    if gym.kind != "gym" { tile("Afstand", "\(km(gym.distanceKm)) km", "", PhoneChrome.ink) }
                 }
             }
-            Text("Telt als training in je plan zodra Apple Health de workout heeft doorgegeven.")
+            Text(gym.kind == "gym" ? "Telt als training in je plan zodra Apple Health de workout heeft doorgegeven." : "Telt mee voor je weekdoel buiten zodra Apple Health de workout heeft doorgegeven.")
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if !gym.note.isEmpty { Text(gym.note).font(.footnote).foregroundStyle(PhoneChrome.warn).multilineTextAlignment(.center) }
+            if gym.kind == "gym" && gym.key != nil {
             PhoneCard {
                 Text("Hoe ging het?").font(.headline).foregroundStyle(PhoneChrome.ink)
                 HStack(spacing: 8) {
@@ -447,6 +456,7 @@ struct GymLiveView: View {
                 }
                 TextField("Notitie (optioneel)", text: $noteText)
                     .textFieldStyle(.roundedBorder)
+            }
             }
             Button {
                 Task {
@@ -480,6 +490,11 @@ struct GymLiveView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(PhoneChrome.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func km(_ v: Double?) -> String {
+        guard let v else { return "—" }
+        return String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",")
     }
 
     private func clock(_ t: TimeInterval) -> String {

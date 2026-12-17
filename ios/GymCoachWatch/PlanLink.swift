@@ -9,10 +9,12 @@ struct PlannedGym: Identifiable, Equatable {
     let focus: String?
     let focusLabel: String
     let date: String?
+    /// Buiten: "wandelen", "fietsen" of "hardlopen"; nil voor de sportschool.
+    let activity: String?
     var id: String { key }
 }
 
-/// Ontvangt de open sportschoolsessies van deze week van GymCoach Sync op de iPhone (applicationContext)
+/// Ontvangt de open sportschool- en buitensessies van deze week van GymCoach Sync op de iPhone (applicationContext)
 /// en bewaart ze, zodat je ook zonder iPhone in de buurt de juiste sessie start.
 @MainActor
 final class PlanLink: NSObject, ObservableObject {
@@ -59,7 +61,8 @@ final class PlanLink: NSObject, ObservableObject {
         sessions = (o["gym"] as? [[String: Any]] ?? []).compactMap { g in
             guard let key = g["key"] as? String else { return nil }
             return PlannedGym(key: key, name: g["name"] as? String ?? "Sportschool", minutes: g["minutes"] as? Int ?? 60,
-                              focus: g["focus"] as? String, focusLabel: g["focusLabel"] as? String ?? "", date: g["date"] as? String)
+                              focus: g["focus"] as? String, focusLabel: g["focusLabel"] as? String ?? "", date: g["date"] as? String,
+                              activity: g["activity"] as? String)
         }
     }
 }

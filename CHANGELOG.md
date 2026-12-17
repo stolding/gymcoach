@@ -5,6 +5,14 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.65.2 — 17 december 2026
+- GymCoach Sync 2.2.0 en de Watch-app: starten zonder iPhone. De iPhone stuurt de open sportschoolsessies van deze week naar de Watch (WatchConnectivity); op de Watch staat *Start <naam>* met sleutel en focus, zodat de server de juiste sessie afvinkt, ook op een andere dag. *Start zonder plan* blijft.
+- Watch: nieuwe pagina met de hartslag van de laatste 30 minuten als lijn, en de tijd per zone (Z1–2, Z3, Z4, Z5) als balk. Zones naar 220 min leeftijd (geboortedatum uit Apple Health), anders 190.
+- iPhone: bij een gedane sportschoolsessie zonder cijfer staat in Week *Hoe ging het?* met 1–5.
+
+## 2.65.1 — 17 december 2026
+- GymCoach Sync 2.1.1: bouwt weer voor iOS 17. De iPhone gebruikt geen live-builder meer voor de gespiegelde sessie (die bestaat pas vanaf iOS 26); de Watch stuurt hartslag (nu, gemiddeld, max) en actieve energie zelf naar de iPhone, en de iPhone houdt de tijd en de pauzes bij.
+
 ## 2.65.0 — 17 december 2026
 - Sportschoolsessie: een training buiten de Gym Monster zonder vaste oefeningen. Plan → + Nieuwe training → *Sportschool* met duur (30–90 min) en eventueel een focus (hele lichaam, bovenlichaam, benen, cardio). Gaat niet naar de Gym Monster; de AI-coach en de weekverdeling laten hem staan.
 - Afvinken via Apple Health: een workout met de sleutel van de sessie (`GCPlanKey`, gezet door de Watch-app van GymCoach Sync 2.1) telt altijd, ook op een dag met een Gym Monster-training; anders telt een krachttraining van minstens 15 minuten op de geplande dag. Tijd, hartslag en kcal staan op de kaart en in de iPhone-app.

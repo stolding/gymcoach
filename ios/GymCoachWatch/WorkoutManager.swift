@@ -1,6 +1,12 @@
 import Foundation
 import HealthKit
 
+/// Eén punt in de hartslaggrafiek.
+struct HRPoint: Equatable {
+    let t: TimeInterval
+    let bpm: Double
+}
+
 /// De workout op de Watch: HKWorkoutSession met live gegevens, gespiegeld naar de iPhone.
 /// Bij het stoppen komt de workout in Apple Health met de sleutel van de geplande sessie (GCPlanKey) en de focus (GCFocus),
 /// die de iPhone na het starten stuurt. Zo vinkt GymCoach de juiste training af.
@@ -15,6 +21,13 @@ final class WorkoutManager: NSObject, ObservableObject {
     @Published var saved = false
     @Published var error = ""
     @Published var title = "Sportschool"
+    /// Hartslag van de laatste 30 minuten voor de grafiek (sec vanaf de start, bpm), ongeveer elke 5 seconden.
+    @Published var hrSeries: [HRPoint] = []
+    /// Seconden per hartslagzone 1–5 over de hele sessie.
+    @Published var zoneSeconds: [Double] = [0, 0, 0, 0, 0]
+    /// Maximale hartslag voor de zones: 220 min leeftijd (geboortedatum uit Apple Health), anders 190.
+    private(set) var maxHR: Double = 190
+    private var lastBeat: HRPoint?
 
     let store = HKHealthStore()
     private(set) var session: HKWorkoutSession?
@@ -27,12 +40,12 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// Toestemming: de workout schrijven, hartslag en energie lezen.
     func authorize() async {
         let share: Set<HKSampleType> = [HKObjectType.workoutType()]
-        let read: Set<HKObjectType> = [HKObjectType.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned)]
+        let read: Set<HKObjectType> = [HKObjectType.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned), HKCharacteristicType(.dateOfBirth)]
         try? await store.requestAuthorization(toShare: share, read: read)
     }
 
-    /// Start de workout en spiegelt hem naar de iPhone.
-    func start(_ config: HKWorkoutConfiguration) async {
+    /// Start de workout en spiegelt hem naar de iPhone. key en focus: de geplande sessie, als de Watch die al kent.
+    func start(_ config: HKWorkoutConfiguration, key: String? = nil, focus: String? = nil) async {
         guard session == nil else { return }
         await authorize()
         do {
@@ -47,8 +60,15 @@ final class WorkoutManager: NSObject, ObservableObject {
             error = ""
             heartRate = nil
             activeKcal = 0
-            planKey = nil
-            focus = nil
+            planKey = key
+            self.focus = focus
+            hrSeries = []
+            zoneSeconds = [0, 0, 0, 0, 0]
+            lastBeat = nil
+            if let year = (try? store.dateOfBirthComponents())?.year {
+                let age = Double(Calendar.current.component(.year, from: Date()) - year)
+                if age > 10 && age < 100 { maxHR = 220 - age }
+            }
             title = config.activityType == .mixedCardio ? "Cardio" : "Sportschool"
             try? await s.startMirroringToCompanionDevice()
             let now = Date()
@@ -63,17 +83,34 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
     }
 
-    /// Start op de Watch zelf (zonder de iPhone): krachttraining binnen.
-    func startHere() async {
+    /// Start op de Watch zelf (zonder de iPhone). Met een geplande sessie: diens sleutel en focus; anders krachttraining binnen.
+    func startHere(_ planned: PlannedGym? = nil) async {
         let c = HKWorkoutConfiguration()
-        c.activityType = .traditionalStrengthTraining
+        c.activityType = planned?.focus == "cardio" ? .mixedCardio : .traditionalStrengthTraining
         c.locationType = .indoor
-        await start(c)
+        await start(c, key: planned?.key, focus: planned?.focus)
+        if let planned { title = planned.name }
     }
 
     func pause() { session?.pause() }
     func resume() { session?.resume() }
     func stop() { session?.stopActivity(with: Date()) }
+
+    /// Zone 0–4 (Z1–Z5) bij een hartslag: onder 60, 70, 80, 90 procent van de maximale hartslag, of daarboven.
+    func zone(_ bpm: Double) -> Int {
+        let pct = bpm / maxHR
+        return pct < 0.6 ? 0 : pct < 0.7 ? 1 : pct < 0.8 ? 2 : pct < 0.9 ? 3 : 4
+    }
+
+    /// Nieuwe hartslag: tijd in de zone van de vorige meting erbij (hooguit een minuut), en een punt voor de grafiek.
+    private func addHeart(_ bpm: Double) {
+        let t = elapsed(at: Date())
+        if let b = lastBeat { zoneSeconds[zone(b.bpm)] += min(60, max(0, t - b.t)) }
+        lastBeat = HRPoint(t: t, bpm: bpm)
+        if let last = hrSeries.last, t - last.t < 5 { return }
+        hrSeries.append(HRPoint(t: t, bpm: bpm))
+        hrSeries.removeAll { $0.t < t - 1800 }
+    }
 
     /// Verstreken tijd zonder pauzes.
     func elapsed(at date: Date) -> TimeInterval { builder?.elapsedTime(at: date) ?? 0 }
@@ -118,9 +155,18 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
     }
 
-    fileprivate func collected(heartRate hr: Double?, kcal: Double?) {
+    /// Nieuwe meting: op het scherm, en naar de iPhone (die heeft onder iOS 26 geen eigen live-builder).
+    fileprivate func collected(heartRate hr: Double?, avg: Double?, max: Double?, kcal: Double?) {
         if let hr { heartRate = hr }
         if let kcal { activeKcal = kcal }
+        if let hr { addHeart(hr) }
+        guard let session else { return }
+        var o: [String: Double] = ["kcal": activeKcal]
+        if let hr { o["hr"] = hr }
+        if let avg { o["avg"] = avg }
+        if let max { o["max"] = max }
+        guard let data = try? JSONSerialization.data(withJSONObject: o) else { return }
+        Task { _ = try? await session.sendToRemoteWorkoutSession(data: data) }
     }
 }
 
@@ -144,8 +190,11 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
 
     nonisolated func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
         let bpm = HKUnit.count().unitDivided(by: .minute())
-        let hr = workoutBuilder.statistics(for: HKQuantityType(.heartRate))?.mostRecentQuantity()?.doubleValue(for: bpm)
+        let stats = workoutBuilder.statistics(for: HKQuantityType(.heartRate))
+        let hr = stats?.mostRecentQuantity()?.doubleValue(for: bpm)
+        let avg = stats?.averageQuantity()?.doubleValue(for: bpm)
+        let max = stats?.maximumQuantity()?.doubleValue(for: bpm)
         let kcal = workoutBuilder.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
-        Task { @MainActor in WorkoutManager.shared.collected(heartRate: hr, kcal: kcal) }
+        Task { @MainActor in WorkoutManager.shared.collected(heartRate: hr, avg: avg, max: max, kcal: kcal) }
     }
 }

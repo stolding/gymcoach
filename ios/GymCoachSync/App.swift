@@ -19,6 +19,8 @@ struct GymCoachSyncApp: App {
         BackgroundWork.schedule()
         // sportschoolsessie: de Watch spiegelt zijn workout naar de iPhone (ook als iOS de app daarvoor wekt)
         GymSession.shared.listen()
+        // de sportschoolsessies van deze week naar de Watch, voor starten zonder iPhone
+        WatchLink.shared.activate()
     }
 
     var body: some Scene {

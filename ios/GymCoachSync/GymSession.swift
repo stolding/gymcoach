@@ -3,7 +3,8 @@ import HealthKit
 import SwiftUI
 
 /// Sportschoolsessie op de iPhone. Start sessie zet de GymCoach-app op de Apple Watch aan (startWatchApp);
-/// de Watch meet (HKWorkoutSession) en spiegelt de sessie naar de iPhone, zodat tijd, hartslag en energie hier meelopen.
+/// de Watch meet (HKWorkoutSession) en spiegelt de sessie naar de iPhone. Hartslag en energie stuurt de Watch zelf mee
+/// (sendToRemoteWorkoutSession; een live-builder op de iPhone bestaat pas vanaf iOS 26), de tijd houdt de iPhone bij.
 /// De Watch bewaart de workout in Apple Health met de sleutel van de geplande sessie (GCPlanKey); de gewone sync stuurt hem naar de server.
 /// Zonder Watch houdt de iPhone alleen de tijd bij en bewaart hij zelf een workout (zonder hartslag-meting tijdens de sessie).
 @MainActor
@@ -34,7 +35,6 @@ final class GymSession: NSObject, ObservableObject {
 
     private let store = HKHealthStore()
     private var session: HKWorkoutSession?
-    private var builder: HKLiveWorkoutBuilder?
     private var pausedAt: Date?
     private var pausedTotal: TimeInterval = 0
     private var finalElapsed: TimeInterval?
@@ -114,12 +114,10 @@ final class GymSession: NSObject, ObservableObject {
         }
         session = mirrored
         mirrored.delegate = self
-        let b = mirrored.associatedWorkoutBuilder()
-        b.delegate = self
-        builder = b
         watch = true
         start = mirrored.startDate ?? start ?? Date()
         phase = mirrored.state == .paused ? .paused : .running
+        if phase == .paused && pausedAt == nil { pausedAt = Date() }
         note = ""
         sendPlan()
     }
@@ -136,7 +134,6 @@ final class GymSession: NSObject, ObservableObject {
     /// Verstreken tijd zonder pauzes.
     func elapsed(at now: Date) -> TimeInterval {
         if let finalElapsed { return finalElapsed }
-        if watch, let builder { return builder.elapsedTime(at: now) }
         guard let start else { return 0 }
         return max(0, (pausedAt ?? now).timeIntervalSince(start) - pausedTotal)
     }
@@ -230,14 +227,17 @@ final class GymSession: NSObject, ObservableObject {
         start = nil; heartRate = nil; avgHeartRate = nil; maxHeartRate = nil; activeKcal = 0
         watch = false; note = ""
         pausedAt = nil; pausedTotal = 0; finalElapsed = nil
-        session = nil; builder = nil
+        session = nil
     }
 
     fileprivate func changed(_ state: HKWorkoutSessionState, _ date: Date) {
         switch state {
         case .running:
+            if let p = pausedAt { pausedTotal += date.timeIntervalSince(p) }
+            pausedAt = nil
             phase = .running
         case .paused:
+            if pausedAt == nil { pausedAt = date }
             phase = .paused
         case .stopped:
             phase = .ending
@@ -248,11 +248,15 @@ final class GymSession: NSObject, ObservableObject {
         }
     }
 
-    fileprivate func collected(now: Double?, avg: Double?, max: Double?, kcal: Double?) {
-        if let now { heartRate = now }
-        if let avg { avgHeartRate = avg }
-        if let max { maxHeartRate = max }
-        if let kcal { activeKcal = kcal }
+    /// Meting van de Watch: {"hr": …, "avg": …, "max": …, "kcal": …}.
+    fileprivate func received(_ data: [Data]) {
+        for d in data {
+            guard let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Double] else { continue }
+            if let v = o["hr"] { heartRate = v }
+            if let v = o["avg"] { avgHeartRate = v }
+            if let v = o["max"] { maxHeartRate = v }
+            if let v = o["kcal"] { activeKcal = v }
+        }
     }
 }
 
@@ -266,25 +270,15 @@ extension GymSession: HKWorkoutSessionDelegate {
         Task { @MainActor in GymSession.shared.note = text }
     }
 
+    nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didReceiveDataFromRemoteWorkoutSession data: [Data]) {
+        Task { @MainActor in GymSession.shared.received(data) }
+    }
+
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didDisconnectFromRemoteDeviceWithError error: Error?) {
         Task { @MainActor in
             let g = GymSession.shared
             if g.phase == .running || g.phase == .paused { g.note = "Verbinding met de Watch even kwijt; de Watch meet gewoon door." }
         }
-    }
-}
-
-extension GymSession: HKLiveWorkoutBuilderDelegate {
-    nonisolated func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
-
-    nonisolated func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
-        let bpm = HKUnit.count().unitDivided(by: .minute())
-        let hr = workoutBuilder.statistics(for: HKQuantityType(.heartRate))
-        let now = hr?.mostRecentQuantity()?.doubleValue(for: bpm)
-        let avg = hr?.averageQuantity()?.doubleValue(for: bpm)
-        let max = hr?.maximumQuantity()?.doubleValue(for: bpm)
-        let kcal = workoutBuilder.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
-        Task { @MainActor in GymSession.shared.collected(now: now, avg: avg, max: max, kcal: kcal) }
     }
 }
 
@@ -503,4 +497,35 @@ func gymSummary(_ s: PhoneSession) -> String {
     if let k = s.doneKcal { bits.append("\(k) kcal") }
     if let r = s.rating { bits.append("cijfer \(r)/5") }
     return bits.joined(separator: " · ")
+}
+
+/// Cijfer 1–5 achteraf, voor een sessie die je op de Watch zonder iPhone deed (of zonder cijfer afsloot).
+struct GymRateRow: View {
+    @EnvironmentObject var phone: PhoneModel
+    let key: String
+    @State private var busy = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Hoe ging het?").font(.subheadline.weight(.semibold)).foregroundStyle(PhoneChrome.ink)
+            HStack(spacing: 8) {
+                ForEach(1...5, id: \.self) { n in
+                    Button {
+                        Task {
+                            busy = true
+                            _ = await phone.act("Cijfer bewaard") { try await PhoneClient.gymLive(key: key, action: "rate", rating: n) }
+                            busy = false
+                        }
+                    } label: {
+                        Text("\(n)").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
+                            .background(Color(white: 0.18), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .foregroundStyle(PhoneChrome.ink)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(busy)
+                    .accessibilityLabel("\(n) van 5")
+                }
+            }
+        }
+    }
 }

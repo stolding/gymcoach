@@ -175,6 +175,7 @@ struct SessionPanel: View {
                 Text(session.advice.isEmpty ? "Buiten." : session.advice).font(.subheadline).foregroundStyle(.secondary)
             } else if session.gym {
                 Text(gymSummary(session)).font(.subheadline).foregroundStyle(.secondary)
+                if session.done && session.rating == nil { GymRateRow(key: session.key) }
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(session.exercises.prefix(expanded ? 99 : 4).enumerated()), id: \.offset) { i, e in

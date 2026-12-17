@@ -836,6 +836,7 @@ final class PhoneModel: ObservableObject {
             let snap = try await PhoneClient.fetchPhone()
             snapshot = snap
             lastRefresh = Date()
+            WatchLink.shared.update(snap)
             WidgetBridge.publish(snap, live: LiveHealth.shared.values)
             Notifier.check(snap, live: LiveHealth.shared.values)
             stale = false

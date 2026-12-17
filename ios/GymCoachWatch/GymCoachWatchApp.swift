@@ -8,10 +8,16 @@ import WatchKit
 struct GymCoachWatchApp: App {
     @WKApplicationDelegateAdaptor(WatchDelegate.self) private var delegate
     @StateObject private var manager = WorkoutManager.shared
+    @StateObject private var plan = PlanLink.shared
+
+    init() {
+        // de geplande sportschoolsessies van de iPhone, voor starten zonder iPhone
+        PlanLink.shared.activate()
+    }
 
     var body: some Scene {
         WindowGroup {
-            WatchRoot().environmentObject(manager)
+            WatchRoot().environmentObject(manager).environmentObject(plan)
         }
     }
 }

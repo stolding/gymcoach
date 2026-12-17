@@ -234,7 +234,38 @@ function gymDoneLine(s) {
   if (s.result?.rating) parts.push(t('gym.rating', { n: s.result.rating }));
   return `<p class="small gym-done">✓ ${esc(parts.join(' · '))}</p>${s.result?.note ? `<p class="muted small">${esc(s.result.note)}</p>` : ''}`;
 }
-// Kaart van een sportschoolsessie: geen oefeningen; starten gaat op de iPhone (GymCoach Sync), de Watch meet.
+// Afgevinkte sets van deze sessie in de week van het plan, per oefening (uit het logboek van de Watch).
+function gymDoneSets(s, plan) {
+  const { y, w } = planIso(plan);
+  const mon = isoMonday(y, w);
+  const from = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+  const out = new Map();
+  for (const l of state.gymLogs || []) {
+    if (l.planKey !== s.key || String(l.date || l.start || '').slice(0, 10) < from) continue;
+    for (const x of l.exercises || []) out.set(x.id, [...(out.get(x.id) || []), ...(x.sets || [])]);
+  }
+  return out;
+}
+// Sets als tekst: "3 × 12 · 60 kg" (eigen gewicht zonder kilo's).
+const gymSetsText = (sets) => {
+  if (!sets?.length) return '';
+  const reps = [...new Set(sets.map((x) => x.reps))];
+  const kg = Math.max(...sets.map((x) => Number(x.weight) || 0));
+  const r = reps.length === 1 ? `${sets.length} × ${reps[0]}` : sets.map((x) => x.reps).join('/');
+  return `${r} · ${kg > 0 ? `${fmtNum(kg)} kg` : t('gym.bodyweight')}`;
+};
+// Oefeningen van een sportschoolsessie: voorschrift, wat je afvinkte, en ruilen of weghalen.
+function gymRows(s, plan, done) {
+  const doneBy = gymDoneSets(s, plan);
+  const rows = (s.exercises || []).map((e, i) => {
+    const did = doneBy.get(String(e.id));
+    const tools = done ? '' : `<button type="button" class="btn ghost small" data-act="gym-swap" data-i="${i}">${esc(t('gym.swap'))}</button><button type="button" class="btn ghost small" data-act="gym-drop" data-i="${i}" aria-label="${esc(t('gym.drop'))}">✕</button>`;
+    return `<div class="row-item gym-ex${did ? ' ex-done' : ''}">${did ? '<span class="ri-check">✓</span>' : '<span class="ri-dot"></span>'}<span class="ri-name">${esc(e.title)}${e.first ? ` <span class="badge">${esc(t('gym.first'))}</span>` : ''}</span><span class="ri-sum">${esc(did ? gymSetsText(did) : gymSetsText(e.sets))}</span>${tools}</div>`;
+  }).join('');
+  if (!rows) return '';
+  return `<div class="ex-fold">${rows}</div>${done ? '' : `<p class="muted small">${esc(t('gym.exercisesNote'))} <button type="button" class="linklike" data-act="gym-rebuild">${esc(t('gym.rebuild'))}</button></p>`}`;
+}
+// Kaart van een sportschoolsessie: oefeningen (of alleen duur en focus); starten gaat op de iPhone of de Watch, de Watch meet.
 function gymCard(s, plan, slotBtns) {
   const d = doneOf(s);
   const meta = [`${s.estMinutes || 60} min`, s.focus ? t('gym.focus.' + s.focus) : t('gym.noFocus')].join(' · ');
@@ -242,7 +273,8 @@ function gymCard(s, plan, slotBtns) {
   return { key: s.key, outdoorClass: d ? ' gym done' : ' gym', outdoorHtml: `
       <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${esc(s.name)}</h3><div class="muted small">${esc(sessionDay(s, plan))} · ${esc(meta)}</div></div>
         <div class="out-ico" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div></header>
-      <p class="small">${esc(s.advice || '')}</p>
+      ${s.exercises?.length ? '' : `<p class="small">${esc(s.advice || '')}</p>`}
+      ${gymRows(s, plan, !!d)}
       ${gymDoneLine(s)}${st}
       <footer>${slotBtns}</footer>` };
 }
@@ -992,6 +1024,13 @@ $('#sessions').addEventListener('click', async (ev) => {
   if (!btn) return;
   btn.closest('details')?.removeAttribute('open');
   const act = btn.dataset.act;
+  if (act === 'gym-rebuild' || act === 'gym-swap' || act === 'gym-drop') {
+    const action = act === 'gym-rebuild' ? 'rebuild' : act === 'gym-swap' ? 'swap' : 'remove';
+    await busy(btn, async () => {
+      try { state.plan = (await api('POST', '/api/plan/gym-exercises', { key: session.key, action, index: +btn.dataset.i })).plan; renderPlan(); } catch (e) { toast(e.message, true); }
+    });
+    return;
+  }
   if (act === 'fold') {
     const shut = card.classList.toggle('ex-shut');
     if (shut) exOpen.delete(session.key); else exOpen.add(session.key);

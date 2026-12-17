@@ -1,3 +1,4 @@
+import ActivityKit
 import WidgetKit
 import SwiftUI
 import UIKit
@@ -945,5 +946,67 @@ struct GymCoachWidgets: WidgetBundle {
         MuscleWidget()
         ScoreWidget()
         WeightWidget()
+        GymLiveActivity()
+    }
+}
+
+// MARK: Live Activity van een lopende sessie (GymActivityAttributes in GymActivity.swift)
+
+/// Klok zonder pauzes: loopt vanaf timerStart, of staat stil op de verstreken tijd als de sessie gepauzeerd is.
+private struct GymClock: View {
+    let state: GymActivityAttributes.ContentState
+
+    var body: some View {
+        if state.paused {
+            Text(String(format: "%d:%02d", state.elapsed / 60, state.elapsed % 60))
+        } else {
+            Text(timerInterval: state.timerStart...Date.distantFuture, countsDown: false)
+        }
+    }
+}
+
+struct GymLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: GymActivityAttributes.self) { context in
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(context.state.paused ? "\(context.attributes.name) · pauze" : context.attributes.name)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color(red: 1, green: 0.48, blue: 0.18))
+                    GymClock(state: context.state).font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(ink)
+                    if !context.state.line.isEmpty { Text(context.state.line).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Label(context.state.heartRate.map { "\($0)" } ?? "—", systemImage: "heart.fill")
+                        .font(.title3.weight(.bold)).monospacedDigit().foregroundStyle(Color(red: 1, green: 0.42, blue: 0.42))
+                    Text("\(context.state.kcal) kcal").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .padding(16)
+            .activityBackgroundTint(Color.black.opacity(0.85))
+            .activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(context.attributes.name, systemImage: "dumbbell.fill").font(.caption).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Label(context.state.heartRate.map { "\($0)" } ?? "—", systemImage: "heart.fill").font(.caption.monospacedDigit()).foregroundStyle(.red)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        GymClock(state: context.state).font(.title2.weight(.bold)).monospacedDigit()
+                        Spacer()
+                        Text(context.state.line).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "heart.fill").foregroundStyle(.red)
+            } compactTrailing: {
+                Text(context.state.heartRate.map { "\($0)" } ?? "—").monospacedDigit()
+            } minimal: {
+                Image(systemName: "dumbbell.fill")
+            }
+        }
     }
 }

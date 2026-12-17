@@ -23,10 +23,22 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
             var o: [String: Any] = ["key": s.key, "name": s.name, "minutes": s.minutes ?? (s.outdoor ? 45 : 60), "focusLabel": s.focusLabel]
             if let f = s.focus { o["focus"] = f }
             if s.outdoor { o["activity"] = s.activity ?? "wandelen" }
+            if !s.gymExercises.isEmpty {
+                o["exercises"] = s.gymExercises.map { e -> [String: Any] in
+                    ["id": e.id, "title": e.title, "step": e.step, "first": e.first,
+                     "sets": e.sets.map { ["reps": $0.reps, "weight": $0.weight, "rest": $0.rest] }]
+                }
+            }
             if let d = s.weekday, let day = days.first(where: { $0.d == d }) { o["date"] = day.iso }
             return o
         }
-        let ctx: [String: Any] = ["gym": list, "until": days.last?.iso ?? snap.iso]
+        // herstel voor het startscherm: frisse en nog vermoeide spiergroepen
+        let muscles = snap.muscleRecovery?.muscles ?? []
+        let fresh = muscles.filter { $0.pct >= (snap.muscleRecovery?.fresh ?? 90) }.prefix(3).map { $0.name.lowercased() }
+        let tired = muscles.filter { $0.pct < 70 }.sorted { $0.pct < $1.pct }.prefix(2).map { $0.name.lowercased() }
+        let ctx: [String: Any] = ["gym": list, "until": days.last?.iso ?? snap.iso,
+                                  "fresh": fresh.isEmpty ? "" : "Fris: " + fresh.joined(separator: ", "),
+                                  "tired": tired.isEmpty ? "" : "Nog vermoeid: " + tired.joined(separator: ", ")]
         guard let data = try? JSONSerialization.data(withJSONObject: ctx) else { return }
         send(data)
     }

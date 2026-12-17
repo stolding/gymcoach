@@ -11,6 +11,9 @@ import { renderHealthScore, renderHome, renderSignals } from './overview.js';
 import { setTheme } from './nav.js';
 import { load } from './start.js';
 
+// Uitrusting van de sportschool (zelfde lijst als lib/gymex.js EQUIPMENT).
+const GYM_EQ = ['machines', 'cable', 'dumbbells', 'barbell', 'bodyweight'];
+
 // Withings koppelen/ontkoppelen (Instellingen)
 export function renderWithingsSettings() {
   const w = state.withings || {}, cfg = state.settings.withings || {};
@@ -39,6 +42,9 @@ export function fillSettings() {
   // accessoires die je niet gebruikt: vinkjes zonder name, zodat de algemene formulierlus ze overslaat
   const no = new Set(s.noAccessories || []);
   $('#accBox').innerHTML = (state.accessories || []).map((a) => `<label class="chip-check"><input type="checkbox" data-acc="${esc(a.key)}"${no.has(a.key) ? ' checked' : ''}><span>${esc(a.label)}<i class="acc-n" title="${t('app.oefeningenMetDitAccessoire')}">${a.count}</i></span></label>`).join('');
+  // uitrusting van de sportschool (standaard alles aan)
+  const eq = new Set(Array.isArray(s.gymEquipment) ? s.gymEquipment : GYM_EQ);
+  $('#gymEqBox').innerHTML = GYM_EQ.map((k) => `<label class="chip-check"><input type="checkbox" data-gymeq="${k}"${eq.has(k) ? ' checked' : ''}><span>${esc(t('gym.eq.' + k))}</span></label>`).join('');
   const mc = s.smtp && (s.smtp.configured ?? !!(s.smtp.host && s.smtp.from));
   $('#mailNote').textContent = mc ? '' : t('app.letOpDeBeheerder');
   // taalkeuze: pas zichtbaar als er meer dan één taal te kiezen is
@@ -88,6 +94,7 @@ $('#settingsForm').addEventListener('submit', async (ev) => {
     else out[el.name] = ['heightCm', 'birthYear', 'hrMax'].includes(el.name) ? (el.value === '' ? null : +el.value) : el.type === 'number' || el.type === 'range' ? +el.value : el.value;
   }
   if ($('#accBox').children.length) out.noAccessories = [...f.querySelectorAll('[data-acc]:checked')].map((x) => x.dataset.acc);
+  if ($('#gymEqBox').children.length) out.gymEquipment = [...f.querySelectorAll('[data-gymeq]:checked')].map((x) => x.dataset.gymeq);
   try {
     const before = state.settings;
     state.settings = (await api('PUT', '/api/settings', out)).settings;

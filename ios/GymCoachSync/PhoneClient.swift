@@ -372,11 +372,14 @@ struct PhoneSession: Codable, Identifiable {
     var rating: Int?
     /// Buiten: de soort ("wandelen", "fietsen", "hardlopen" …), voor de Watch.
     var activity: String?
+    /// Sportschool met oefeningen: per oefening de sets (voor de Watch), en hoeveel sets deze week al afgevinkt zijn.
+    var gymExercises: [PhoneGymExercise] = []
+    var doneSets: Int?
     var id: String { key }
 
     enum CodingKeys: String, CodingKey {
         case key, name, minutes, when, outdoor, advice, done, doneDate, onDevice, superset, exercises, shifts, weekday, hour, state, short
-        case gym, focus, focusLabel, liveStart, doneMinutes, doneKcal, doneHrAvg, doneHrMax, rating, activity
+        case gym, focus, focusLabel, liveStart, doneMinutes, doneKcal, doneHrAvg, doneHrMax, rating, activity, gymExercises, doneSets
     }
 
     init(from decoder: Decoder) throws {
@@ -407,6 +410,8 @@ struct PhoneSession: Codable, Identifiable {
         doneHrMax = try c.decodeIfPresent(Int.self, forKey: .doneHrMax)
         rating = try c.decodeIfPresent(Int.self, forKey: .rating)
         activity = try c.decodeIfPresent(String.self, forKey: .activity)
+        gymExercises = try c.decodeIfPresent([PhoneGymExercise].self, forKey: .gymExercises) ?? []
+        doneSets = try c.decodeIfPresent(Int.self, forKey: .doneSets)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -437,7 +442,26 @@ struct PhoneSession: Codable, Identifiable {
         try c.encodeIfPresent(doneHrMax, forKey: .doneHrMax)
         try c.encodeIfPresent(rating, forKey: .rating)
         try c.encodeIfPresent(activity, forKey: .activity)
+        try c.encode(gymExercises, forKey: .gymExercises)
+        try c.encodeIfPresent(doneSets, forKey: .doneSets)
     }
+}
+
+/// Oefening van een sportschoolsessie (sets met gewicht en rust; stap in kilo's van de uitrusting).
+struct PhoneGymExercise: Codable {
+    var id: String
+    var title: String
+    var step: Double
+    var lo: Int?
+    var hi: Int?
+    var first: Bool
+    var sets: [PhoneGymSet]
+}
+
+struct PhoneGymSet: Codable {
+    var reps: Int
+    var weight: Double
+    var rest: Int
 }
 
 struct PhoneExercise: Codable {

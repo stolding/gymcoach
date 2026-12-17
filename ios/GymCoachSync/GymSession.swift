@@ -1,3 +1,4 @@
+import ActivityKit
 import Foundation
 import HealthKit
 import SwiftUI
@@ -31,6 +32,8 @@ final class GymSession: NSObject, ObservableObject {
     /// "gym" of de soort buiten ("wandelen" …), zoals de Watch die meldt.
     @Published var kind = "gym"
     @Published var distanceKm: Double?
+    /// Wat er op de Watch loopt: "Leg press · set 2 van 3".
+    @Published var exerciseLine = ""
     /// true: de Apple Watch meet; false: alleen de tijd op de iPhone.
     @Published var watch = false
     /// Korte melding op het scherm (Watch start, verbinding kwijt …).
@@ -42,6 +45,8 @@ final class GymSession: NSObject, ObservableObject {
     private var pausedTotal: TimeInterval = 0
     private var finalElapsed: TimeInterval?
     private var fallback: Task<Void, Never>?
+    private var activity: Activity<GymActivityAttributes>?
+    private var lastActivityUpdate = Date.distantPast
 
     var isActive: Bool { phase == .starting || phase == .running || phase == .paused || phase == .ending }
 
@@ -100,6 +105,39 @@ final class GymSession: NSObject, ObservableObject {
         start = Date()
         phase = .running
         note = reason
+        startActivity()
+    }
+
+    // MARK: Live Activity
+
+    /// Tijd en hartslag op het vergrendelscherm en in het Dynamic Island, zolang de sessie loopt.
+    private func startActivity() {
+        guard activity == nil, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let attrs = GymActivityAttributes(name: name.isEmpty ? "Training" : name)
+        activity = try? Activity.request(attributes: attrs, content: ActivityContent(state: activityState(), staleDate: nil), pushType: nil)
+        lastActivityUpdate = Date()
+    }
+
+    private func activityState() -> GymActivityAttributes.ContentState {
+        let el = elapsed(at: Date())
+        let line = !exerciseLine.isEmpty ? exerciseLine : distanceKm.map { String(format: "%.2f km", $0).replacingOccurrences(of: ".", with: ",") } ?? ""
+        return .init(heartRate: heartRate.map { Int($0.rounded()) }, kcal: Int(activeKcal.rounded()), line: line,
+                     paused: phase == .paused, timerStart: Date().addingTimeInterval(-el), elapsed: Int(el))
+    }
+
+    /// Bijwerken, hooguit eens per 10 seconden (iOS beperkt het aantal updates), behalve bij pauze of verder.
+    private func updateActivity(force: Bool = false) {
+        guard let activity, force || Date().timeIntervalSince(lastActivityUpdate) > 10 else { return }
+        lastActivityUpdate = Date()
+        let content = ActivityContent(state: activityState(), staleDate: nil)
+        Task { await activity.update(content) }
+    }
+
+    private func endActivity() {
+        guard let a = activity else { return }
+        activity = nil
+        let content = ActivityContent(state: activityState(), staleDate: nil)
+        Task { await a.end(content, dismissalPolicy: .after(Date().addingTimeInterval(300))) }
     }
 
     /// De Watch spiegelt zijn sessie: vanaf nu komen tijd, hartslag en energie van de Watch.
@@ -119,6 +157,7 @@ final class GymSession: NSObject, ObservableObject {
         if phase == .paused && pausedAt == nil { pausedAt = Date() }
         note = ""
         sendPlan()
+        if key != nil { startActivity() } // gestart op de Watch: wacht op de titel die de Watch meestuurt
     }
 
     /// Stuurt de sleutel en de focus naar de Watch; die zet ze als metadata op de workout.
@@ -142,6 +181,7 @@ final class GymSession: NSObject, ObservableObject {
         guard phase == .running else { return }
         pausedAt = Date()
         phase = .paused
+        updateActivity(force: true)
     }
 
     func resume() {
@@ -149,6 +189,7 @@ final class GymSession: NSObject, ObservableObject {
         if let p = pausedAt { pausedTotal += Date().timeIntervalSince(p) }
         pausedAt = nil
         phase = .running
+        updateActivity(force: true)
     }
 
     /// Stop sessie: de Watch rondt af en bewaart de workout; zonder Watch bewaart de iPhone hem.
@@ -202,6 +243,7 @@ final class GymSession: NSObject, ObservableObject {
     private func finish(at date: Date) {
         guard phase != .finished else { return }
         finalElapsed = elapsed(at: date)
+        endActivity()
         phase = .finished
         minimized = false
         session = nil
@@ -224,7 +266,7 @@ final class GymSession: NSObject, ObservableObject {
         phase = .idle
         key = nil; name = ""; focus = nil; focusLabel = ""
         start = nil; heartRate = nil; avgHeartRate = nil; maxHeartRate = nil; activeKcal = 0
-        watch = false; note = ""; kind = "gym"; distanceKm = nil
+        watch = false; note = ""; kind = "gym"; distanceKm = nil; exerciseLine = ""
         pausedAt = nil; pausedTotal = 0; finalElapsed = nil
         session = nil
     }
@@ -235,9 +277,11 @@ final class GymSession: NSObject, ObservableObject {
             if let p = pausedAt { pausedTotal += date.timeIntervalSince(p) }
             pausedAt = nil
             phase = .running
+            updateActivity(force: true)
         case .paused:
             if pausedAt == nil { pausedAt = date }
             phase = .paused
+            updateActivity(force: true)
         case .stopped:
             phase = .ending
         case .ended:
@@ -259,7 +303,9 @@ final class GymSession: NSObject, ObservableObject {
             if let v = o["max"] as? Double { maxHeartRate = v }
             if let v = o["kcal"] as? Double { activeKcal = v }
             if let v = o["km"] as? Double { distanceKm = v }
+            if let v = o["ex"] as? String { exerciseLine = v }
         }
+        if activity == nil && (phase == .running || phase == .paused) { startActivity() } else { updateActivity() }
     }
 }
 
@@ -331,6 +377,7 @@ struct GymTodayCard: View {
     private var meta: String {
         var bits: [String] = []
         if let m = session.minutes { bits.append("\(m) min") }
+        if !session.gymExercises.isEmpty { bits.append("\(session.gymExercises.count) oefeningen") }
         bits.append(session.focusLabel.isEmpty ? "geen focus" : session.focusLabel.lowercased())
         return bits.joined(separator: " · ")
     }
@@ -372,6 +419,9 @@ struct GymLiveView: View {
             }
             Text(gym.focusLabel.isEmpty ? gym.name : "\(gym.name) · \(gym.focusLabel.lowercased())")
                 .font(.subheadline).foregroundStyle(.secondary)
+            if !gym.exerciseLine.isEmpty {
+                Label(gym.exerciseLine, systemImage: "dumbbell.fill").font(.headline).foregroundStyle(PhoneChrome.ink)
+            }
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
                 let t = gym.elapsed(at: ctx.date)
                 VStack(spacing: 6) {
@@ -542,5 +592,31 @@ struct GymRateRow: View {
                 }
             }
         }
+    }
+}
+
+/// De oefeningen van een sportschoolsessie: "Leg press   3 × 10 · 60 kg". Afvinken gaat op de Watch.
+struct GymExerciseList: View {
+    let exercises: [PhoneGymExercise]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(exercises.enumerated()), id: \.offset) { i, e in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(e.title).font(.subheadline).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(Self.summary(e)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                }
+                .padding(.vertical, 7)
+                if i < exercises.count - 1 { Divider().overlay(Color.white.opacity(0.06)) }
+            }
+        }
+    }
+
+    static func summary(_ e: PhoneGymExercise) -> String {
+        guard let first = e.sets.first else { return "" }
+        let kg = e.sets.map(\.weight).max() ?? 0
+        let w = kg > 0 ? "\(kg.formatted(.number.precision(.fractionLength(0...1)))) kg" : "eigen gewicht"
+        return "\(e.sets.count) × \(first.reps) · \(w)" + (e.first ? " (start)" : "")
     }
 }

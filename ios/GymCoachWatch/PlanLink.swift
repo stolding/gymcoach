@@ -1,7 +1,25 @@
 import Foundation
 import WatchConnectivity
 
-/// Een geplande sportschoolsessie, zoals de iPhone hem doorgeeft.
+/// Een set: herhalingen, gewicht (0 = eigen gewicht) en de rust erna in seconden.
+struct PlannedSet: Equatable {
+    let reps: Int
+    let weight: Double
+    let rest: Int
+}
+
+/// Een oefening van een geplande sportschoolsessie, zoals de iPhone hem doorgeeft.
+struct PlannedExercise: Identifiable, Equatable {
+    let id: String
+    let title: String
+    /// Stap in kilo's van de uitrusting (toestel 5, dumbbells 2 …); 0 = eigen gewicht.
+    let step: Double
+    /// Eerste keer: het gewicht is een startgewicht om aan te passen.
+    let first: Bool
+    let sets: [PlannedSet]
+}
+
+/// Een geplande sessie, zoals de iPhone hem doorgeeft: sportschool (met of zonder oefeningen) of buiten.
 struct PlannedGym: Identifiable, Equatable {
     let key: String
     let name: String
@@ -11,16 +29,20 @@ struct PlannedGym: Identifiable, Equatable {
     let date: String?
     /// Buiten: "wandelen", "fietsen" of "hardlopen"; nil voor de sportschool.
     let activity: String?
+    let exercises: [PlannedExercise]
     var id: String { key }
 }
 
-/// Ontvangt de open sportschool- en buitensessies van deze week van GymCoach Sync op de iPhone (applicationContext)
-/// en bewaart ze, zodat je ook zonder iPhone in de buurt de juiste sessie start.
+/// Ontvangt de open sportschool- en buitensessies van deze week van GymCoach Sync op de iPhone (applicationContext),
+/// met het herstel per spiergroep, en bewaart ze, zodat je ook zonder iPhone in de buurt de juiste sessie start.
 @MainActor
 final class PlanLink: NSObject, ObservableObject {
     static let shared = PlanLink()
     @Published private(set) var sessions: [PlannedGym] = []
     @Published private(set) var until = ""
+    /// "Fris: benen, rug" en "Nog vermoeid: borst" (uit het spierherstel van de iPhone).
+    @Published private(set) var fresh = ""
+    @Published private(set) var tired = ""
     private static let storeKey = "gymPlan"
 
     /// Bij het starten van de app: eerst wat er bewaard is, dan luisteren naar de iPhone.
@@ -58,11 +80,20 @@ final class PlanLink: NSObject, ObservableObject {
     private func apply(_ data: Data) {
         guard let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
         until = o["until"] as? String ?? ""
+        fresh = o["fresh"] as? String ?? ""
+        tired = o["tired"] as? String ?? ""
         sessions = (o["gym"] as? [[String: Any]] ?? []).compactMap { g in
             guard let key = g["key"] as? String else { return nil }
-            return PlannedGym(key: key, name: g["name"] as? String ?? "Sportschool", minutes: g["minutes"] as? Int ?? 60,
+            let exercises: [PlannedExercise] = (g["exercises"] as? [[String: Any]] ?? []).compactMap { e in
+                guard let id = e["id"] as? String else { return nil }
+                let sets: [PlannedSet] = (e["sets"] as? [[String: Any]] ?? []).map { s in
+                    PlannedSet(reps: (s["reps"] as? NSNumber)?.intValue ?? 10, weight: (s["weight"] as? NSNumber)?.doubleValue ?? 0, rest: (s["rest"] as? NSNumber)?.intValue ?? 60)
+                }
+                return PlannedExercise(id: id, title: e["title"] as? String ?? id, step: (e["step"] as? NSNumber)?.doubleValue ?? 0, first: e["first"] as? Bool ?? false, sets: sets)
+            }
+            return PlannedGym(key: key, name: g["name"] as? String ?? "Sportschool", minutes: (g["minutes"] as? NSNumber)?.intValue ?? 60,
                               focus: g["focus"] as? String, focusLabel: g["focusLabel"] as? String ?? "", date: g["date"] as? String,
-                              activity: g["activity"] as? String)
+                              activity: g["activity"] as? String, exercises: exercises)
         }
     }
 }

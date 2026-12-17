@@ -5,6 +5,12 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.67.0 — 17 december 2026
+- Sportschool met oefeningen: een sportschoolsessie krijgt oefeningen met toestellen en vrije gewichten (zoals bij Basic-Fit; 34 oefeningen in `lib/gymex.js`) die aanvullen op de Gym Monster-week: spiergroepen met een tekort (onder 6 sets) eerst, spieren die op een buurdag zwaar gaan achteraan, binnen de duur. Uitrusting in Instellingen → Training. Per oefening *Ruilen* of weghalen, en *Nieuw voorstel* op de kaart.
+- Gewichten per oefening (los van de Gym Monster): de eerste keer een startgewicht, daarna eerst herhalingen tot de bovengrens en dan een stap zwaarder (toestel 5 kg, kabel 2,5, dumbbells 2).
+- Sets afvinken op de Apple Watch komen via de workout in Apple Health (metadata `GCSets`) in een eigen logboek (`gymLog`). Ze tellen als echte sets in spierherstel en progressie (historie met sleutel `g-…`), in plaats van de schatting uit de focus.
+- GymCoach Sync 2.4.0 en de Watch-app: pagina *Oefening* met set x van y, herhalingen en gewicht met de Digital Crown, *Set klaar* (ook met dubbeltik vanaf watchOS 11) en rusttimer met een tik op de pols. Waarschuwing na een minuut in zone 5. Herstel (fris / nog vermoeid) op het startscherm. Route bij wandelen, fietsen en hardlopen in Apple Health. Live Activity op de iPhone (vergrendelscherm en Dynamic Island). Complicatie op de Watch die de app opent. Oefeningen ook in Week op de iPhone.
+
 ## 2.66.0 — 17 december 2026
 - Watch als centrale plek: ook wandelen, fietsen en hardlopen buiten start je op de Watch. De geplande buitensessies van de week staan erbij (*Start Wandelen*, deze week), en *Wandelen* staat er altijd, ook zonder plan. De Watch meet buiten ook de afstand; de workout telt via Apple Health mee voor het wandeldoel en de buitensessie van de week.
 - `/api/phone`: buitensessies hebben `activity` (wandelen, fietsen …).

@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.3.0"
-    CURRENT_PROJECT_VERSION: "36"
+    MARKETING_VERSION: "2.4.0"
+    CURRENT_PROJECT_VERSION: "37"
 targets:
   GymCoachSync:
     type: application
@@ -46,6 +46,8 @@ targets:
           NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
         ITSAppUsesNonExemptEncryption: false
+        # Live Activity van een lopende sessie (vergrendelscherm en Dynamic Island)
+        NSSupportsLiveActivities: true
         # ongeveer elk kwartier op de achtergrond: eten en stappen, sync, scherm en widgets
         UIBackgroundModes:
           - fetch
@@ -74,6 +76,7 @@ targets:
     sources:
       - GymCoachWidgets
       - path: GymCoachSync/BodyFigure.swift
+      - path: GymCoachSync/GymActivity.swift
     entitlements:
       path: GymCoachWidgets/GymCoachWidgets.entitlements
       properties:
@@ -102,6 +105,10 @@ targets:
     deploymentTarget: "10.0"
     sources:
       - GymCoachWatch
+    dependencies:
+      # complicatie en Smart Stack-widget
+      - target: GymCoachWatchWidgets
+        embed: true
     entitlements:
       path: GymCoachWatch/GymCoachWatch.entitlements
       properties:
@@ -119,7 +126,8 @@ targets:
         WKBackgroundModes:
           - workout-processing
         NSHealthShareUsageDescription: GymCoach leest je hartslag en actieve energie tijdens een sportschoolsessie.
-        NSHealthUpdateUsageDescription: GymCoach bewaart je sportschoolsessie als workout in Apple Health.
+        NSHealthUpdateUsageDescription: GymCoach bewaart je sportschoolsessie of wandeling als workout in Apple Health, buiten met de route.
+        NSLocationWhenInUseUsageDescription: GymCoach legt de route van je wandeling, fietstocht of hardlooprondje vast voor Apple Health.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.stolding.gymcoachsync.watchkitapp
@@ -128,6 +136,29 @@ targets:
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
+  # complicatie op de Watch: opent de app met één tik
+  GymCoachWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - GymCoachWatchWidgets
+    info:
+      path: GymCoachWatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: GymCoach
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.stolding.gymcoachsync.watchkitapp.widgets
+        TARGETED_DEVICE_FAMILY: "4"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
 schemes:
   GymCoachSync:
     build:
@@ -135,6 +166,7 @@ schemes:
         GymCoachSync: all
         GymCoachWidgets: all
         GymCoachWatch: all
+        GymCoachWatchWidgets: all
     run:
       config: Debug
     archive:

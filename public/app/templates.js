@@ -79,6 +79,7 @@ export async function openSessionMaker({ replaceKey = null } = {}) {
       <div class="row gap wrap ns-gym">
         <label>${t('nt.gymMinutes')} <select name="gymMin">${[30, 45, 60, 75, 90].map((m) => `<option value="${m}"${m === 60 ? ' selected' : ''}>${m} min</option>`).join('')}</select></label>
         <label>${t('nt.gymFocus')} <select name="gymFocus"><option value="">${t('gym.noFocus')}</option>${['heel', 'boven', 'benen', 'cardio'].map((f) => `<option value="${f}">${esc(t('gym.focus.' + f))}</option>`).join('')}</select></label>
+        <label class="chip-check"><input type="checkbox" name="gymEx" checked><span>${t('nt.gymExercises')}</span></label>
       </div>
       <div class="muted small">${t('nt.activity')} · ${t('nt.activitySub')}</div>
       ${acts.map(([id, label]) => opt('act:' + id, label)).join('')}
@@ -110,7 +111,7 @@ export async function openSessionMaker({ replaceKey = null } = {}) {
       if (!from) { toast(t('nt.actNeed'), true); return; }
     } else if (picked.startsWith('act:')) { mode = 'activity'; from = picked.slice(4); }
     else [mode, from] = picked.split(/:(.*)/s);
-    const gymOpts = mode === 'gym' ? { minutes: Number(dlg.querySelector('select[name=gymMin]').value), focus: dlg.querySelector('select[name=gymFocus]').value || undefined } : {};
+    const gymOpts = mode === 'gym' ? { minutes: Number(dlg.querySelector('select[name=gymMin]').value), focus: dlg.querySelector('select[name=gymFocus]').value || undefined, exercises: !!dlg.querySelector('input[name=gymEx]')?.checked } : {};
     try {
       const r = await api('POST', '/api/plan/session', { mode, from, ...gymOpts, name: dlg.querySelector('input[name=name]').value.trim() || undefined, ...(replaceKey ? { replace: replaceKey } : {}) });
       state.plan = r.plan; renderPlan(); dlg.close();

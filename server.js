@@ -37,6 +37,7 @@ import * as exinfo from './lib/exinfo.js';
 import * as acttypes from './lib/acttypes.js';
 import * as actgoal from './lib/actgoal.js';
 import * as gym from './lib/gym.js';
+import * as gymex from './lib/gymex.js';
 import { splitBodyLog } from './lib/outliers.js';
 import * as ghUpdate from './lib/update.js';
 import { createReadStream } from 'node:fs';
@@ -128,13 +129,14 @@ function bodyParts(log, settings) {
 }
 
 async function context() {
-  const [settings, sessions, workouts, rawBodyLog, library, ratings, activities] = await Promise.all([
-    store.getSettings(), store.getSessions(), store.getWorkouts(), store.getBodyLog(), getLibrary(), store.getRatings(), store.getActivities(),
+  const [settings, sessions, workouts, rawBodyLog, library, ratings, activities, gymLogs] = await Promise.all([
+    store.getSettings(), store.getSessions(), store.getWorkouts(), store.getBodyLog(), getLibrary(), store.getRatings(), store.getActivities(), store.getGymLogs(),
   ]);
-  const history = engine.attachRatings(engine.buildHistory(sessions, library), ratings);
+  // Gym Monster-oefeningen plus de sets uit de sportschool (sleutel g-…), zodat spierherstel en progressie beide zien
+  const history = { ...engine.attachRatings(engine.buildHistory(sessions, library), ratings), ...gymex.historyFrom(gymLogs) };
   // onmogelijke wegingen tellen nergens mee, tot de gebruiker kiest (Verwijderen of Toch meetellen)
   const { clean: bodyLog, suspects: bodySuspects } = splitBodyLog(rawBodyLog, settings.bodyKeep);
-  return { settings, sessions, workouts, bodyLog, bodySuspects, library, history, ratings, activities };
+  return { settings, sessions, workouts, bodyLog, bodySuspects, library, history, ratings, activities, gymLogs };
 }
 
 // Oefeningen die de AI mag voorstellen: uit de catalogus, zonder vermeden oefeningen.
@@ -455,6 +457,7 @@ async function generatePlan(prefs) {
     // gedaan of zelf toegevoegd: blijft op zijn eigen dag, en een gedane training blijft zoals hij was
     const ownDay = !!(done[ls.key] || ls.custom || ls.short);
     const kept = done[ls.key] ? { ...structuredClone(ls), keptDone: true } : engine.progressSession(ls, ctx.history);
+    if (gym.isGym(kept) && !done[ls.key]) gymex.represcribe(kept, ctx.history, ctx.settings); // sportschool: gewichten uit het eigen logboek
     let i = plan.sessions.findIndex((x) => x.key === ls.key);
     // een korte training van het nieuwe plan met dezelfde sleutel (K1 …) is een andere training: die krijgt een nieuwe sleutel
     if (i >= 0 && (ls.short || ls.custom) && plan.sessions[i].short && !plan.sessions[i].custom) {
@@ -521,6 +524,9 @@ const routes = {
       settings: maskSettings(ctx.settings),
       plan, meta,
       planDone: engine.planStatus(plan, ctx.workouts, ctx.sessions, null, ctx.activities),
+      // sportschool: afgevinkte sets van de laatste tijd en de lijst oefeningen (voor ruilen)
+      gymLogs: (ctx.gymLogs || []).slice(-60),
+      gymCatalog: gymex.GYM_EXERCISES.map(({ id, name, pattern, equipment }) => ({ id, name, pattern, equipment })),
       weekly: engine.weeklyStats(ctx.workouts),
       recent: ctx.workouts.slice(-15).reverse(),
       activities: (await store.getActivities()).map(({ id, date, start, type, label, name, minutes, km, kcal, hrAvg }) => ({ id, date, start, type, label, name, minutes, km, kcal, hrAvg })),
@@ -766,6 +772,32 @@ const routes = {
     await store.savePlan(plan);
     return { plan };
   },
+  // Oefeningen van een sportschoolsessie: opnieuw samenstellen (rebuild), één oefening ruilen (swap, naar to of de volgende
+  // met hetzelfde patroon) of weghalen (remove).
+  'POST /api/plan/gym-exercises': async (req) => {
+    const { key, action, index, to } = await body(req);
+    const plan = await store.getPlan();
+    const s = plan?.sessions.find((x) => x.key === key);
+    if (!s || !gym.isGym(s)) throw Object.assign(new Error(tr('srv.sessieNietGevonden')), { status: 404 });
+    const ctx = await context();
+    if (action === 'rebuild') s.exercises = gymex.buildExercises(s, { sessions: plan.sessions, settings: ctx.settings, history: ctx.history });
+    else if (action === 'swap' || action === 'remove') {
+      const i = Number(index);
+      const cur = s.exercises?.[i];
+      if (!cur) throw Object.assign(new Error(tr('srv.ongeldigeInvoer')), { status: 400 });
+      if (action === 'remove') s.exercises.splice(i, 1);
+      else {
+        const eq = new Set(gymex.equipmentOf(ctx.settings));
+        const same = gymex.GYM_EXERCISES.filter((e) => e.pattern === cur.pattern && eq.has(e.equipment) && !s.exercises.some((x, j) => j !== i && x.id === e.id));
+        const next = to ? gymex.gymExercise(to) : same[(same.findIndex((e) => e.id === cur.id) + 1) % same.length];
+        if (!next) throw Object.assign(new Error(tr('srv.ongeldigeInvoer')), { status: 400 });
+        s.exercises[i] = { id: next.id };
+        gymex.represcribe(s, ctx.history, ctx.settings);
+      }
+    } else throw Object.assign(new Error(tr('srv.ongeldigeInvoer')), { status: 400 });
+    await touchPlan(plan);
+    return { plan: engine.localizePlan(plan), key: s.key };
+  },
   // Sportschoolsessie vanaf de iPhone: start ("bezig" op web en telefoon), stop, en na afloop een cijfer 1–5 met notitie.
   'POST /api/plan/gym-live': async (req) => {
     const { key, action, rating, note } = await body(req);
@@ -911,6 +943,7 @@ const routes = {
     if (!['', 'man', 'vrouw', 'neutraal'].includes(next.figure)) next.figure = cur.figure || '';
     if (!['', 'm', 'v'].includes(next.bandSex)) next.bandSex = cur.bandSex || '';
     if (next.lang !== '' && !ALL_LANGS.some((l) => l.code === next.lang)) next.lang = cur.lang || '';
+    next.gymEquipment = Array.isArray(next.gymEquipment) ? [...new Set(next.gymEquipment.filter((k) => gymex.EQUIPMENT.includes(k)))] : cur.gymEquipment || gymex.EQUIPMENT;
     next.noAccessories = Array.isArray(next.noAccessories) ? [...new Set(next.noAccessories.filter((k) => engine.ACCESSORIES.some((a) => a.key === k)))] : cur.noAccessories || [];
     const yearMax = new Date().getFullYear() - 10;
     let yearFromDate = false;
@@ -1000,7 +1033,7 @@ const routes = {
       version: VERSION, name: auth.publicUser(store.currentUser())?.name || '', today: goal.todayISO(),
       plan: rawPlan, settings: ctx.settings, workouts: ctx.workouts, sessions: ctx.sessions,
       history: ctx.history, bodyLog: ctx.bodyLog, daily, goalView: gv, activities,
-      workoutHealth: await store.getWorkoutHealth(), ratings: ctx.ratings, suspects: ctx.bodySuspects, latest,
+      workoutHealth: await store.getWorkoutHealth(), ratings: ctx.ratings, suspects: ctx.bodySuspects, latest, gymLogs: ctx.gymLogs,
       prevPlan: engine.localizePlan(store.getArchivedPlan(engine.isoWeek(new Date(Date.now() - 7 * 864e5)))),
       recovery: signals.recovery({ daily, bodyLog: ctx.bodyLog, history: ctx.history }),
       health: hs,
@@ -1211,7 +1244,7 @@ const routes = {
     return { plan: engine.localizePlan(plan), key: sess.key, missing };
   },
   'POST /api/plan/session': async (req) => {
-    const { mode = 'empty', from, name, week, replace, minutes, focus, weekday } = await body(req);
+    const { mode = 'empty', from, name, week, replace, minutes, focus, weekday, exercises: withExercises = true } = await body(req);
     const plan = await store.getPlan();
     if (!plan) throw Object.assign(new Error(tr('app.maakEerstEenPlan')), { status: 400 });
     const slot = replace ? plan.sessions.findIndex((x) => x.key === replace) : -1;
@@ -1227,6 +1260,8 @@ const routes = {
       const day = weekdayNum(weekday);
       if (day != null) sess.weekday = day;
       else assignFreeWeekday(plan, sess);
+      // oefeningen die aanvullen op de Gym Monster-week (niet bij cardio, of als je ze niet wilt)
+      if (withExercises !== false) sess.exercises = gymex.buildExercises(sess, { sessions: plan.sessions, settings: ctx.settings, history: ctx.history });
       await touchPlan(plan);
       return { plan, key: sess.key };
     }

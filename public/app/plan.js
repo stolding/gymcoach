@@ -259,11 +259,13 @@ function gymRows(s, plan, done) {
   const doneBy = gymDoneSets(s, plan);
   const rows = (s.exercises || []).map((e, i) => {
     const did = doneBy.get(String(e.id));
-    const tools = done ? '' : `<button type="button" class="btn ghost small" data-act="gym-swap" data-i="${i}">${esc(t('gym.swap'))}</button><button type="button" class="btn ghost small" data-act="gym-drop" data-i="${i}" aria-label="${esc(t('gym.drop'))}">✕</button>`;
-    return `<div class="row-item gym-ex${did ? ' ex-done' : ''}">${did ? '<span class="ri-check">✓</span>' : '<span class="ri-dot"></span>'}<span class="ri-name">${esc(e.title)}${e.first ? ` <span class="badge">${esc(t('gym.first'))}</span>` : ''}</span><span class="ri-sum">${esc(did ? gymSetsText(did) : gymSetsText(e.sets))}</span>${tools}</div>`;
+    // één regel per oefening: naam, sets, en (zolang niet gedaan) ruilen en weghalen als kleine knoppen
+    const tools = done ? '' : `<button type="button" class="gx-btn" data-act="gym-swap" data-i="${i}" title="${esc(t('gym.swap'))}" aria-label="${esc(t('gym.swap'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button><button type="button" class="gx-btn" data-act="gym-drop" data-i="${i}" title="${esc(t('gym.drop'))}" aria-label="${esc(t('gym.drop'))}">✕</button>`;
+    return `<div class="row-item gym-ex${did ? ' ex-done' : ''}${done ? ' gx-done' : ''}">${did ? '<span class="ri-check">✓</span>' : '<span class="ri-dot"></span>'}<span class="ri-name" title="${esc(e.title)}">${esc(e.title)}</span><span class="ri-sum">${esc(did ? gymSetsText(did) : gymSetsText(e.sets))}${!did && e.first ? '*' : ''}</span>${tools}</div>`;
   }).join('');
   if (!rows) return '';
-  return `<div class="ex-fold">${rows}</div>${done ? '' : `<p class="muted small">${esc(t('gym.exercisesNote'))} <button type="button" class="linklike" data-act="gym-rebuild">${esc(t('gym.rebuild'))}</button></p>`}`;
+  const firstNote = !done && (s.exercises || []).some((e) => e.first) ? `<p class="muted small">* ${esc(t('gym.first'))}</p>` : '';
+  return `<div class="ex-fold">${rows}</div>${firstNote}${done ? '' : `<p class="muted small">${esc(t('gym.exercisesNote'))} <button type="button" class="linklike" data-act="gym-rebuild">${esc(t('gym.rebuild'))}</button></p>`}`;
 }
 // Kaart van een sportschoolsessie: oefeningen (of alleen duur en focus); starten gaat op de iPhone of de Watch, de Watch meet.
 function gymCard(s, plan, slotBtns) {

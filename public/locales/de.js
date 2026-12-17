@@ -2401,7 +2401,7 @@ export default {
   'gym.swap': 'Tauschen',
   'gym.drop': 'Entfernen',
   'gym.rebuild': 'Neuer Vorschlag',
-  'gym.first': 'Startgewicht, anpassen',
+  'gym.first': 'Startgewicht: auf deiner Watch anpassen',
   'gym.bodyweight': 'Eigengewicht',
   'gym.exercisesNote': 'Ergänzt, was der Gym Monster diese Woche macht. Gewichte gelten pro Gerät; hake die Sätze auf deiner Watch ab.',
   'nt.gymExercises': 'Mit Übungen',

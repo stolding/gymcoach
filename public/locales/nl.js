@@ -2402,7 +2402,7 @@ export default {
   'gym.swap': 'Ruilen',
   'gym.drop': 'Weghalen',
   'gym.rebuild': 'Nieuw voorstel',
-  'gym.first': 'startgewicht, pas aan',
+  'gym.first': 'startgewicht: pas het aan op je Watch',
   'gym.bodyweight': 'eigen gewicht',
   'gym.exercisesNote': 'Vult aan wat de Gym Monster deze week doet. Gewichten zijn per toestel; vink de sets af op je Watch.',
   'nt.gymExercises': 'Met oefeningen',

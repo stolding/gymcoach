@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.67.1 — 17 december 2026
+- Plan, kaart Sportschool: één regel per oefening (naam, sets, ruilen en weghalen als kleine knoppen); "startgewicht" als sterretje bij de kilo's met één regel uitleg onder de lijst.
+
 ## 2.67.0 — 17 december 2026
 - Sportschool met oefeningen: een sportschoolsessie krijgt oefeningen met toestellen en vrije gewichten (zoals bij Basic-Fit; 34 oefeningen in `lib/gymex.js`) die aanvullen op de Gym Monster-week: spiergroepen met een tekort (onder 6 sets) eerst, spieren die op een buurdag zwaar gaan achteraan, binnen de duur. Uitrusting in Instellingen → Training. Per oefening *Ruilen* of weghalen, en *Nieuw voorstel* op de kaart.
 - Gewichten per oefening (los van de Gym Monster): de eerste keer een startgewicht, daarna eerst herhalingen tot de bovengrens en dan een stap zwaarder (toestel 5 kg, kabel 2,5, dumbbells 2).

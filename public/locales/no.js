@@ -2401,7 +2401,7 @@ export default {
   'gym.swap': 'Bytt',
   'gym.drop': 'Fjern',
   'gym.rebuild': 'Nytt forslag',
-  'gym.first': 'startvekt, juster',
+  'gym.first': 'startvekt: juster den på klokken',
   'gym.bodyweight': 'egen kroppsvekt',
   'gym.exercisesNote': 'Utfyller det Gym Monster gjør denne uken. Vektene gjelder per apparat; huk av settene på klokken.',
   'nt.gymExercises': 'Med øvelser',

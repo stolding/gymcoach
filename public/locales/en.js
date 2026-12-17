@@ -2401,7 +2401,7 @@ export default {
   'gym.swap': 'Swap',
   'gym.drop': 'Remove',
   'gym.rebuild': 'New suggestion',
-  'gym.first': 'starting weight, adjust',
+  'gym.first': 'starting weight: adjust it on your Watch',
   'gym.bodyweight': 'bodyweight',
   'gym.exercisesNote': 'Complements what the Gym Monster does this week. Weights are per machine; tick off the sets on your Watch.',
   'nt.gymExercises': 'With exercises',

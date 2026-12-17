@@ -1407,6 +1407,9 @@ button.badge { cursor: pointer; font: inherit; font-size: var(--fs-xs); backgrou
 .st-pill.st-device { background: color-mix(in srgb, var(--data) 20%, var(--surface)); color: var(--int-3); }
 .st-pill.st-done { background: color-mix(in srgb, var(--ok) 18%, var(--surface)); color: var(--ok); }
 .st-pill.st-changed { background: color-mix(in srgb, var(--attn) 18%, var(--surface)); color: var(--attn); }
+.st-pill.st-live { background: color-mix(in srgb, var(--attn) 18%, var(--surface)); color: var(--attn); }
+.session.gym .out-ico svg { stroke: var(--data); }
+.gym-done { color: var(--ok); }
 /* weekstrook */
 .ws2 { padding: 1.1rem 1.25rem; margin-top: 1rem; }
 .ws2-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; margin-bottom: .6rem; }

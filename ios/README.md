@@ -10,6 +10,8 @@ iPhone-app bij GymCoach: je dagdashboard naast de computer, en Apple Health naar
 - **Doel**: dezelfde stand per doel als op de computer (gewicht, kracht, wandelen, stappen) en eten vandaag met de macro's. Doelen stellen blijft op de computer.
 - **Lichaam**: gezondheidsscore met de vier onderdelen, de belangrijkste metingen met hun label, herstel, *+ Gewicht*, de gezondheidsstatus en alle metingen met grafieken.
 
+**Sportschoolsessie en Apple Watch** (vanaf 2.1, server 2.65 of nieuwer). Een sportschoolsessie plan je op de computer (Plan → + Nieuwe training → Sportschool): dag, duur en eventueel een focus, zonder oefeningen. Op Vandaag staat dan *Start sessie*. Die knop start de GymCoach-app op de Apple Watch (`HKHealthStore.startWatchApp`); de Watch meet met een `HKWorkoutSession` en spiegelt die naar de iPhone, waar tijd, hartslag en actieve energie meelopen (pauze en stop kan op beide). Bij het stoppen zet de Watch de workout in Apple Health met de sleutel van de sessie (`GCPlanKey`) en de focus (`GCFocus`); de gewone sync stuurt hem naar de server, die de sessie dan afvinkt. Zonder Watch houdt de iPhone de tijd bij en bewaart hij zelf een workout. Na afloop een cijfer 1–5 met notitie. De Watch-app (`GymCoachWatch`, bundle `com.stolding.gymcoachsync.watchkitapp`, watchOS 10) zit in de iPhone-app en heeft HealthKit nodig op zijn App ID.
+
 **Widgets**, in de kiezer onder GymCoach Sync:
 
 - Thuisscherm: *Vandaag* in klein, middel en groot (training, eten en stappen live, en wat er achterloopt; na de training "Rapport klaar") en *Week* (de weekstrook met het tekort). *Spieren* toont het lichaamsschema.

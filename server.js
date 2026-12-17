@@ -36,6 +36,7 @@ import { sanitizeWarmItem } from './public/warmedit.js';
 import * as exinfo from './lib/exinfo.js';
 import * as acttypes from './lib/acttypes.js';
 import * as actgoal from './lib/actgoal.js';
+import * as gym from './lib/gym.js';
 import { splitBodyLog } from './lib/outliers.js';
 import * as ghUpdate from './lib/update.js';
 import { createReadStream } from 'node:fs';
@@ -445,7 +446,7 @@ async function generatePlan(prefs) {
   // In dezelfde week blijven ook trainingen die al gedaan zijn (ongewijzigd) en zelf toegevoegde korte trainingen,
   // ook als die uit een oudere versie komen en nog niet vastgezet waren.
   const sameWeek = !!prev && engine.planLabel(prev) === engine.planLabel(plan);
-  const done = sameWeek ? engine.planStatus(prev, ctx.workouts, ctx.sessions, engine.planLabel(prev)) : {};
+  const done = sameWeek ? engine.planStatus(prev, ctx.workouts, ctx.sessions, engine.planLabel(prev), ctx.activities) : {};
   const keepList = (prev?.sessions || []).filter((x) => x.locked || (sameWeek && (done[x.key] || x.custom)));
   const reserved = new Set(keepList.map((x) => x.key));
   const freeKey = () => { let n = 1; while (reserved.has(`K${n}`) || plan.sessions.some((x) => x.key === `K${n}`)) n++; return `K${n}`; };
@@ -519,7 +520,7 @@ const routes = {
       me: auth.publicUser(store.currentUser()),
       settings: maskSettings(ctx.settings),
       plan, meta,
-      planDone: engine.planStatus(plan, ctx.workouts, ctx.sessions),
+      planDone: engine.planStatus(plan, ctx.workouts, ctx.sessions, null, ctx.activities),
       weekly: engine.weeklyStats(ctx.workouts),
       recent: ctx.workouts.slice(-15).reverse(),
       activities: (await store.getActivities()).map(({ id, date, start, type, label, name, minutes, km, kcal, hrAvg }) => ({ id, date, start, type, label, name, minutes, km, kcal, hrAvg })),
@@ -544,7 +545,7 @@ const routes = {
       library: await libraryStatus(),
       withings: await withings.status(),
       overview: engine.overview({
-        workouts: ctx.workouts, history: ctx.history, bodyLog: ctx.bodyLog, plan, settings: ctx.settings, sessions: ctx.sessions,
+        workouts: ctx.workouts, history: ctx.history, bodyLog: ctx.bodyLog, plan, settings: ctx.settings, sessions: ctx.sessions, activities: ctx.activities,
         prevPlan: engine.localizePlan(store.getArchivedPlan(engine.isoWeek(new Date(Date.now() - 7 * 864e5)))),
       }),
       muscleRecovery: muscleRec.report(ctx.history, goal.todayISO(), Date.now(), plan?.sessions, ctx.activities),
@@ -765,11 +766,26 @@ const routes = {
     await store.savePlan(plan);
     return { plan };
   },
+  // Sportschoolsessie vanaf de iPhone: start ("bezig" op web en telefoon), stop, en na afloop een cijfer 1–5 met notitie.
+  'POST /api/plan/gym-live': async (req) => {
+    const { key, action, rating, note } = await body(req);
+    const plan = await store.getPlan();
+    const s = plan?.sessions.find((x) => x.key === key);
+    if (!s || !gym.isGym(s)) throw Object.assign(new Error(tr('srv.sessieNietGevonden')), { status: 404 });
+    if (action === 'start') s.live = { start: new Date().toISOString() };
+    else if (action === 'stop') delete s.live;
+    else if (action !== 'rate') throw Object.assign(new Error(tr('srv.ongeldigeInvoer')), { status: 400 });
+    const n = Number(rating);
+    if (action !== 'start' && n >= 1 && n <= 5 && n === Math.round(n)) s.result = { rating: n, note: String(note || '').slice(0, 200), at: new Date().toISOString() };
+    await store.savePlan(plan);
+    return { ok: true, live: s.live || null };
+  },
   'POST /api/plan/push': async (req) => {
     const { sessionKey, dryRun = true } = await body(req);
     const plan = await store.getPlan();
     const session = plan?.sessions.find((s) => s.key === sessionKey);
     if (!session) throw Object.assign(new Error(tr('srv.sessieNietGevonden')), { status: 404 });
+    if (gym.isGym(session)) throw Object.assign(new Error(tr('gym.noPush')), { status: 400 });
     if (session.outdoor || !session.exercises?.length) throw Object.assign(new Error(tr('srv.dezeDagIsCardio')), { status: 400 });
     let sorted = false;
     if (dryRun) {
@@ -1195,12 +1211,25 @@ const routes = {
     return { plan: engine.localizePlan(plan), key: sess.key, missing };
   },
   'POST /api/plan/session': async (req) => {
-    const { mode = 'empty', from, name, week, replace } = await body(req);
+    const { mode = 'empty', from, name, week, replace, minutes, focus, weekday } = await body(req);
     const plan = await store.getPlan();
     if (!plan) throw Object.assign(new Error(tr('app.maakEerstEenPlan')), { status: 400 });
     const slot = replace ? plan.sessions.findIndex((x) => x.key === replace) : -1;
     if (replace && slot < 0) throw Object.assign(new Error(tr('srv.sessieNietGevonden')), { status: 404 });
     const ctx = await context();
+    if (mode === 'gym') {
+      // sportschool: geen oefeningen, alleen duur en focus; de Watch meet hem via GymCoach Sync
+      let n = 1; while (plan.sessions.some((x) => x.key === `X${n}`)) n++;
+      const old = slot >= 0 ? plan.sessions[slot] : null;
+      const sess = gym.gymSession({ key: old ? old.key : `X${n}`, name: name || tr('gym.name'), minutes, focus, advice: tr('gym.advice') });
+      if (old) plan.sessions[slot] = sess;
+      else plan.sessions.push(sess);
+      const day = weekdayNum(weekday);
+      if (day != null) sess.weekday = day;
+      else assignFreeWeekday(plan, sess);
+      await touchPlan(plan);
+      return { plan, key: sess.key };
+    }
     if (mode === 'activity') {
       const kind = activityKind(from);
       if (!kind) throw Object.assign(new Error(tr('nt.actNeed')), { status: 400 });

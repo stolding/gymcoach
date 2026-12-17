@@ -360,10 +360,21 @@ struct PhoneSession: Codable, Identifiable {
     var hour: Int?
     var state: String?
     var short: Bool = false
+    /// Sportschoolsessie: geen oefeningen; Start sessie zet de Apple Watch aan (zie GymSession.swift).
+    var gym: Bool = false
+    var focus: String?
+    var focusLabel: String = ""
+    var liveStart: String?
+    var doneMinutes: Int?
+    var doneKcal: Int?
+    var doneHrAvg: Int?
+    var doneHrMax: Int?
+    var rating: Int?
     var id: String { key }
 
     enum CodingKeys: String, CodingKey {
         case key, name, minutes, when, outdoor, advice, done, doneDate, onDevice, superset, exercises, shifts, weekday, hour, state, short
+        case gym, focus, focusLabel, liveStart, doneMinutes, doneKcal, doneHrAvg, doneHrMax, rating
     }
 
     init(from decoder: Decoder) throws {
@@ -384,6 +395,15 @@ struct PhoneSession: Codable, Identifiable {
         hour = try c.decodeIfPresent(Int.self, forKey: .hour)
         state = try c.decodeIfPresent(String.self, forKey: .state)
         short = try c.decodeIfPresent(Bool.self, forKey: .short) ?? false
+        gym = try c.decodeIfPresent(Bool.self, forKey: .gym) ?? false
+        focus = try c.decodeIfPresent(String.self, forKey: .focus)
+        focusLabel = try c.decodeIfPresent(String.self, forKey: .focusLabel) ?? ""
+        liveStart = try c.decodeIfPresent(String.self, forKey: .liveStart)
+        doneMinutes = try c.decodeIfPresent(Int.self, forKey: .doneMinutes)
+        doneKcal = try c.decodeIfPresent(Int.self, forKey: .doneKcal)
+        doneHrAvg = try c.decodeIfPresent(Int.self, forKey: .doneHrAvg)
+        doneHrMax = try c.decodeIfPresent(Int.self, forKey: .doneHrMax)
+        rating = try c.decodeIfPresent(Int.self, forKey: .rating)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -404,6 +424,15 @@ struct PhoneSession: Codable, Identifiable {
         try c.encodeIfPresent(hour, forKey: .hour)
         try c.encodeIfPresent(state, forKey: .state)
         try c.encode(short, forKey: .short)
+        try c.encode(gym, forKey: .gym)
+        try c.encodeIfPresent(focus, forKey: .focus)
+        try c.encode(focusLabel, forKey: .focusLabel)
+        try c.encodeIfPresent(liveStart, forKey: .liveStart)
+        try c.encodeIfPresent(doneMinutes, forKey: .doneMinutes)
+        try c.encodeIfPresent(doneKcal, forKey: .doneKcal)
+        try c.encodeIfPresent(doneHrAvg, forKey: .doneHrAvg)
+        try c.encodeIfPresent(doneHrMax, forKey: .doneHrMax)
+        try c.encodeIfPresent(rating, forKey: .rating)
     }
 }
 
@@ -673,6 +702,13 @@ enum PhoneClient {
     /// Beoordeling 1 (eenvoudig) tot 5 (zwaar), zoals op de computer. Bepaalt het gewicht van de volgende keer.
     static func rate(workout: String, exercise: String, rating: Int) async throws {
         _ = try await call("api/workout/rating", method: "POST", json: ["id": workout, "exercise": exercise, "rating": rating])
+    }
+
+    /// Sportschoolsessie: start, stop of na afloop een cijfer 1–5 met notitie (POST /api/plan/gym-live).
+    static func gymLive(key: String, action: String, rating: Int? = nil, note: String = "") async throws {
+        var body: [String: Any] = ["key": key, "action": action]
+        if let rating { body["rating"] = rating; body["note"] = note }
+        _ = try await call("api/plan/gym-live", method: "POST", json: body)
     }
 
     /// Zet een training op de Gym Monster. Geeft de naam van het programma terug.

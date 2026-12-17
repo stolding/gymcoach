@@ -3,6 +3,7 @@ import SwiftUI
 /// Vijf tabbladen (iOS toont er maar vijf zonder "Meer"). Instellingen zitten achter het tandwiel rechtsboven.
 struct MainTabs: View {
     @EnvironmentObject var phone: PhoneModel
+    @ObservedObject private var gym = GymSession.shared
     @State private var tab = 0
 
     var body: some View {
@@ -19,6 +20,10 @@ struct MainTabs: View {
                 .tabItem { Label("Lichaam", systemImage: "heart") }.tag(4)
         }
         .overlay(alignment: .bottom) { ToastView().padding(.bottom, 64) }
+        // sportschoolsessie: volledig scherm zolang hij loopt (of de samenvatting open staat), tenzij verborgen
+        .fullScreenCover(isPresented: Binding(get: { gym.phase != .idle && !gym.minimized }, set: { if !$0 { gym.minimized = true } })) {
+            GymLiveView()
+        }
     }
 }
 
@@ -199,6 +204,8 @@ func sessionPill(_ state: String?) -> (String, Tone) {
     case "device": return ("Op toestel", .info)
     case "changed": return ("Gewijzigd", .warn)
     case "outdoor": return ("Buiten", .neutral)
+    case "gym": return ("Sportschool", .info)
+    case "live": return ("Bezig", .warn)
     default: return ("Concept", .neutral)
     }
 }

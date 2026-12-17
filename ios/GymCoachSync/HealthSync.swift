@@ -243,6 +243,9 @@ final class SyncModel: ObservableObject {
             // Zo krijgt ook een Gym Monster-training die Speediance in Health zet een hartslag.
             var hr = w.statistics(for: HKQuantityType(.heartRate))
             if hr?.averageQuantity() == nil { hr = await windowStats(.heartRate, w.startDate, w.endDate, [.discreteAverage, .discreteMax]) }
+            // sportschoolsessie uit GymCoach (Watch): sleutel van de geplande sessie en de focus, zodat de server hem afvinkt
+            if let k = w.metadata?[GymSession.planKeyMeta] as? String { o["planKey"] = k }
+            if let f = w.metadata?[GymSession.focusMeta] as? String { o["focus"] = f }
             if let hr {
                 var h: [String: Any] = [:]
                 if let a = hr.averageQuantity()?.doubleValue(for: bpm) { h["avg"] = ["qty": a, "units": "bpm"] as [String: Any] }

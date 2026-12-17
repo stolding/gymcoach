@@ -16,7 +16,7 @@ import { edCtx, loadTemplates, openSessionMaker } from './templates.js';
 import { load } from './start.js';
 import { renderSessionCards, renderWeekStrip } from './plan-view.js';
 import { openShortDialog } from './short-dialog.js';
-import { isOutdoor, isoMonday, muscleRows, pushTargets, sessionStatus, weekStrip } from './plan-model.js';
+import { gymLive, isGym, isOutdoor, isoMonday, muscleRows, pushTargets, sessionStatus, weekStrip } from './plan-model.js';
 
 // Kleur van een advies: omhoog, omlaag of neutraal.
 export function noteClass(n = '') { return n.startsWith('↑') ? 'up' : n.startsWith('↓') ? 'down' : ''; }
@@ -225,9 +225,31 @@ function sessionDay(s, plan) {
   const slot = slotText(s?.slot);
   return `${name} ${d.toLocaleDateString(localeOf(), { day: 'numeric', month: 'short' }).replace('.', '')}${slot ? ' · ' + slot : ''}`;
 }
+// Uitkomst van een gedane sportschoolsessie: duur, hartslag, energie en het cijfer van na afloop.
+function gymDoneLine(s) {
+  const d = doneOf(s); if (!d) return '';
+  const parts = [t('gym.doneLine', { min: d.minutes ?? '—' })];
+  if (d.hrAvg) parts.push(t('gym.hr', { avg: d.hrAvg, max: d.hrMax ?? '—' }));
+  if (d.kcal) parts.push(t('gym.kcal', { kcal: d.kcal }));
+  if (s.result?.rating) parts.push(t('gym.rating', { n: s.result.rating }));
+  return `<p class="small gym-done">✓ ${esc(parts.join(' · '))}</p>${s.result?.note ? `<p class="muted small">${esc(s.result.note)}</p>` : ''}`;
+}
+// Kaart van een sportschoolsessie: geen oefeningen; starten gaat op de iPhone (GymCoach Sync), de Watch meet.
+function gymCard(s, plan, slotBtns) {
+  const d = doneOf(s);
+  const meta = [`${s.estMinutes || 60} min`, s.focus ? t('gym.focus.' + s.focus) : t('gym.noFocus')].join(' · ');
+  const st = d ? '' : gymLive(s) ? `<p class="small"><span class="st-pill st-live">${esc(t('plan.status.live'))}</span> ${esc(t('gym.liveSince', { time: new Date(s.live.start).toLocaleTimeString(localeOf(), { hour: '2-digit', minute: '2-digit' }) }))}</p>` : `<p class="muted small">${esc(t('gym.startOnPhone'))}</p>`;
+  return { key: s.key, outdoorClass: d ? ' gym done' : ' gym', outdoorHtml: `
+      <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${esc(s.name)}</h3><div class="muted small">${esc(sessionDay(s, plan))} · ${esc(meta)}</div></div>
+        <div class="out-ico" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div></header>
+      <p class="small">${esc(s.advice || '')}</p>
+      ${gymDoneLine(s)}${st}
+      <footer>${slotBtns}</footer>` };
+}
 // Gegevens voor één trainingskaart (plan-view.js tekent hem). selMuscle licht oefeningen van die spiergroep uit.
 function sessionCard(s, plan) {
   const slotBtns = `<button class="btn ghost" data-act="replace">${t('ed.replace')}</button><button class="btn ghost" data-act="remove">${t('ed.removeFromPlan')}</button>`;
+  if (isGym(s)) return gymCard(s, plan, slotBtns);
   if (isOutdoor(s)) return { key: s.key, outdoorClass: outdoorCardClass(s), outdoorHtml: `
       <header data-open="plan" tabindex="0" role="button" title="${esc(t('ui.plan.openSession'))}" aria-label="${esc(t('ui.plan.openSession'))}"><div><h3>${weekdayBadge(s)}${esc(s.name)}</h3><div class="muted small">${outdoorMeta(s)}</div></div>
         <div class="out-ico" aria-hidden="true">${ACT[s.activity]?.[2] || '🚶‍♂️🚴'}</div></header>
@@ -899,7 +921,7 @@ export function openSession(session) {
         ${splitCell(afterBy.has(k) ? afterBy.get(k) : null)}
       </button>`).join('')}
   </div>` : '';
-  const rows = session.outdoor ? `<p class="small">${esc(session.advice || '')}</p>${outdoorDone(session)}${outdoorActBanners(session)}${activityEditor(session)}` : `
+  const rows = session.outdoor ? `<p class="small">${esc(session.advice || '')}</p>${outdoorDone(session)}${outdoorActBanners(session)}${activityEditor(session)}` : isGym(session) ? `<p class="small">${esc(session.advice || '')}</p>${gymDoneLine(session)}<p class="muted small">${esc(session.focus ? t('gym.focusNote') : t('gym.noFocusNote'))}</p>` : `
     ${session.warmup && (session.warmup.mobility.length + session.warmup.cable.length) ? `<button type="button" class="row-item wc" data-open="warm"><span class="ri-dot warm"></span><span class="ri-name">${t('ed.warmup')}</span><span class="ri-sum">${t('app.oef6Min', { a: session.warmup.mobility.length + session.warmup.cable.length })}</span><span class="ri-chev" aria-hidden="true">›</span></button>` : ''}
     ${(session.exercises || []).map((e, i) => `<button type="button" class="row-item${exDone(session, e) ? ' ex-done' : ''}" data-open="ex" data-i="${i}">
         ${exDone(session, e) ? '<span class="ri-check" title="' + t('app.gedaan3') + '">✓</span>' : `<span class="ri-dot ${e.focus ? 'focus' : ''}"></span>`}

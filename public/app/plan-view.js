@@ -5,7 +5,7 @@ import { html, render, nothing } from '../vendor/lit-html/lit-html.js';
 import { unsafeHTML } from '../vendor/lit-html/directives/unsafe-html.js';
 import { t, localeOf } from '../i18n.js';
 
-const STATUS = { done: 'plan.status.done', device: 'plan.status.device', changed: 'plan.status.changed', draft: 'plan.status.draft' };
+const STATUS = { done: 'plan.status.done', device: 'plan.status.device', changed: 'plan.status.changed', draft: 'plan.status.draft', gym: 'plan.status.gym', live: 'plan.status.live' };
 // Label met de status van een training.
 export const statusPill = (st) => (STATUS[st] ? html`<span class="st-pill st-${st}">${st === 'done' ? '✓ ' : ''}${t(STATUS[st])}</span>` : nothing);
 

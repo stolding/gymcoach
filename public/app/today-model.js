@@ -12,6 +12,8 @@ export function nextTraining(state) {
   const outdoor = sessions.find((x) => x.name === n.name && x.outdoor);
   if (outdoor) return { kind: 'outdoor', key: n.key, name: n.name, minutes: n.estMinutes, advice: outdoor.advice || '' };
   const ses = sessions.find((x) => x.key === n.key);
+  // sportschool: geen oefeningen; starten gaat op de iPhone
+  if (n.gym || ses?.gym) return { kind: 'sportschool', key: n.key, name: n.name, minutes: n.estMinutes, focus: n.focus || ses?.focus || null, advice: ses?.advice || '' };
   const exs = ses?.exercises || [];
   const sets = exs.reduce((a, e) => a + (e.sets?.length || 0), 0);
   const volume = exs.length ? Math.round(plannedVolume(exs, state?.volFactors)) : 0;

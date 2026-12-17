@@ -173,6 +173,8 @@ struct SessionPanel: View {
             CardHead(text: "\(title) · \(session.name)", pill: p.0, tone: p.1)
             if session.outdoor {
                 Text(session.advice.isEmpty ? "Buiten." : session.advice).font(.subheadline).foregroundStyle(.secondary)
+            } else if session.gym {
+                Text(gymSummary(session)).font(.subheadline).foregroundStyle(.secondary)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(session.exercises.prefix(expanded ? 99 : 4).enumerated()), id: \.offset) { i, e in
@@ -238,7 +240,11 @@ struct SessionDetailView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let s = phone.snapshot?.sessions.first(where: { $0.key == key }) {
                     SessionPanel(session: s, title: dayTitle(s))
-                    SessionCard(session: s, expanded: true)
+                    if s.gym && s.state != "done" {
+                        GymTodayCard(session: s)
+                    } else {
+                        SessionCard(session: s, expanded: true)
+                    }
                 } else {
                     PhoneCard { Text("Deze training staat niet meer in het plan.").foregroundStyle(.secondary) }
                 }

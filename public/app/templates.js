@@ -59,13 +59,13 @@ $('#tplCard').addEventListener('click', async (ev) => {
 });
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => { if (b.dataset.tab === 'plan') { loadTemplates(); loadWeekList(); } }));
 
-// Venster "Nieuwe training": leeg, kopie van een training uit het plan, of uit een sjabloon.
+// Venster "Nieuwe training": leeg, sportschool (zonder oefeningen), activiteit, kopie van een training uit het plan, of uit een sjabloon.
 export async function openSessionMaker({ replaceKey = null } = {}) {
   if (!state.plan) { toast(t('app.maakEerstEenPlan'), true); return; }
   await loadTemplates();
   let dlg = $('#newSessDlg');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'newSessDlg'; dlg.className = 'wide-dlg'; document.body.appendChild(dlg); }
-  const copies = state.plan.sessions.filter((x) => !x.outdoor && x.key !== replaceKey);
+  const copies = state.plan.sessions.filter((x) => !x.outdoor && !x.gym && x.key !== replaceKey);
   const opt = (v, label, sub = '') => `<label class="ns-opt"><input type="radio" name="ns" value="${esc(v)}"> <span><b>${esc(label)}</b>${sub ? `<br><span class="muted small">${esc(sub)}</span>` : ''}</span></label>`;
   const title = replaceKey ? t('nt.replaceTitle') : t('nt.title');
   const acts = [['wandelen', t('app.act.wandelen')], ['fietsen', t('app.act.fietsen')], ['hardlopen', t('app.act.hardlopen')], ['zwemmen', t('app.act.zwemmen')], ['padel', t('nt.act.padel')]];
@@ -75,6 +75,11 @@ export async function openSessionMaker({ replaceKey = null } = {}) {
     <div class="eyebrow" style="margin:0">${t('nt.start')}</div>
     <div class="ns-list">
       ${opt('empty:', t('nt.empty'), t('nt.emptySub'))}
+      ${opt('gym:', t('nt.gym'), t('nt.gymSub'))}
+      <div class="row gap wrap ns-gym">
+        <label>${t('nt.gymMinutes')} <select name="gymMin">${[30, 45, 60, 75, 90].map((m) => `<option value="${m}"${m === 60 ? ' selected' : ''}>${m} min</option>`).join('')}</select></label>
+        <label>${t('nt.gymFocus')} <select name="gymFocus"><option value="">${t('gym.noFocus')}</option>${['heel', 'boven', 'benen', 'cardio'].map((f) => `<option value="${f}">${esc(t('gym.focus.' + f))}</option>`).join('')}</select></label>
+      </div>
       <div class="muted small">${t('nt.activity')} · ${t('nt.activitySub')}</div>
       ${acts.map(([id, label]) => opt('act:' + id, label)).join('')}
       ${opt('act:other', t('nt.actOther'))}
@@ -88,7 +93,8 @@ export async function openSessionMaker({ replaceKey = null } = {}) {
   dlg.querySelector('input[value="empty:"]').checked = true;
   const makeBtn = dlg.querySelector('#nsMake');
   const syncMake = () => {
-    const act = dlg.querySelector('input[name=ns]:checked')?.value.startsWith('act:');
+    const v = dlg.querySelector('input[name=ns]:checked')?.value || '';
+    const act = v.startsWith('act:') || v === 'gym:';
     makeBtn.textContent = replaceKey ? t('ed.replace') : (act ? t('nt.makeAct') : t('nt.make'));
   };
   dlg.querySelectorAll('input[name=ns]').forEach((el) => el.addEventListener('change', () => {
@@ -104,12 +110,13 @@ export async function openSessionMaker({ replaceKey = null } = {}) {
       if (!from) { toast(t('nt.actNeed'), true); return; }
     } else if (picked.startsWith('act:')) { mode = 'activity'; from = picked.slice(4); }
     else [mode, from] = picked.split(/:(.*)/s);
+    const gymOpts = mode === 'gym' ? { minutes: Number(dlg.querySelector('select[name=gymMin]').value), focus: dlg.querySelector('select[name=gymFocus]').value || undefined } : {};
     try {
-      const r = await api('POST', '/api/plan/session', { mode, from, name: dlg.querySelector('input[name=name]').value.trim() || undefined, ...(replaceKey ? { replace: replaceKey } : {}) });
+      const r = await api('POST', '/api/plan/session', { mode, from, ...gymOpts, name: dlg.querySelector('input[name=name]').value.trim() || undefined, ...(replaceKey ? { replace: replaceKey } : {}) });
       state.plan = r.plan; renderPlan(); dlg.close();
       const made = state.plan.sessions.find((s) => s.key === r.key);
       if (replaceKey) toast(t('ed.replaced', { name: made?.name || '' }));
-      if (mode !== 'activity' && (!replaceKey || mode === 'empty')) openEditor(r.key, edCtx());
+      if (mode !== 'activity' && mode !== 'gym' && (!replaceKey || mode === 'empty')) openEditor(r.key, edCtx());
     } catch (e) { toast(e.message, true); }
   }));
   dlg.showModal();

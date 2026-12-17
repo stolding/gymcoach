@@ -21,6 +21,12 @@ function nextPart(n, on) {
     <div class="td-meta"><span>${t('app.min3', { estMinutes: n.minutes })}</span><span>${t('app.wandelenOfFietsen')}</span></div>
     ${n.advice ? html`<p class="td-advice">${n.advice}</p>` : nothing}
     <div class="td-actions"><button class="btn" @click=${on.view}>${t('app.bekijkInPlan')}</button></div>`;
+  if (n.kind === 'sportschool') return html`
+    <p class="eyebrow">${t('app.volgendeTraining')}</p>
+    <h2 class="td-title">${n.name}</h2>
+    <div class="td-meta"><span>${t('app.min3', { estMinutes: n.minutes })}</span><span>${n.focus ? t('gym.focus.' + n.focus) : t('gym.noFocus')}</span></div>
+    <p class="td-advice">${t('gym.startOnPhone')}</p>
+    <div class="td-actions"><button class="btn" @click=${on.view}>${t('app.bekijkInPlan')}</button></div>`;
   return html`
     <p class="eyebrow">${t('app.volgendeTraining')}</p>
     <h2 class="td-title">${n.name}</h2>

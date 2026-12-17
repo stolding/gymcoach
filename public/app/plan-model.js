@@ -3,11 +3,16 @@
 import { fatiguePoints } from '../bodymap.js';
 
 export const isOutdoor = (s) => !!(s?.outdoor || s?.type === 'buiten');
+// Sportschoolsessie: geen oefeningen, de Apple Watch meet hem (lib/gym.js).
+export const isGym = (s) => !!(s?.gym || s?.type === 'sportschool');
+// Loopt de sessie nu (gestart op de iPhone, hooguit 4 uur geleden)?
+export const gymLive = (s, now = Date.now()) => { const t = Date.parse(s?.live?.start || ''); return Number.isFinite(t) && now - t < 4 * 3600e3; };
 
 // Status van een training: gedaan, op het toestel, gewijzigd na het zetten, of nog een concept.
 export function sessionStatus(s, done) {
   if (done) return 'done';
   if (isOutdoor(s)) return 'outdoor';
+  if (isGym(s)) return gymLive(s) ? 'live' : 'gym';
   if (s?.pushedAt) return 'device';
   if (s?.changedAfterPush) return 'changed';
   return 'draft';

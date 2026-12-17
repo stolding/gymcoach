@@ -17,6 +17,8 @@ struct GymCoachSyncApp: App {
         // eerst de achtergrondtaak aanmelden (moet tijdens het starten), pas daarna inplannen
         BackgroundWork.register()
         BackgroundWork.schedule()
+        // sportschoolsessie: de Watch spiegelt zijn workout naar de iPhone (ook als iOS de app daarvoor wekt)
+        GymSession.shared.listen()
     }
 
     var body: some Scene {

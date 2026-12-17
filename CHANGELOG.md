@@ -5,6 +5,14 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.65.0 — 17 december 2026
+- Sportschoolsessie: een training buiten de Gym Monster zonder vaste oefeningen. Plan → + Nieuwe training → *Sportschool* met duur (30–90 min) en eventueel een focus (hele lichaam, bovenlichaam, benen, cardio). Gaat niet naar de Gym Monster; de AI-coach en de weekverdeling laten hem staan.
+- Afvinken via Apple Health: een workout met de sleutel van de sessie (`GCPlanKey`, gezet door de Watch-app van GymCoach Sync 2.1) telt altijd, ook op een dag met een Gym Monster-training; anders telt een krachttraining van minstens 15 minuten op de geplande dag. Tijd, hartslag en kcal staan op de kaart en in de iPhone-app.
+- Met focus telt de sessie mee in spierherstel en de spierkaart van de week, als schatting uit focus en duur (voorzichtig, factor 0,8); zonder focus alleen in het weekdoel.
+- `POST /api/plan/gym-live`: start, stop en na afloop een cijfer 1–5 met notitie vanaf de iPhone; op het web en de telefoon staat de sessie dan op *Bezig*.
+- Activiteiten bewaren `plan_key` en `focus` (nieuwe kolommen, vanzelf toegevoegd bij opstarten).
+- GymCoach Sync 2.1.0: knop *Start sessie* op Vandaag en in Week, live scherm met tijd, hartslag en energie, samenvatting met cijfer; nieuwe Watch-app (`GymCoachWatch`). De iOS-build bouwt zonder `-sdk`, zodat de Watch-app voor watchOS wordt gebouwd.
+
 ## 2.64.0 — 2 december 2026
 - Oefeningvenster: per set aanpassen. Herhalingen, kg, rust en de modus van de Gym Monster (standaard, excentrisch, isokinetisch, constant, spotter) per set, plus een set toevoegen of weghalen en *Alle sets gelijk*. De bovenste rij past alle sets tegelijk aan, ook de modus. Zelfde grenzen als de editor; wordt direct opgeslagen.
 - Trainingseditor: knop *Bekijk* bij elke oefening, met de video, uitvoering en aandachtspunten in een venster boven de editor.

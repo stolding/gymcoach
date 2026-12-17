@@ -117,7 +117,9 @@ struct TodayTab: View {
 
     @ViewBuilder private func trainingCard(_ snap: PhoneSnapshot) -> some View {
         let todays = snap.todayKey.flatMap { k in snap.sessions.first { $0.key == k } }
-        if let s = todays {
+        if let s = todays, s.gym {
+            GymTodayCard(session: s)
+        } else if let s = todays {
             let pill = sessionPill(s.state)
             PhoneCard {
                 CardHead(text: s.hour.map { "Training vandaag · \(hourText($0))" } ?? "Training vandaag", pill: pill.0, tone: pill.1)

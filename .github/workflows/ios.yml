@@ -34,8 +34,9 @@ jobs:
         run: brew install xcodegen && xcodegen generate
       - name: Build voor de simulator
         run: |
+          # geen -sdk: dan bouwt Xcode de Watch-app voor de watchOS-simulator en de rest voor de iOS-simulator
           xcodebuild -project GymCoachSync.xcodeproj -scheme GymCoachSync \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" build.log
 
@@ -80,8 +81,9 @@ jobs:
       - name: Archief maken (ondertekend)
         run: |
           set +e
+          # geen -sdk: de Watch-app in het archief wordt dan voor watchOS gebouwd
           xcodebuild -project GymCoachSync.xcodeproj -scheme GymCoachSync \
-            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/GymCoachSync.xcarchive" archive \
             DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             -allowProvisioningUpdates \

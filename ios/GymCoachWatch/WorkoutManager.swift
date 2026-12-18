@@ -48,6 +48,11 @@ final class WorkoutManager: NSObject, ObservableObject {
     @Published var exercises: [LiveExercise] = []
     @Published var exIndex = 0
     @Published var restEnd: Date?
+    /// Stop is ingedrukt: de workout wordt opgeslagen (de knoppen tonen dat, en doen niets dubbel).
+    @Published var stopping = false
+    private var finishing = false
+    /// Afgevinkte sets van voor een herstart (de oefeningen zelf zijn dan niet meer in het geheugen).
+    private var restoredSets: String?
     /// Maximale hartslag voor de zones: 220 min leeftijd (geboortedatum uit Apple Health), anders 190.
     private(set) var maxHR: Double = 190
     private var lastBeat: HRPoint?
@@ -112,6 +117,9 @@ final class WorkoutManager: NSObject, ObservableObject {
             running = true
             paused = false
             if kind != "gym" { startRoute() }
+            stopping = false
+            finishing = false
+            saveActive()
             sendIntro()
         } catch {
             self.error = error.localizedDescription
@@ -162,7 +170,103 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     func pause() { session?.pause() }
     func resume() { session?.resume() }
-    func stop() { session?.stopActivity(with: Date()) }
+    /// Stop: de sessie gaat naar "gestopt", daarna bewaart finish(at:) de workout. Staat hij al op gestopt
+    /// (bijv. als het opslaan bleef hangen), dan meteen afronden in plaats van nog een keer stoppen.
+    func stop() {
+        guard let session else { return }
+        stopping = true
+        if session.state == .stopped { Task { await finish(at: Date()) } }
+        else { session.stopActivity(with: Date()) }
+        // komt "gestopt" niet binnen 10 seconden, dan toch opslaan en beëindigen
+        Task {
+            try? await Task.sleep(nanoseconds: 10_000_000_000)
+            if self.stopping, !self.finishing, self.session != nil { await self.finish(at: Date()) }
+        }
+    }
+
+    /// Workout opslaan (met sleutel, sets of focus, en buiten de route) en de sessie beëindigen.
+    /// Hangt het opslaan langer dan 15 seconden, dan de sessie toch beëindigen, zodat Watch en iPhone niet blijven staan.
+    /// Het opslaan loopt daarna gewoon door (met de eigen verwijzing naar de builder), zodat de workout niet verloren gaat.
+    private func finish(at date: Date) async {
+        guard let session, !finishing else { return }
+        finishing = true
+        stopping = true
+        location.stopUpdatingLocation()
+        skipRest()
+        let watchdog = Task {
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            guard !Task.isCancelled, self.finishing else { return }
+            self.finishing = false
+            session.end()
+        }
+        if let builder {
+            do {
+                try await builder.endCollection(at: date)
+                var meta: [String: Any] = [HKMetadataKeyIndoorWorkout: kind == "gym"]
+                if let planKey { meta["GCPlanKey"] = planKey }
+                if let sets = setsJSON() { meta["GCSets"] = sets } // echte sets: de server rekent daarmee in plaats van met de focus
+                else if let focus { meta["GCFocus"] = focus }
+                try await builder.addMetadata(meta)
+                let workout = try await builder.finishWorkout()
+                if let workout, let routeBuilder { _ = try? await routeBuilder.finishRoute(with: workout, metadata: nil) }
+                saved = true
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+        watchdog.cancel()
+        routeBuilder = nil
+        if finishing {
+            finishing = false
+            session.end()
+        }
+    }
+
+    // MARK: herstel na een crash of update
+
+    /// watchOS start de app opnieuw met een lopende workout (na een crash of update): sessie terugnemen, en als hij al
+    /// gestopt was meteen opslaan. Sleutel, focus en afgevinkte sets komen uit wat de app bewaarde.
+    func recover() async {
+        guard session == nil else { return }
+        let recovered: HKWorkoutSession? = await withCheckedContinuation { cont in
+            store.recoverActiveWorkoutSession { s, _ in cont.resume(returning: s) }
+        }
+        guard let s = recovered else { return }
+        let b = s.associatedWorkoutBuilder()
+        b.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: s.workoutConfiguration)
+        s.delegate = self
+        b.delegate = self
+        session = s
+        builder = b
+        kind = Self.kind(of: s.workoutConfiguration.activityType)
+        restoreActive()
+        running = s.state == .running || s.state == .paused
+        paused = s.state == .paused
+        if s.state == .stopped { await finish(at: Date()) }
+    }
+
+    /// Bewaart wat nodig is om na een herstart de workout goed op te slaan.
+    private func saveActive() {
+        var o: [String: Any] = ["title": title, "kind": kind]
+        if let planKey { o["key"] = planKey }
+        if let focus { o["focus"] = focus }
+        if let sets = setsJSON() { o["sets"] = sets }
+        if let data = try? JSONSerialization.data(withJSONObject: o) { UserDefaults.standard.set(data, forKey: "activeWorkout") }
+    }
+
+    private func restoreActive() {
+        guard let data = UserDefaults.standard.data(forKey: "activeWorkout"),
+              let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+        title = o["title"] as? String ?? title
+        planKey = o["key"] as? String
+        focus = o["focus"] as? String
+        restoredSets = o["sets"] as? String
+    }
+
+    private func clearActive() {
+        UserDefaults.standard.removeObject(forKey: "activeWorkout")
+        restoredSets = nil
+    }
 
     // MARK: oefeningen en sets
 
@@ -181,6 +285,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         exercises[exIndex].done.append(PlannedSet(reps: reps, weight: weight, rest: target.rest))
         WKInterfaceDevice.current().play(.click)
         if exercises[exIndex].finished, let next = exercises.indices.first(where: { !exercises[$0].finished }) { exIndex = next }
+        saveActive()
         startRest(seconds: target.rest)
     }
 
@@ -212,6 +317,7 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     /// Afgevinkte sets voor de metadata van de workout: [{"id", "sets": [{"reps", "weight"}]}].
     private func setsJSON() -> String? {
+        if exercises.isEmpty, let restoredSets { return restoredSets }
         let list: [[String: Any]] = exercises.filter { !$0.done.isEmpty }.map { e in
             ["id": e.id, "sets": e.done.map { ["reps": $0.reps, "weight": $0.weight] }]
         }
@@ -277,29 +383,14 @@ final class WorkoutManager: NSObject, ObservableObject {
         case .paused:
             paused = true
         case .stopped:
-            guard let builder, let session else { return }
-            location.stopUpdatingLocation()
-            skipRest()
-            do {
-                try await builder.endCollection(at: date)
-                var meta: [String: Any] = [HKMetadataKeyIndoorWorkout: kind == "gym"]
-                if let planKey { meta["GCPlanKey"] = planKey }
-                if let sets = setsJSON() { meta["GCSets"] = sets } // echte sets: de server rekent daarmee in plaats van met de focus
-                else if let focus { meta["GCFocus"] = focus }
-                try await builder.addMetadata(meta)
-                let workout = try await builder.finishWorkout()
-                if let workout, let routeBuilder { _ = try? await routeBuilder.finishRoute(with: workout, metadata: nil) }
-                saved = true
-            } catch {
-                self.error = error.localizedDescription
-            }
-            routeBuilder = nil
-            session.end()
+            await finish(at: date)
         case .ended:
             running = false
             paused = false
+            stopping = false
             session = nil
             builder = nil
+            clearActive()
         default:
             break
         }
@@ -327,6 +418,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             }
             if let f = o["focus"] { focus = f }
         }
+        saveActive()
     }
 
     /// Nieuwe meting: op het scherm, en naar de iPhone (die heeft onder iOS 26 geen eigen live-builder).

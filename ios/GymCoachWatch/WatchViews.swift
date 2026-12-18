@@ -179,6 +179,18 @@ struct ControlsView: View {
     @EnvironmentObject var m: WorkoutManager
 
     var body: some View {
+        if m.stopping {
+            VStack(spacing: 8) {
+                ProgressView()
+                Text("Workout opslaan…").font(.footnote)
+                if !m.error.isEmpty { Text(m.error).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center) }
+            }
+        } else {
+            controls
+        }
+    }
+
+    private var controls: some View {
         VStack(spacing: 10) {
             Button { m.paused ? m.resume() : m.pause() } label: {
                 Label(m.paused ? "Verder" : "Pauze", systemImage: m.paused ? "play.fill" : "pause.fill").frame(maxWidth: .infinity)

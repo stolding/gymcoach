@@ -27,4 +27,9 @@ final class WatchDelegate: NSObject, WKApplicationDelegate {
     func handle(_ workoutConfiguration: HKWorkoutConfiguration) {
         Task { @MainActor in await WorkoutManager.shared.start(workoutConfiguration) }
     }
+
+    /// Na een crash of update met een lopende workout: sessie terugnemen (en opslaan als hij al gestopt was).
+    func handleActiveWorkoutRecovery() {
+        Task { @MainActor in await WorkoutManager.shared.recover() }
+    }
 }

@@ -246,6 +246,8 @@ final class SyncModel: ObservableObject {
             // sportschoolsessie uit GymCoach (Watch): sleutel van de geplande sessie en de focus, zodat de server hem afvinkt
             if let k = w.metadata?[GymSession.planKeyMeta] as? String { o["planKey"] = k }
             if let f = w.metadata?[GymSession.focusMeta] as? String { o["focus"] = f }
+            // afgevinkte sets van de Watch (JSON-tekst); de server zet ze in het logboek van de sportschool
+            if let s = w.metadata?["GCSets"] as? String { o["sets"] = s }
             if let hr {
                 var h: [String: Any] = [:]
                 if let a = hr.averageQuantity()?.doubleValue(for: bpm) { h["avg"] = ["qty": a, "units": "bpm"] as [String: Any] }

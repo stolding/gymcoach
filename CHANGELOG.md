@@ -5,6 +5,13 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.68.1 — 18 december 2026
+- GymCoach Sync 2.4.1, reparaties na de eerste sessie in de sportschool:
+  - Watch: na *Stop* bleef de sessie op "gestopt" hangen en werd de workout niet bewaard (nog een keer Stop gaf "Unable to perform Stop from current state stopped"). Nu toont de Watch *Workout opslaan…*; staat de sessie al op gestopt, dan rondt Stop hem af; hangt het opslaan langer dan 15 seconden, dan wordt de sessie toch beëindigd terwijl het opslaan doorloopt; komt "gestopt" niet binnen 10 seconden, dan wordt er toch opgeslagen.
+  - Watch: herstel na een crash of update (`handleActiveWorkoutRecovery`): de lopende sessie wordt teruggenomen en, als hij al gestopt was, opgeslagen; sleutel, focus en afgevinkte sets worden onderweg bewaard.
+  - iPhone: bleef "loopt" tonen als de Watch de sessie niet afsloot. Nu rondt de iPhone 40 seconden na "gestopt" zelf af, en tijdens het opslaan staat er *Niet wachten, sluiten*.
+  - iPhone: de afgevinkte sets (`GCSets`) gingen niet mee naar de server; nu wel.
+
 ## 2.68.0 — 17 december 2026
 - Sportschool: *Afdrukken* op de kaart (`GET /api/plan/gym.pdf?key=…`, `lib/gympdf.js`): één A4 in de stijl van GymCoach met duur, oefeningen, sets en rust, wat je nodig hebt, en per oefening een vak per set om op te schrijven wat je deed, plus ruimte voor notities.
 - *Nodig*: per oefening de toestellen en spullen (leg press, kabelstation, dumbbells met het gewichtsbereik, bankje …; `gearOf`/`gearList` in `lib/gymex.js`, namen in `gymgear.*`), op de kaart en op de afdruk.

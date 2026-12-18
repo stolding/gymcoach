@@ -194,6 +194,8 @@ final class GymSession: NSObject, ObservableObject {
 
     /// Stop sessie: de Watch rondt af en bewaart de workout; zonder Watch bewaart de iPhone hem.
     func stop() {
+        // tweede keer tijdens het opslaan: niet langer wachten op de Watch
+        if phase == .ending { finish(at: Date()); return }
         if phase == .starting {
             fallback?.cancel()
             fallback = nil
@@ -283,7 +285,13 @@ final class GymSession: NSObject, ObservableObject {
             phase = .paused
             updateActivity(force: true)
         case .stopped:
+            // de Watch bewaart nu de workout; komt "beëindigd" niet binnen 40 seconden, dan hier toch afronden
             phase = .ending
+            note = "De Watch bewaart de workout…"
+            Task {
+                try? await Task.sleep(nanoseconds: 40_000_000_000)
+                if self.phase == .ending { self.finish(at: Date()) }
+            }
         case .ended:
             finish(at: date)
         default:
@@ -468,8 +476,13 @@ struct GymLiveView: View {
                 .buttonStyle(.plain)
                 .disabled(gym.phase == .ending)
             }
-            Text(gym.watch ? "Ook te stoppen op de Watch" : "Draag je je Apple Watch, start dan opnieuw voor hartslag")
-                .font(.caption).foregroundStyle(.secondary)
+            if gym.phase == .ending {
+                Button("Niet wachten, sluiten") { gym.stop() }
+                    .font(.footnote)
+            } else {
+                Text(gym.watch ? "Ook te stoppen op de Watch" : "Draag je je Apple Watch, start dan opnieuw voor hartslag")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 

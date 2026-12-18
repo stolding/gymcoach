@@ -36,7 +36,9 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         let muscles = snap.muscleRecovery?.muscles ?? []
         let fresh = muscles.filter { $0.pct >= (snap.muscleRecovery?.fresh ?? 90) }.prefix(3).map { $0.name.lowercased() }
         let tired = muscles.filter { $0.pct < 70 }.sorted { $0.pct < $1.pct }.prefix(2).map { $0.name.lowercased() }
-        let ctx: [String: Any] = ["gym": list, "until": days.last?.iso ?? snap.iso,
+        // de hele lijst sportschooloefeningen, om er op de Watch een toe te voegen
+        let catalog: [[String: Any]] = (snap.gymCatalog ?? []).map { ["id": $0.id, "title": $0.title, "step": $0.step, "weight": $0.weight, "reps": $0.reps, "first": $0.first] }
+        let ctx: [String: Any] = ["gym": list, "catalog": catalog, "until": days.last?.iso ?? snap.iso,
                                   "fresh": fresh.isEmpty ? "" : "Fris: " + fresh.joined(separator: ", "),
                                   "tired": tired.isEmpty ? "" : "Nog vermoeid: " + tired.joined(separator: ", ")]
         guard let data = try? JSONSerialization.data(withJSONObject: ctx) else { return }

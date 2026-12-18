@@ -1751,3 +1751,12 @@ dialog.short-dlg { width: min(620px, 96vw); }
 .preview-dlg .pk-dhead { align-items: flex-start; }
 .preview-dlg .pk-dhead h3 { margin: 0 0 .2rem; }
 .preview-dlg .pk-dfoot { display: flex; justify-content: flex-end; }
+
+/* venster 'Sets bewerken' van een sportschoolsessie */
+.gl-list { display: grid; gap: .6rem; margin: .75rem 0; }
+.gl-ex { border: 1px solid var(--line, #2a2f3a); border-radius: 10px; padding: .55rem .7rem; }
+.gl-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; }
+.gl-set { display: grid; grid-template-columns: 3.2rem auto auto auto 28px; align-items: center; gap: .4rem; justify-content: start; margin: .2rem 0; }
+.gl-num { display: inline-flex; align-items: center; gap: .3rem; }
+.gl-num input { width: 4.2rem; text-align: right; }
+.gl-add select { flex: 1 1 14rem; min-width: 0; }

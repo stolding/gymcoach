@@ -56,3 +56,16 @@ test('a gym session with exercises counts its real sets in the week map; leg cur
   assert.deepEqual(sessionMuscles(s), { hamstrings: 3 });
   assert.equal(weekLoad([{ key: 'X1', exercises: [{ gym: true, pattern: 'hinge', fixedMuscles: { hamstrings: 1 }, sets: [{}, {}] }] }]).hamstrings, 2);
 });
+
+test('a warm-up and cool-down from the Watch are kept with their minutes, but do not count as exercise history', () => {
+  const list = parseSets(JSON.stringify([
+    { id: 'warmup', minutes: 10, title: 'Warming-up · Fiets' },
+    { id: 'g-legpress', sets: [{ reps: 10, weight: 62.5 }] },
+    { id: 'cooldown', minutes: 0, title: 'leeg' },
+  ]));
+  assert.deepEqual(list.map((x) => x.id), ['warmup', 'g-legpress']);
+  assert.equal(list[0].minutes, 10);
+  assert.equal(list[1].sets[0].weight, 62.5);
+  const hist = historyFrom([{ id: 'a', date: '2026-12-18', exercises: list }]);
+  assert.deepEqual(Object.keys(hist), ['g-legpress']);
+});

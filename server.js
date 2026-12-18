@@ -816,6 +816,25 @@ const routes = {
     await touchPlan(plan);
     return { plan: engine.localizePlan(plan), key: s.key };
   },
+  // Gedane sets van een sportschoolsessie op één dag bewerken (van de Watch of met de hand): vervangt het logboek van die dag.
+  // Een handmatige versie gaat voor: sets die later nog van de Watch binnenkomen, overschrijven hem niet.
+  'POST /api/plan/gym-log': async (req) => {
+    const { key, date, exercises } = await body(req);
+    const plan = await store.getPlan();
+    const s = plan?.sessions.find((x) => x.key === key);
+    if (!s || !gym.isGym(s)) throw Object.assign(new Error(tr('srv.sessieNietGevonden')), { status: 404 });
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? String(date) : goal.todayISO();
+    const list = gymex.parseSets(Array.isArray(exercises) ? exercises : []);
+    const logs = await store.getGymLogs();
+    const i = logs.findIndex((l) => l.planKey === key && String(l.date || l.start || '').slice(0, 10) === day);
+    const entry = { id: i >= 0 ? logs[i].id : `manual-${key}-${day}`, start: i >= 0 ? logs[i].start : `${day}T12:00:00.000Z`, date: day, planKey: key, exercises: list, manual: true };
+    if (!list.length) { if (i >= 0) logs.splice(i, 1); }
+    else if (i >= 0) logs[i] = entry;
+    else logs.push(entry);
+    logs.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    await store.saveGymLogs(logs.slice(-500));
+    return { gymLogs: logs.slice(-60) };
+  },
   // Sportschoolsessie vanaf de iPhone: start ("bezig" op web en telefoon), stop, en na afloop een cijfer 1–5 met notitie.
   'POST /api/plan/gym-live': async (req) => {
     const { key, action, rating, note } = await body(req);

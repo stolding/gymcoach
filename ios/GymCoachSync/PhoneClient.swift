@@ -55,6 +55,18 @@ struct PhoneSnapshot: Codable {
     var foodAvg: PhoneFoodAvg?
     var goalSince: String?
     var deficits: [PhoneDeficit]?
+    /// Alle sportschooloefeningen met de uitrusting van je sportschool, om er op de Watch een toe te voegen.
+    var gymCatalog: [PhoneGymCatalogItem]?
+}
+
+/// Oefening uit de sportschoollijst, met het gewicht en de herhalingen van de vorige keer (of een startgewicht).
+struct PhoneGymCatalogItem: Codable {
+    var id: String
+    var title: String
+    var step: Double
+    var weight: Double
+    var reps: Int
+    var first: Bool
 }
 
 struct PhoneDay: Codable, Identifiable {

@@ -239,13 +239,18 @@ function gymDoneSets(s, plan) {
   const { y, w } = planIso(plan);
   const mon = isoMonday(y, w);
   const from = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
-  const out = new Map();
+  const out = Object.assign(new Map(), { cardio: [] });
   for (const l of state.gymLogs || []) {
     if (l.planKey !== s.key || String(l.date || l.start || '').slice(0, 10) < from) continue;
-    for (const x of l.exercises || []) out.set(x.id, [...(out.get(x.id) || []), ...(x.sets || [])]);
+    for (const x of l.exercises || []) {
+      if (CARDIO_IDS.includes(x.id)) out.cardio.push(x); // warming-up/cooling-down: apart, zonder sets
+      else out.set(x.id, [...(out.get(x.id) || []), ...(x.sets || [])]);
+    }
   }
   return out;
 }
+// Warming-up en cooling-down (op tijd) in het logboek; die hebben geen sets.
+const CARDIO_IDS = ['warmup', 'cooldown'];
 // Sets als tekst: "3 × 12 · 60 kg" (eigen gewicht zonder kilo's).
 const gymSetsText = (sets) => {
   if (!sets?.length) return '';
@@ -277,6 +282,14 @@ function gymRows(s, plan, done) {
     // één regel per oefening: naam, sets, en (zolang niet gedaan) ruilen en weghalen als kleine knoppen
     const tools = done ? '' : `<button type="button" class="gx-btn" data-act="gym-swap" data-i="${i}" title="${esc(t('gym.swap'))}" aria-label="${esc(t('gym.swap'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button><button type="button" class="gx-btn" data-act="gym-drop" data-i="${i}" title="${esc(t('gym.drop'))}" aria-label="${esc(t('gym.drop'))}">✕</button>`;
     return `<div class="row-item gym-ex${did ? ' ex-done' : ''}${done ? ' gx-done' : ''}">${did ? '<span class="ri-check">✓</span>' : '<span class="ri-dot"></span>'}<span class="ri-name" title="${esc(e.title)}">${esc(e.title)}</span><span class="ri-sum">${esc(did ? gymSetsText(did) : gymSetsText(e.sets))}${!did && e.first ? '*' : ''}</span>${tools}</div>`;
+  }).join('') + [...doneBy.entries()].filter(([id]) => !(s.exercises || []).some((e) => String(e.id) === id)).map(([id, sets]) => {
+    // oefening die je erbij deed (niet in het plan)
+    const name = (state.gymCatalog || []).find((x) => x.id === id)?.name || id;
+    return `<div class="row-item gym-ex ex-done gx-done"><span class="ri-check">✓</span><span class="ri-name" title="${esc(name)}">${esc(name)}</span><span class="ri-sum">${esc(gymSetsText(sets))}</span></div>`;
+  }).join('') + doneBy.cardio.map((x) => {
+    // warming-up/cooling-down van de Watch: "Warming-up · Fiets", 10 min
+    const name = x.title || t('gym.' + x.id);
+    return `<div class="row-item gym-ex ex-done gx-done"><span class="ri-check">✓</span><span class="ri-name" title="${esc(name)}">${esc(name)}</span><span class="ri-sum">${esc(x.minutes)} min</span></div>`;
   }).join('');
   if (!rows) return '';
   const firstNote = !done && (s.exercises || []).some((e) => e.first) ? `<p class="muted small">* ${esc(t('gym.first'))}</p>` : '';
@@ -295,7 +308,7 @@ function gymCard(s, plan, slotBtns) {
       ${s.exercises?.length ? '' : `<p class="small">${esc(s.advice || '')}</p>`}
       ${gymRows(s, plan, !!d)}
       ${gymDoneLine(s)}${st}
-      <footer>${s.exercises?.length ? `<button class="btn ghost" data-act="gym-print">${esc(t('gym.print'))}</button>` : ''}${slotBtns}</footer>` };
+      <footer><button class="btn ghost" data-act="gym-log">${esc(t('gym.editSets'))}</button>${s.exercises?.length ? `<button class="btn ghost" data-act="gym-print">${esc(t('gym.print'))}</button>` : ''}${slotBtns}</footer>` };
 }
 // Gegevens voor één trainingskaart (plan-view.js tekent hem). selMuscle licht oefeningen van die spiergroep uit.
 function sessionCard(s, plan) {
@@ -1043,6 +1056,7 @@ $('#sessions').addEventListener('click', async (ev) => {
   if (!btn) return;
   btn.closest('details')?.removeAttribute('open');
   const act = btn.dataset.act;
+  if (act === 'gym-log') { openGymLog(session); return; }
   if (act === 'gym-print') { window.open('/api/plan/gym.pdf?key=' + encodeURIComponent(session.key), '_blank', 'noopener'); return; }
   if (act === 'gym-rebuild' || act === 'gym-swap' || act === 'gym-drop') {
     const action = act === 'gym-rebuild' ? 'rebuild' : act === 'gym-swap' ? 'swap' : 'remove';
@@ -1157,3 +1171,73 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') document.querySelectorAll('details.s2-more[open], details.more-menu[open]').forEach((d) => d.removeAttribute('open'));
 });
 $('#genBtn')?.addEventListener('click', () => $('#genBtn').closest('details')?.removeAttribute('open'));
+
+// ---------- gedane sets van een sportschoolsessie bewerken ----------
+// Venster met per oefening de sets (herhalingen × kg) van die dag: aanpassen, set of oefening toevoegen of weghalen.
+// Begint met wat de Watch stuurde, of anders met het voorschrift. Bewaren vervangt het logboek van die dag.
+export function openGymLog(session) {
+  const d = doneOf(session);
+  const now = new Date();
+  const day = d?.date || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const catalog = new Map((state.gymCatalog || []).map((x) => [x.id, x]));
+  const log = (state.gymLogs || []).find((l) => l.planKey === session.key && String(l.date || l.start || '').slice(0, 10) === day);
+  // werkkopie: [{ id, title, sets: [{ reps, weight }] }]
+  const cardio = (log?.exercises || []).filter((x) => CARDIO_IDS.includes(x.id)); // blijven bewaard, niet te bewerken
+  let draft = log
+    ? log.exercises.filter((x) => !CARDIO_IDS.includes(x.id)).map((x) => ({ id: x.id, title: catalog.get(x.id)?.name || x.id, sets: x.sets.map((s) => ({ reps: s.reps, weight: s.weight })) }))
+    : (session.exercises || []).map((e) => ({ id: String(e.id), title: e.title, sets: (e.sets || []).map((s) => ({ reps: s.reps, weight: s.weight })) }));
+  $('#gymLogDlg')?.remove(); // telkens een nieuw venster, zodat oude knop-handlers niet blijven hangen
+  const dlg = document.createElement('dialog'); dlg.id = 'gymLogDlg'; dlg.className = 'wide-dlg'; document.body.appendChild(dlg);
+  const options = () => [...catalog.values()].filter((x) => !draft.some((e) => e.id === x.id))
+    .sort((a, b) => a.name.localeCompare(b.name, localeOf())).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  const exHtml = (e, i) => `<section class="gl-ex" data-i="${i}">
+      <div class="gl-head"><b>${esc(e.title)}</b><button type="button" class="gx-btn" data-gl="del-ex" aria-label="${esc(t('gym.drop'))}" title="${esc(t('gym.drop'))}">✕</button></div>
+      ${e.sets.map((s, j) => `<div class="gl-set" data-j="${j}"><span class="muted small">${esc(t('gym.pdf.set', { n: j + 1 }))}</span>
+        <label class="gl-num"><input type="number" inputmode="numeric" min="0" max="199" step="1" data-f="reps" value="${esc(String(s.reps))}" aria-label="${esc(t('gym.log.reps'))}"><span class="muted small">${esc(t('gym.log.reps'))}</span></label>
+        <span class="muted">×</span>
+        <label class="gl-num"><input type="number" inputmode="decimal" min="0" max="999" step="0.5" data-f="weight" value="${esc(String(s.weight))}" aria-label="kg"><span class="muted small">kg</span></label>
+        <button type="button" class="gx-btn" data-gl="del-set" aria-label="${esc(t('gym.drop'))}">✕</button></div>`).join('')}
+      <button type="button" class="linklike small" data-gl="add-set">${esc(t('gym.log.addSet'))}</button>
+    </section>`;
+  const render = () => {
+    dlg.innerHTML = `<form method="dialog" class="exd">
+      <div class="exd-head"><div><div class="eyebrow">${esc(t('gym.log.title'))}</div><h2>${esc(session.name)} · ${esc(fmtDayShort(day))}</h2></div>
+        <button value="close" class="btn ghost small" aria-label="${t('pk.close')}">✕</button></div>
+      <p class="muted small">${esc(t('gym.log.hint'))}</p>
+      <div class="gl-list">${draft.length ? draft.map(exHtml).join('') : `<p class="muted">${esc(t('gym.log.empty'))}</p>`}</div>
+      <div class="row gap wrap gl-add"><select id="glAdd" aria-label="${esc(t('gym.log.add'))}">${options()}</select><button type="button" class="btn ghost" data-gl="add-ex">${esc(t('gym.log.add'))}</button></div>
+      <div class="row gap end"><button value="close" class="btn ghost">${t('ed.cancel')}</button><button type="button" class="btn accent" data-gl="save">${esc(t('ed.save'))}</button></div>
+    </form>`;
+  };
+  render();
+  dlg.addEventListener('input', (ev) => {
+    const inp = ev.target.closest('input[data-f]'); if (!inp) return;
+    const i = +inp.closest('.gl-ex').dataset.i, j = +inp.closest('.gl-set').dataset.j;
+    const v = Number(String(inp.value).replace(',', '.'));
+    draft[i].sets[j][inp.dataset.f] = Number.isFinite(v) ? v : 0;
+  });
+  dlg.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-gl]'); if (!b) return;
+    const act = b.dataset.gl;
+    const i = b.closest('.gl-ex') ? +b.closest('.gl-ex').dataset.i : -1;
+    if (act === 'del-ex') { draft.splice(i, 1); render(); }
+    else if (act === 'del-set') { draft[i].sets.splice(+b.closest('.gl-set').dataset.j, 1); render(); }
+    else if (act === 'add-set') { const last = draft[i].sets[draft[i].sets.length - 1] || { reps: 10, weight: 0 }; draft[i].sets.push({ ...last }); render(); }
+    else if (act === 'add-ex') {
+      const x = catalog.get($('#glAdd')?.value); if (!x) return;
+      const planned = (session.exercises || []).find((e) => String(e.id) === x.id);
+      draft.push({ id: x.id, title: x.name, sets: planned ? planned.sets.map((s) => ({ reps: s.reps, weight: s.weight })) : [{ reps: 10, weight: 0 }, { reps: 10, weight: 0 }, { reps: 10, weight: 0 }] });
+      render();
+    } else if (act === 'save') {
+      await busy(b, async () => {
+        try {
+          const r = await api('POST', '/api/plan/gym-log', { key: session.key, date: day, exercises: [...cardio, ...draft.map((e) => ({ id: e.id, sets: e.sets.filter((s) => Number(s.reps) > 0) }))] });
+          state.gymLogs = r.gymLogs; dlg.close(); toast(t('gym.log.saved')); await load();
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+  });
+  dlg.showModal();
+}
+// "vr 18 dec" voor een datum JJJJ-MM-DD.
+const fmtDayShort = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(localeOf(), { weekday: 'short', day: 'numeric', month: 'short' });

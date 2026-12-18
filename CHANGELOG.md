@@ -5,6 +5,18 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.68.4 — 18 december 2026
+- GymCoach Sync 2.4.3, Apple Watch in de sportschool:
+  - Zelf de volgorde kiezen: met de lijstknop bij de oefening zie je alle onderdelen; tik er een aan om daar nu mee verder te gaan (toestel bezet? neem een ander). Veeg om iets weg te halen of een set toe te voegen.
+  - Toevoegen tijdens de sessie: een warming-up of cooling-down op tijd (loopband, fiets, crosstrainer, roeier, traploper of mobiliteit; minuten met de Crown), of een andere oefening uit de lijst van je sportschool met het gewicht van de vorige keer. Warming-up en cooling-down staan daarna ook op de kaart.
+  - Hartslaggrafiek: de zones staan nu als gekleurde banden achter de lijn (Z1–2, Z3, Z4, Z5, zelfde kleuren als de balk eronder), zodat je ziet in welke zone je zat. De schaal loopt altijd van 55 tot 95 procent van je maximale hartslag (of verder als je daarbuiten komt).
+  - Kleinere Watch (40/41 mm, ook de SE): grote cijfers worden tot 20 procent kleiner, de oefeningnaam past op één regel en de klok krimpt als hij niet past, zodat Set klaar niet onder de rand verdwijnt.
+  - Invullen met de Crown: het gewicht gaat nu per 0,5 kg (was 0,1) en springt niet meer terug naar de beginwaarde tijdens het draaien. Wat je instelt blijft staan tot je de set afvinkt.
+- Server: */api/phone* geeft de lijst sportschooloefeningen mee (`gymCatalog`) voor de Watch.
+
+## 2.68.3 — 18 december 2026
+- Sportschool: met **Sets bewerken** op de kaart pas je achteraf de gedane sets aan (herhalingen en kilo's), voeg je sets of een extra oefening toe of haal je ze weg. Een oefening die je erbij deed, staat ook op de kaart. Wat je met de hand bewaart, gaat voor: sets die later nog van de Watch binnenkomen, overschrijven het niet.
+
 ## 2.68.2 — 18 december 2026
 - GymCoach Sync 2.4.2: een sync die bleef hangen hield alle volgende syncs tegen (*Nu synchroniseren* bleef draaien en nieuwe workouts gingen niet naar de server, tot je de app opnieuw opende). Na 3 minuten mag een nieuwe sync nu toch starten.
 

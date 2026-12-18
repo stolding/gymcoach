@@ -43,6 +43,8 @@ final class PlanLink: NSObject, ObservableObject {
     /// "Fris: benen, rug" en "Nog vermoeid: borst" (uit het spierherstel van de iPhone).
     @Published private(set) var fresh = ""
     @Published private(set) var tired = ""
+    /// Alle sportschooloefeningen (uitrusting van je sportschool), om er tijdens een sessie een toe te voegen: 3 sets met het gewicht van de vorige keer.
+    @Published private(set) var catalog: [PlannedExercise] = []
     private static let storeKey = "gymPlan"
 
     /// Bij het starten van de app: eerst wat er bewaard is, dan luisteren naar de iPhone.
@@ -82,6 +84,12 @@ final class PlanLink: NSObject, ObservableObject {
         until = o["until"] as? String ?? ""
         fresh = o["fresh"] as? String ?? ""
         tired = o["tired"] as? String ?? ""
+        catalog = (o["catalog"] as? [[String: Any]] ?? []).compactMap { c in
+            guard let id = c["id"] as? String else { return nil }
+            let reps = (c["reps"] as? NSNumber)?.intValue ?? 10, weight = (c["weight"] as? NSNumber)?.doubleValue ?? 0
+            return PlannedExercise(id: id, title: c["title"] as? String ?? id, step: (c["step"] as? NSNumber)?.doubleValue ?? 0, first: c["first"] as? Bool ?? false,
+                                   sets: Array(repeating: PlannedSet(reps: reps, weight: weight, rest: 90), count: 3))
+        }
         sessions = (o["gym"] as? [[String: Any]] ?? []).compactMap { g in
             guard let key = g["key"] as? String else { return nil }
             let exercises: [PlannedExercise] = (g["exercises"] as? [[String: Any]] ?? []).compactMap { e in

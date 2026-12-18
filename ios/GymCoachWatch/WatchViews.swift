@@ -4,6 +4,15 @@ import WatchKit
 private let accent = Color(red: 1, green: 0.48, blue: 0.18)
 private let heartColor = Color(red: 1, green: 0.42, blue: 0.42)
 
+/// Schermbreedte in punten: 40 mm = 162, 41 mm = 176, 44 mm = 184, 45 mm = 198, 49 mm (Ultra) = 205.
+/// Op de kleinste Watch (40 mm, ook de SE) passen de grote cijfers anders niet naast elkaar of onder elkaar.
+private let screenW = WKInterfaceDevice.current().screenBounds.width
+private let isCompact = screenW < 170
+/// Grote cijfers, op een kleine Watch tot 20 procent kleiner (44 mm is de maat).
+private func digits(_ size: CGFloat) -> Font {
+    .system(size: (size * min(1, max(0.8, screenW / 184))).rounded(), weight: .bold, design: .rounded)
+}
+
 /// Hoofdscherm: tijdens een sessie de oefening (als die er zijn), de meting, de hartslag en pauze/stop; anders het startscherm.
 struct WatchRoot: View {
     @EnvironmentObject var m: WorkoutManager
@@ -11,7 +20,7 @@ struct WatchRoot: View {
     var body: some View {
         if m.active {
             TabView {
-                if !m.exercises.isEmpty { ExerciseView() }
+                if m.kind == "gym" { ExerciseView() }
                 MetricsView()
                 HeartView()
                 ControlsView()
@@ -30,57 +39,101 @@ extension View {
     }
 }
 
-/// De oefening van nu: set x van y met herhalingen en gewicht (met de Digital Crown aan te passen), Set klaar en de rust.
+/// Het onderdeel van nu: set x van y met herhalingen en gewicht (Digital Crown: herhalingen per 1, gewicht per 0,5 kg),
+/// Set klaar en de rust; of een warming-up/cooling-down op tijd. Met de lijstknop kies je de volgorde en voeg je iets toe.
 struct ExerciseView: View {
     @EnvironmentObject var m: WorkoutManager
-    @State private var reps = 10
-    @State private var weight = 0.0
     @State private var editWeight = true
     @State private var crown = 0.0
-    @State private var cursor = ""
+    @State private var cardioMinutes = 10.0
+    @State private var showList = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         Group {
             if let ex = m.current {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(ex.title).font(.headline).lineLimit(2).minimumScaleFactor(0.7)
-                    Text(ex.finished ? "Klaar · oefening \(m.exIndex + 1) van \(m.exercises.count)" : "Set \(ex.done.count + 1) van \(ex.targets.count) · oefening \(m.exIndex + 1)/\(m.exercises.count)")
-                        .font(.caption2).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: isCompact ? 2 : 4) {
+                    HStack(alignment: .top, spacing: 4) {
+                        Text(ex.title).font(isCompact ? .footnote.weight(.semibold) : .headline).lineLimit(isCompact ? 1 : 2).minimumScaleFactor(0.7)
+                        Spacer(minLength: 0)
+                        listButton
+                    }
+                    Text(subtitle(ex)).font(.caption2).foregroundStyle(.secondary)
                     if let end = m.restEnd {
                         restBlock(end)
+                    } else if ex.isCardio {
+                        cardioBlock(ex)
                     } else if ex.finished {
                         nextButton
                     } else {
                         valueRow(ex)
-                        Button { m.logSet(reps: reps, weight: weight) } label: {
+                        Button { m.logSet(reps: m.draftReps, weight: m.draftWeight) } label: {
                             Label("Set klaar", systemImage: "checkmark").frame(maxWidth: .infinity)
                         }
                         .tint(accent)
                         .primaryGesture()
-                        if ex.first && ex.done.isEmpty { Text("Startgewicht: pas aan met de Crown").font(.caption2).foregroundStyle(.secondary) }
+                        if ex.first && ex.done.isEmpty && !isCompact { Text("Startgewicht: pas aan met de Crown").font(.caption2).foregroundStyle(.secondary) }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .focusable()
-                .digitalCrownRotation($crown, from: 0, through: editWeight ? 400 : 60, by: editWeight ? max(ex.step, 0.5) : 1,
-                                      sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
-                .onChange(of: crown) { _, v in if editWeight { weight = max(0, v) } else { reps = max(1, Int(v.rounded())) } }
-                .onAppear { sync() }
-                .onChange(of: key(ex)) { _, _ in sync() }
+                .focused($focused)
+                .digitalCrownRotation(detent: $crown, from: 0, through: crownMax(ex), by: crownStep(ex),
+                                      sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+                .onChange(of: crown) { _, v in apply(v) }
+                .onAppear { m.prepareDraft(); syncCrown(); focused = true }
+                .onChange(of: "\(ex.uid)-\(ex.done.count)") { _, _ in m.prepareDraft(); editWeight = true; syncCrown() }
             } else {
-                Text("Geen oefeningen").foregroundStyle(.secondary)
+                VStack(spacing: 8) {
+                    Text("Nog geen oefeningen").foregroundStyle(.secondary)
+                    Button { showList = true } label: { Label("Toevoegen", systemImage: "plus").frame(maxWidth: .infinity) }
+                }
             }
         }
         .padding(.horizontal, 4)
+        .sheet(isPresented: $showList) { ExerciseListView(close: { showList = false }) }
+    }
+
+    private var listButton: some View {
+        Button { showList = true } label: { Image(systemName: "list.bullet").font(.footnote) }
+            .buttonStyle(.plain)
+            .foregroundStyle(accent)
+            .accessibilityLabel("Volgorde en toevoegen")
+    }
+
+    private func subtitle(_ ex: LiveExercise) -> String {
+        let pos = "\(m.exIndex + 1)/\(m.exercises.count)"
+        if ex.isCardio { return ex.finished ? "Klaar · \(ex.minutes) min · \(pos)" : "\(ex.minutes) min · \(pos)" }
+        return ex.finished ? "Klaar · oefening \(pos)" : "Set \(ex.done.count + 1) van \(ex.targets.count) · oefening \(pos)"
+    }
+
+    // Crown: bij een warming-up de minuten, anders herhalingen (per 1) of gewicht (per 0,5 kg).
+    private func crownStep(_ ex: LiveExercise) -> Double { ex.isCardio ? 1 : (editWeight ? 0.5 : 1) }
+    private func crownMax(_ ex: LiveExercise) -> Double { ex.isCardio ? 60 : (editWeight ? 400 : 60) }
+
+    /// Crown-waarde naar de invoer; het gewicht altijd op 0,5 kg afgerond.
+    private func apply(_ v: Double) {
+        guard let ex = m.current else { return }
+        if ex.isCardio { cardioMinutes = max(1, v.rounded()) }
+        else if editWeight { m.draftWeight = WorkoutManager.half(v) }
+        else { m.draftReps = max(1, Int(v.rounded())) }
+    }
+
+    /// Crown op de waarde die nu bewerkt wordt (na een nieuwe set, een andere oefening of een tik op een vak).
+    private func syncCrown() {
+        guard let ex = m.current else { return }
+        if ex.isCardio { cardioMinutes = Double(max(1, ex.minutes)); crown = cardioMinutes; return }
+        if editWeight && ex.step == 0 && m.draftWeight == 0 { editWeight = false }
+        crown = editWeight ? m.draftWeight : Double(m.draftReps)
     }
 
     /// Herhalingen × gewicht; tik op een vak om dat met de Crown te veranderen.
     private func valueRow(_ ex: LiveExercise) -> some View {
         HStack(spacing: 6) {
-            valueBox("\(reps)", "herh.", selected: !editWeight) { editWeight = false; crown = Double(reps) }
+            valueBox("\(m.draftReps)", "herh.", selected: !editWeight) { editWeight = false; crown = Double(m.draftReps); focused = true }
             Text("×").foregroundStyle(.secondary)
-            valueBox(ex.step > 0 || weight > 0 ? weight.formatted(.number.precision(.fractionLength(0...1))) : "–", ex.step > 0 || weight > 0 ? "kg" : "eigen", selected: editWeight) {
-                editWeight = true; crown = weight
+            valueBox(ex.step > 0 || m.draftWeight > 0 ? m.draftWeight.formatted(.number.precision(.fractionLength(0...1))) : "–", ex.step > 0 || m.draftWeight > 0 ? "kg" : "eigen", selected: editWeight) {
+                editWeight = true; crown = m.draftWeight; focused = true
             }
         }
     }
@@ -88,7 +141,7 @@ struct ExerciseView: View {
     private func valueBox(_ value: String, _ unit: String, selected: Bool, tap: @escaping () -> Void) -> some View {
         Button(action: tap) {
             VStack(spacing: 0) {
-                Text(value).font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
+                Text(value).font(digits(26)).monospacedDigit()
                 Text(unit).font(.caption2).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
@@ -98,11 +151,32 @@ struct ExerciseView: View {
         .buttonStyle(.plain)
     }
 
+    /// Warming-up/cooling-down: minuten kiezen met de Crown, starten, en Klaar (ook eerder).
+    private func cardioBlock(_ ex: LiveExercise) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if ex.finished {
+                nextButton
+            } else if let end = ex.timerEnd {
+                Text(timerInterval: min(Date(), end)...max(Date(), end), countsDown: true)
+                    .font(digits(34)).monospacedDigit()
+                Button { m.finishCardio() } label: { Label("Klaar", systemImage: "checkmark").frame(maxWidth: .infinity) }
+                    .tint(accent).primaryGesture()
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(Int(cardioMinutes))").font(digits(30)).monospacedDigit()
+                    Text("min · draai aan de Crown").font(.caption2).foregroundStyle(.secondary)
+                }
+                Button { m.startCardio(minutes: Int(cardioMinutes)) } label: { Label("Start", systemImage: "play.fill").frame(maxWidth: .infinity) }
+                    .tint(accent).primaryGesture()
+            }
+        }
+    }
+
     private func restBlock(_ end: Date) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Rust").font(.caption).foregroundStyle(.secondary)
             Text(timerInterval: min(Date(), end)...end, countsDown: true)
-                .font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                .font(digits(34)).monospacedDigit()
             Button { m.skipRest() } label: { Text("Verder").frame(maxWidth: .infinity) }
                 .primaryGesture()
         }
@@ -114,22 +188,99 @@ struct ExerciseView: View {
                 Button { m.goTo(next) } label: { Text("Naar \(m.exercises[next].title)").lineLimit(1).frame(maxWidth: .infinity) }
                     .primaryGesture()
             } else {
-                Text("Alle oefeningen gedaan. Stop de sessie op de laatste pagina.").font(.footnote)
+                Text("Alles gedaan. Voeg iets toe met de lijstknop, of stop de sessie op de laatste pagina.").font(.footnote)
             }
         }
     }
+}
 
-    private func key(_ ex: LiveExercise) -> String { "\(m.exIndex)-\(ex.done.count)" }
+/// Volgorde en toevoegen: tik op een onderdeel om er nu mee verder te gaan (toestel bezet? kies een ander),
+/// veeg om iets weg te halen, voeg een set, een warming-up, een cooling-down of een andere oefening toe.
+struct ExerciseListView: View {
+    @EnvironmentObject var m: WorkoutManager
+    let close: () -> Void
 
-    /// Nieuwe set: het voorschrift (of wat je de vorige set deed) als beginwaarde.
-    private func sync() {
-        guard let ex = m.current, cursor != key(ex) else { return }
-        cursor = key(ex)
-        if let last = ex.done.last { reps = last.reps; weight = last.weight }
-        else if let t = ex.targets.first { reps = t.reps; weight = t.weight }
-        if !ex.done.isEmpty, ex.done.count < ex.targets.count { reps = ex.targets[ex.done.count].reps }
-        editWeight = ex.step > 0
-        crown = editWeight ? weight : Double(reps)
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Nu en straks") {
+                    ForEach(Array(m.exercises.enumerated()), id: \.element.uid) { i, ex in
+                        Button { m.goTo(i); close() } label: { row(i, ex) }
+                            .swipeActions {
+                                if ex.done.isEmpty && !ex.cardioDone {
+                                    Button(role: .destructive) { m.remove(at: i) } label: { Label("Weg", systemImage: "trash") }
+                                }
+                                if ex.kind == .sets {
+                                    Button { m.addSet(to: i); close() } label: { Label("Set", systemImage: "plus") }.tint(accent)
+                                }
+                            }
+                    }
+                }
+                Section("Toevoegen") {
+                    NavigationLink { CardioPicker(kind: .warmup, close: close) } label: { Label("Warming-up", systemImage: "flame") }
+                    NavigationLink { CardioPicker(kind: .cooldown, close: close) } label: { Label("Cooling-down", systemImage: "wind") }
+                    NavigationLink { CatalogPicker(close: close) } label: { Label("Andere oefening", systemImage: "dumbbell") }
+                    if let i = m.current.flatMap({ c in m.exercises.firstIndex(where: { $0.uid == c.uid }) }), m.exercises[i].kind == .sets {
+                        Button { m.addSet(to: i); close() } label: { Label("Extra set: \(m.exercises[i].title)", systemImage: "plus.circle") }
+                    }
+                }
+            }
+            .navigationTitle("Oefeningen")
+        }
+    }
+
+    private func row(_ i: Int, _ ex: LiveExercise) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: ex.finished ? "checkmark.circle.fill" : i == m.exIndex ? "play.circle.fill" : "circle")
+                .foregroundStyle(ex.finished ? .green : i == m.exIndex ? accent : .secondary)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(ex.title).font(.footnote).lineLimit(2)
+                Text(ex.isCardio ? "\(ex.minutes) min" : "\(ex.done.count)/\(ex.targets.count) sets").font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Warming-up of cooling-down: kies het toestel; de minuten stel je daarna in met de Crown.
+struct CardioPicker: View {
+    @EnvironmentObject var m: WorkoutManager
+    let kind: LiveKind
+    let close: () -> Void
+    private let machines = ["Loopband", "Fiets", "Crosstrainer", "Roeier", "Traploper", "Mobiliteit"]
+
+    var body: some View {
+        List(machines, id: \.self) { name in
+            Button(name) { m.addCardio(kind, machine: name, minutes: kind == .warmup ? 10 : 5); close() }
+        }
+        .navigationTitle(kind == .warmup ? "Warming-up" : "Cooling-down")
+    }
+}
+
+/// Een andere oefening uit de lijst van je sportschool, met het gewicht van de vorige keer; komt meteen als volgende.
+struct CatalogPicker: View {
+    @EnvironmentObject var m: WorkoutManager
+    @ObservedObject private var plan = PlanLink.shared
+    let close: () -> Void
+
+    var body: some View {
+        Group {
+            if plan.catalog.isEmpty {
+                Text("Open GymCoach Sync op je iPhone om de lijst met oefeningen op te halen.").font(.footnote).foregroundStyle(.secondary)
+            } else {
+                List(plan.catalog) { p in
+                    Button { m.addExercise(p); close() } label: {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(p.title).font(.footnote).lineLimit(2)
+                            if let s = p.sets.first {
+                                Text(s.weight > 0 ? "\(s.reps) × \(s.weight.formatted(.number.precision(.fractionLength(0...1)))) kg" : "\(s.reps) herh.")
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Oefening")
     }
 }
 
@@ -142,11 +293,12 @@ struct MetricsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(m.paused ? "\(m.title) · pauze" : m.title).font(.footnote.weight(.semibold)).foregroundStyle(accent).lineLimit(1)
                 Text(clock(m.elapsed(at: ctx.date)))
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .font(digits(40))
                     .monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.6) // 1:05:32 past ook op 40 mm
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(m.heartRate.map { "\(Int($0.rounded()))" } ?? "—")
-                        .font(.system(size: 30, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(heartColor)
+                        .font(digits(30)).monospacedDigit().foregroundStyle(heartColor)
                     Text("bpm").font(.footnote).foregroundStyle(.secondary)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -275,14 +427,14 @@ struct HeartView: View {
     static let zoneColors = [Color(red: 0.24, green: 0.35, blue: 0.6), Color(red: 0.37, green: 0.82, blue: 0.48), Color(red: 0.95, green: 0.71, blue: 0.27), Color(red: 1, green: 0.42, blue: 0.42)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: isCompact ? 4 : 6) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(m.heartRate.map { "\(Int($0.rounded()))" } ?? "—")
-                    .font(.system(size: 28, weight: .bold, design: .rounded)).monospacedDigit()
+                    .font(digits(28)).monospacedDigit()
                     .foregroundStyle(heartColor)
                 Text(m.heartRate.map { "bpm · zone \(m.zone($0) + 1)" } ?? "bpm").font(.footnote).foregroundStyle(.secondary)
             }
-            HeartLine(points: m.hrSeries).frame(height: 56)
+            HeartLine(points: m.hrSeries, maxHR: m.maxHR).frame(height: isCompact ? 50 : 64)
             ZoneBar(seconds: m.zoneSeconds).frame(height: 6)
             HStack {
                 Text("Z1–2 \(minutes(m.zoneSeconds[0] + m.zoneSeconds[1]))")
@@ -299,30 +451,49 @@ struct HeartView: View {
     private func minutes(_ s: Double) -> String { "\(Int((s / 60).rounded()))m" }
 }
 
-/// De lijn: tijd van links naar rechts, hartslag van laag naar hoog (schaal van de getoonde waarden).
+/// De lijn: tijd van links naar rechts, hartslag van laag naar hoog, met de hartslagzones als gekleurde banden erachter.
 struct HeartLine: View {
     let points: [HRPoint]
+    /// Maximale hartslag (voor de grenzen van de zones).
+    let maxHR: Double
 
     var body: some View {
         GeometryReader { g in
-            if points.count >= 2 {
-                Path { p in
-                    let t0 = points[0].t
-                    let span = max(1, points[points.count - 1].t - t0)
-                    let lo = (points.map(\.bpm).min() ?? 60) - 5
-                    let range = max(10, (points.map(\.bpm).max() ?? 160) + 5 - lo)
-                    for (i, pt) in points.enumerated() {
-                        let x = (pt.t - t0) / span * g.size.width
-                        let y = g.size.height - (pt.bpm - lo) / range * g.size.height
-                        if i == 0 { p.move(to: CGPoint(x: x, y: y)) } else { p.addLine(to: CGPoint(x: x, y: y)) }
+            // schaal: de hartslag van de grafiek, maar altijd van 55 tot 95 procent van je maximum, zodat de zones te zien zijn
+            let bpms = points.map(\.bpm)
+            let lo = min((bpms.min() ?? maxHR * 0.6) - 5, maxHR * 0.55)
+            let hi = max((bpms.max() ?? maxHR * 0.8) + 5, maxHR * 0.95)
+            let range = max(10, hi - lo)
+            let y = { (bpm: Double) -> Double in g.size.height - (bpm - lo) / range * g.size.height }
+            ZStack(alignment: .topLeading) {
+                // zones als horizontale banden: Z1–2 onder 70 %, Z3 70–80 %, Z4 80–90 %, Z5 erboven
+                let edges = [lo, maxHR * 0.7, maxHR * 0.8, maxHR * 0.9, hi]
+                ForEach(0..<4, id: \.self) { i in
+                    let top = y(min(hi, max(lo, edges[i + 1]))), bottom = y(min(hi, max(lo, edges[i])))
+                    if bottom > top {
+                        Rectangle().fill(HeartView.zoneColors[i].opacity(0.32))
+                            .frame(width: g.size.width, height: bottom - top)
+                            .offset(y: top)
                     }
                 }
-                .stroke(HeartView.line, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-            } else {
-                Text("De lijn verschijnt na een halve minuut.").font(.caption2).foregroundStyle(.secondary)
+                if points.count >= 2 {
+                    Path { p in
+                        let t0 = points[0].t
+                        let span = max(1, points[points.count - 1].t - t0)
+                        for (i, pt) in points.enumerated() {
+                            let pnt = CGPoint(x: (pt.t - t0) / span * g.size.width, y: y(pt.bpm))
+                            if i == 0 { p.move(to: pnt) } else { p.addLine(to: pnt) }
+                        }
+                    }
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                } else {
+                    Text("De lijn verschijnt na een halve minuut.").font(.caption2).foregroundStyle(.secondary)
+                        .frame(width: g.size.width, height: g.size.height)
+                }
             }
+            .clipShape(RoundedRectangle(cornerRadius: 6))
         }
-        .accessibilityLabel("Hartslaggrafiek van de laatste 30 minuten")
+        .accessibilityLabel("Hartslaggrafiek van de laatste 30 minuten, met de zones als banden erachter")
     }
 }
 

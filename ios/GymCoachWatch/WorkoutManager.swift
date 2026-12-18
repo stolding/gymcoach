@@ -9,7 +9,10 @@ struct HRPoint: Equatable {
     let bpm: Double
 }
 
-/// Eén oefening tijdens de sessie: het voorschrift en de sets die je afvinkte.
+/// Soort onderdeel: een oefening met sets, of een warming-up of cooling-down op tijd.
+enum LiveKind: String, Equatable { case sets, warmup, cooldown }
+
+/// Eén onderdeel tijdens de sessie: het voorschrift en de sets die je afvinkte, of een warming-up/cooling-down op tijd.
 struct LiveExercise: Identifiable, Equatable {
     let id: String
     let title: String
@@ -17,7 +20,15 @@ struct LiveExercise: Identifiable, Equatable {
     let first: Bool
     var targets: [PlannedSet]
     var done: [PlannedSet] = []
-    var finished: Bool { done.count >= targets.count }
+    var kind: LiveKind = .sets
+    /// Warming-up/cooling-down: minuten, het toestel (loopband, fiets …), het eind van de timer en of hij klaar is.
+    var minutes = 0
+    var timerEnd: Date?
+    var cardioDone = false
+    /// Uniek binnen de sessie (dezelfde oefening kan twee keer voorkomen).
+    var uid = UUID()
+    var finished: Bool { kind == .sets ? done.count >= targets.count : cardioDone }
+    var isCardio: Bool { kind != .sets }
 }
 
 /// De workout op de Watch: sportschool (met of zonder oefeningen), of wandelen, fietsen en hardlopen buiten.
@@ -70,6 +81,10 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     var active: Bool { session != nil }
     var current: LiveExercise? { exercises.indices.contains(exIndex) ? exercises[exIndex] : nil }
+    /// Wat je nu invult voor de volgende set: in de manager (niet in het scherm), zodat het niet terugspringt als het scherm opnieuw tekent.
+    @Published var draftReps = 10
+    @Published var draftWeight = 0.0
+    private var draftKey = ""
 
     /// Toestemming: de workout en de route schrijven, hartslag, energie, afstand en geboortedatum lezen.
     func authorize() async {
@@ -275,16 +290,111 @@ final class WorkoutManager: NSObject, ObservableObject {
         exIndex = 0
         restEnd = nil
         restTask?.cancel()
+        prepareDraft(force: true)
+    }
+
+    /// Beginwaarden voor de volgende set: wat je de vorige set deed, anders het voorschrift. Gewicht per 0,5 kg.
+    /// Alleen bij een nieuwe set of een andere oefening; tussendoor blijft wat je met de Crown instelde staan.
+    func prepareDraft(force: Bool = false) {
+        guard let ex = current, ex.kind == .sets else { return }
+        let key = "\(ex.uid)-\(ex.done.count)"
+        guard force || key != draftKey else { return }
+        draftKey = key
+        let i = min(ex.done.count, max(ex.targets.count - 1, 0))
+        if let last = ex.done.last { draftReps = last.reps; draftWeight = last.weight }
+        else if let t = ex.targets.first { draftReps = t.reps; draftWeight = t.weight }
+        if !ex.done.isEmpty, ex.targets.indices.contains(i) { draftReps = ex.targets[i].reps }
+        draftWeight = Self.half(draftWeight)
+    }
+
+    /// Afronden op 0,5 kg.
+    static func half(_ w: Double) -> Double { max(0, (w * 2).rounded() / 2) }
+
+    // MARK: volgorde en extra onderdelen
+
+    /// Oefening uit de lijst erbij, meteen als volgende (bijvoorbeeld omdat een toestel vrij is).
+    func addExercise(_ p: PlannedExercise) {
+        let ex = LiveExercise(id: p.id, title: p.title, step: p.step, first: p.first, targets: p.sets)
+        insertNow(ex)
+    }
+
+    /// Warming-up of cooling-down op tijd, op een toestel naar keuze.
+    func addCardio(_ kind: LiveKind, machine: String, minutes: Int) {
+        let name = kind == .warmup ? "Warming-up" : "Cooling-down"
+        var ex = LiveExercise(id: kind.rawValue, title: "\(name) · \(machine)", step: 0, first: false, targets: [], kind: kind)
+        ex.minutes = minutes
+        insertNow(ex)
+    }
+
+    /// Nieuw onderdeel vóór wat nog moet komen, en er meteen naartoe.
+    private func insertNow(_ ex: LiveExercise) {
+        let at = exercises.indices.contains(exIndex) && !exercises[exIndex].finished ? exIndex : exercises.count
+        exercises.insert(ex, at: at)
+        exIndex = at
+        skipRest()
+        prepareDraft(force: true)
+        saveActive()
+    }
+
+    /// Nog een set bij de huidige oefening (zelfde voorschrift als de laatste).
+    func addSet(to index: Int) {
+        guard exercises.indices.contains(index), exercises[index].kind == .sets else { return }
+        let last = exercises[index].targets.last ?? PlannedSet(reps: draftReps, weight: draftWeight, rest: 90)
+        exercises[index].targets.append(last)
+        exIndex = index
+        prepareDraft(force: true)
+    }
+
+    /// Onderdeel weghalen (alleen als er nog niets van gedaan is).
+    func remove(at index: Int) {
+        guard exercises.indices.contains(index), exercises[index].done.isEmpty, !exercises[index].cardioDone else { return }
+        exercises.remove(at: index)
+        if exIndex >= index { exIndex = max(0, exIndex - (exIndex > index ? 1 : 0)) }
+        if !exercises.indices.contains(exIndex) { exIndex = max(0, exercises.count - 1) }
+        prepareDraft(force: true)
+        saveActive()
+    }
+
+    /// Warming-up/cooling-down starten (met de minuten die je koos); een tik als de tijd om is.
+    func startCardio(minutes: Int) {
+        guard exercises.indices.contains(exIndex), exercises[exIndex].isCardio else { return }
+        let i = exIndex, uid = exercises[i].uid
+        exercises[i].minutes = minutes
+        let end = Date().addingTimeInterval(TimeInterval(minutes * 60))
+        exercises[i].timerEnd = end
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(minutes * 60) * 1_000_000_000)
+            guard let j = self.exercises.firstIndex(where: { $0.uid == uid }), self.exercises[j].timerEnd == end, !self.exercises[j].cardioDone else { return }
+            WKInterfaceDevice.current().play(.notification)
+        }
+    }
+
+    /// Warming-up/cooling-down klaar: de echte minuten tellen (minstens 1), dan door naar wat nog moet.
+    func finishCardio() {
+        guard exercises.indices.contains(exIndex), exercises[exIndex].isCardio else { return }
+        let ex = exercises[exIndex]
+        if let end = ex.timerEnd {
+            let start = end.addingTimeInterval(TimeInterval(-ex.minutes * 60))
+            exercises[exIndex].minutes = max(1, min(ex.minutes, Int((Date().timeIntervalSince(start) / 60).rounded())))
+        }
+        exercises[exIndex].cardioDone = true
+        exercises[exIndex].timerEnd = nil
+        WKInterfaceDevice.current().play(.click)
+        if let next = exercises.indices.first(where: { !exercises[$0].finished }) { exIndex = next }
+        prepareDraft(force: true)
+        saveActive()
     }
 
     /// Set klaar: bewaren met wat je echt deed, dan de rust met een tik op de pols aan het eind.
     /// Na de laatste set van een oefening door naar de volgende die nog niet af is.
     func logSet(reps: Int, weight: Double) {
-        guard exercises.indices.contains(exIndex), !exercises[exIndex].finished else { return }
-        let target = exercises[exIndex].targets[exercises[exIndex].done.count]
-        exercises[exIndex].done.append(PlannedSet(reps: reps, weight: weight, rest: target.rest))
+        guard exercises.indices.contains(exIndex), exercises[exIndex].kind == .sets, !exercises[exIndex].finished else { return }
+        let ex = exercises[exIndex]
+        let target = ex.targets.indices.contains(ex.done.count) ? ex.targets[ex.done.count] : (ex.targets.last ?? PlannedSet(reps: reps, weight: weight, rest: 90))
+        exercises[exIndex].done.append(PlannedSet(reps: reps, weight: Self.half(weight), rest: target.rest))
         WKInterfaceDevice.current().play(.click)
         if exercises[exIndex].finished, let next = exercises.indices.first(where: { !exercises[$0].finished }) { exIndex = next }
+        prepareDraft()
         saveActive()
         startRest(seconds: target.rest)
     }
@@ -313,13 +423,18 @@ final class WorkoutManager: NSObject, ObservableObject {
         guard exercises.indices.contains(index) else { return }
         exIndex = index
         skipRest()
+        prepareDraft()
     }
 
     /// Afgevinkte sets voor de metadata van de workout: [{"id", "sets": [{"reps", "weight"}]}].
     private func setsJSON() -> String? {
         if exercises.isEmpty, let restoredSets { return restoredSets }
-        let list: [[String: Any]] = exercises.filter { !$0.done.isEmpty }.map { e in
-            ["id": e.id, "sets": e.done.map { ["reps": $0.reps, "weight": $0.weight] }]
+        // van voor een herstart, plus wat er daarna nog bij kwam
+        var list: [[String: Any]] = []
+        if let restoredSets, let data = restoredSets.data(using: .utf8), let old = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] { list = old }
+        list += exercises.compactMap { e -> [String: Any]? in
+            if e.isCardio { return e.cardioDone ? ["id": e.id, "minutes": e.minutes, "title": e.title] : nil }
+            return e.done.isEmpty ? nil : ["id": e.id, "sets": e.done.map { ["reps": $0.reps, "weight": $0.weight] }]
         }
         guard !list.isEmpty, let data = try? JSONSerialization.data(withJSONObject: list) else { return nil }
         return String(data: data, encoding: .utf8)

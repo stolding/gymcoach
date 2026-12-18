@@ -5,6 +5,9 @@ Versienummers volgen MAJOR.MINOR.PATCH:
 - **MINOR** (middelste cijfer): een kleine nieuwe functie
 - **MAJOR** (eerste cijfer): een grote wijziging
 
+## 2.68.2 — 18 december 2026
+- GymCoach Sync 2.4.2: een sync die bleef hangen hield alle volgende syncs tegen (*Nu synchroniseren* bleef draaien en nieuwe workouts gingen niet naar de server, tot je de app opnieuw opende). Na 3 minuten mag een nieuwe sync nu toch starten.
+
 ## 2.68.1 — 18 december 2026
 - GymCoach Sync 2.4.1, reparaties na de eerste sessie in de sportschool:
   - Watch: na *Stop* bleef de sessie op "gestopt" hangen en werd de workout niet bewaard (nog een keer Stop gaf "Unable to perform Stop from current state stopped"). Nu toont de Watch *Workout opslaan…*; staat de sessie al op gestopt, dan rondt Stop hem af; hangt het opslaan langer dan 15 seconden, dan wordt de sessie toch beëindigd terwijl het opslaan doorloopt; komt "gestopt" niet binnen 10 seconden, dan wordt er toch opgeslagen.

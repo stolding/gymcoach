@@ -51,6 +51,10 @@ final class SyncModel: ObservableObject {
         didSet { Keychain.set(token.trimmingCharacters(in: .whitespacesAndNewlines), for: "token") }
     }
     @Published var busy = false
+    /// Begin van de lopende sync. Hangt een sync langer dan 3 minuten, dan mag een nieuwe toch starten
+    /// (anders synchroniseert de app niets meer tot je hem opnieuw opent).
+    private var busySince: Date?
+    private var stuck: Bool { busy && Date().timeIntervalSince(busySince ?? .distantPast) > 180 }
     @Published var message = ""
     @Published var lastSync: Date? = UserDefaults.standard.object(forKey: "lastSync") as? Date
     @Published var lastResult: String = UserDefaults.standard.string(forKey: "lastResult") ?? ""
@@ -124,7 +128,7 @@ final class SyncModel: ObservableObject {
 
     /// Automatische sync, hooguit eens per minGap seconden. Met "alleen thuis" alleen op wifi en als het thuisadres reageert.
     func autoSync(minGap: TimeInterval = 300) async {
-        guard isConfigured, autoEnabled, !busy else { return }
+        guard isConfigured, autoEnabled, !busy || stuck else { return }
         if let last = lastSync, Date().timeIntervalSince(last) < minGap {
             autoNote = ""
             return
@@ -161,9 +165,9 @@ final class SyncModel: ObservableObject {
 
     /// Stuurt workouts en dagwaarden sinds de laatste sync (of de volledige historie) naar de server.
     func sync(full: Bool, quiet: Bool = false) async {
-        guard !busy else { return }
+        guard !busy || stuck else { return }
         guard isConfigured else { if !quiet { message = SyncError.noToken.localizedDescription }; return }
-        busy = true; defer { busy = false }
+        busy = true; busySince = Date(); defer { busy = false }
         if !quiet { message = full ? "Volledige historie ophalen…" : "Synchroniseren…" }
         do {
             try await requestAccess()
